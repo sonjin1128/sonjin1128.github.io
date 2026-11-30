@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <circle cx="32" cy="32" r="32" fill="#2C6E63"/>
-  <text x="32" y="44" font-family="Georgia, 'Times New Roman', serif" font-size="32" font-weight="700" fill="#FAF9F7" text-anchor="middle" letter-spacing="0.5">SB</text>
+  <rect width="64" height="64" rx="14" fill="#151514"/>
+  <circle cx="50" cy="14" r="5" fill="#FF4F17"/>
+  <text x="28" y="42" text-anchor="middle" fill="#F4F3EF" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="24" font-weight="700" letter-spacing="-1">SB</text>
 </svg>

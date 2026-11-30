@@ -1,18 +1,22 @@
 # sonjin1128.github.io
 
-Personal academic homepage of Sungjin Bae — a calm, single-page static site (plain HTML/CSS/JS, no build step). Hosted on GitHub Pages at <https://sonjin1128.github.io>.
+Personal academic & rehabilitation robotics website for **Sungjin Bae, Ph.D.** — zero-build, single-source-of-truth dual-mode (**Human / Machine**) static site hosted directly on GitHub Pages.
 
-## Structure
+- Live Site: <https://sonjin1128.github.io/>
+- AI Agent Endpoint: <https://sonjin1128.github.io/llms.txt>
 
-- `index.html` — the entire site (Hero · About · Research · Publications · CV · Contact)
-- `DESIGN.md` — the design system all pages follow (colors, type, spacing, components)
-- `assets/images/profile.jpg` — profile photo (web-optimized)
-- `assets/media/` — put demo GIFs / videos for the Research cards here
-- `.nojekyll` — tells GitHub Pages to serve files as-is (no Jekyll processing)
+---
 
-## How to update
+## 쉽게 수정하는 방법 (How to Update — 코딩/빌드 불필요)
 
-Edit `index.html`, then commit and push in GitHub Desktop. Changes appear at the live URL within 1–3 minutes.
+별도 빌드 도구나 명령어 없이 **GitHub 웹사이트에서 파일만 수정하고 저장(Commit)**하면 약 30초~1분 뒤 자동으로 반영됩니다.
 
-- Change the accent color: edit `--accent` in the `:root` block at the top of `index.html`
-- Add a demo to a Research card: drop a file in `assets/media/` and replace the matching `card-media` div
+1. **소개 · 연구 · 논문 · 특허 · 그랜트 · CV 수정**:
+   - [`data/profile.js`](data/profile.js) 파일 1곳만 수정하세요.
+   - Human 화면과 Machine 모드(Markdown / BibTeX / JSON)가 동시에 최신화됩니다.
+2. **최신 CV PDF 교체**:
+   - `assets/Sungjin-Bae-CV.pdf`를 최신 NIH-style CV PDF로 덮어쓰기(파일명 유지)하면 다운로드 버튼에 즉시 반영됩니다.
+3. **연구 데모 영상/GIF 추가**:
+   - `assets/media/` 폴더에 `.mp4` 또는 `.gif` 파일을 올린 뒤, `data/profile.js`의 해당 연구 항목에서 `mediaSrc: 'assets/media/파일명.mp4'`만 입력하면 기본 엔지니어링 다이어그램 대신 영상이 표시됩니다.
+4. **테마 색감 테스트**:
+   - `styles/main.css`에 `warm-editorial`, `precision-dark` 프리셋 토큰이 미리 준비되어 있어 `index.html`의 `<html>` 태그에 `data-theme="warm-editorial"` 등을 넣어 언제든 실험할 수 있습니다.
