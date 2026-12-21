@@ -1449,3 +1449,231 @@ button {
     color: var(--accent);
   }
 }
+
+/* ============================================================================
+   v3 CLEANUP (2026-12) — calmer type, fewer labels, readable on phones.
+   Overrides earlier rules; delete this block to return to v2.
+   ============================================================================ */
+:root {
+  --accent-ink: #c2390b; /* darker orange for small text (meets 4.5:1) */
+}
+
+/* Normal-case sans text instead of uppercase mono labels */
+.brand-mark,
+.btn-primary,
+.btn-secondary,
+.spec-label,
+.method-title,
+.module-inst,
+.module-visual-top,
+.module-specs dt,
+.filter-btn,
+.pub-type-tag,
+.pub-badge,
+.pub-link,
+.grant-top,
+.grant-meta,
+.cv-group-title,
+.cv-when,
+.outro-pill,
+.site-footer,
+.footer-machine-btn {
+  font-family: var(--font-body);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.brand-mark {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Hero */
+.hero-meta {
+  margin-bottom: 36px;
+  font-size: 15px;
+  color: var(--ink-secondary);
+}
+.hero-title {
+  text-wrap: balance;
+}
+.btn-primary {
+  font-size: 15px;
+  padding: 11px 22px;
+}
+.btn-secondary {
+  font-size: 15px;
+  padding: 10px 18px;
+}
+.spec-strip {
+  grid-template-columns: repeat(3, 1fr);
+}
+.spec-label {
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+.spec-value {
+  font-size: 15px;
+}
+
+/* Section headers: just the title */
+.section-header {
+  align-items: end;
+}
+
+/* Research statement: fully readable from the start */
+.story-line,
+.story-line.is-lit {
+  color: var(--ink);
+}
+.story-line .story-line-accent,
+.story-line.is-lit .story-line-accent {
+  color: var(--accent);
+}
+
+/* Small labels at reading size */
+.method-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.module-inst {
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+}
+.module-visual-top {
+  font-size: 13px;
+}
+.module-specs dt {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+.filter-btn {
+  font-size: 14px;
+}
+.cv-group-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.cv-when {
+  font-size: 13.5px;
+}
+
+/* Publications: plain text links instead of a row of pills */
+.pub-type-tag {
+  font-size: 12.5px;
+}
+.pub-actions {
+  gap: 4px 16px;
+}
+.pub-badge {
+  padding: 0;
+  background: none;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+.pub-link {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+  background: none;
+}
+.pub-link:hover {
+  background: none;
+  color: var(--ink);
+  text-decoration-color: var(--ink);
+}
+.pub-link.is-copied {
+  background: none;
+  color: var(--accent-ink);
+}
+
+/* Grants: only the PI role is highlighted */
+.grant-top {
+  font-size: 13px;
+}
+.grant-role-pill {
+  padding: 0;
+  background: none;
+  letter-spacing: 0;
+  color: var(--ink-secondary);
+  font-weight: 500;
+}
+.grant-role-pill.is-pi {
+  padding: 3px 10px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.grant-meta {
+  font-size: 13px;
+}
+
+/* Contact */
+.outro-pill {
+  font-size: 14px;
+}
+.site-footer,
+.footer-machine-btn {
+  font-size: 13px;
+}
+
+@media (max-width: 920px) {
+  .spec-strip {
+    grid-template-columns: 1fr;
+  }
+  .spec-cell,
+  .spec-cell:not(:first-child) {
+    padding: 14px 0;
+    border-right: none;
+    border-top: none;
+  }
+  .spec-cell + .spec-cell {
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 680px) {
+  .hero-portrait-card {
+    order: -1;
+    max-width: 120px;
+    padding: 6px;
+  }
+  .hero-grid {
+    gap: 24px;
+  }
+  .hero-meta {
+    margin-bottom: 20px;
+    font-size: 14px;
+  }
+}
+
+/* v3: two-line headline, square portrait */
+.hero-title {
+  font-size: clamp(36px, 5.4vw, 62px);
+}
+.hero-title-accent {
+  white-space: nowrap;
+}
+.hero-portrait-img {
+  height: auto;
+}
+@media (max-width: 680px) {
+  .hero-title br {
+    display: none;
+  }
+}
+.hero-title-accent,
+.story-line .story-line-accent,
+.story-line.is-lit .story-line-accent {
+  color: var(--accent-hover); /* 3:1+ on the stone background */
+}

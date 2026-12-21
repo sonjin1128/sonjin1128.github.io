@@ -27,14 +27,10 @@ function boot() {
   const progressBar = document.getElementById('scroll-progress');
   const humanView = document.getElementById('human-view');
   const machineView = document.getElementById('machine-view');
-  const btnHuman = document.getElementById('mode-human-btn');
-  const btnMachine = document.getElementById('mode-machine-btn');
 
   let currentMode = 'human';
   let currentPubFilter = 'all';
   let currentMachineFormat = 'markdown';
-  let railManualPause = false;
-  let railHovered = false;
 
   const machineMarkdown = buildLlmsMarkdown(PROFILE);
   const machineBibtex = buildAllBibtex(PROFILE);
@@ -48,78 +44,16 @@ function boot() {
     patent: PROFILE.publications.filter((p) => p.type === 'patent').length,
   };
 
-  document.getElementById('hero-meta-left').textContent = `${PROFILE.role} · ${PROFILE.affiliation}`;
-  document.getElementById('hero-meta-right').textContent = `ORCID ${PROFILE.orcid} · ${PROFILE.location}`;
+  document.getElementById('hero-meta-left').textContent = `${PROFILE.role} · ${PROFILE.affiliation} · Chicago`;
   document.getElementById('hero-title').innerHTML = `${escapeHtml(
     PROFILE.heroHeadline.line1
-  )}<br />${escapeHtml(PROFILE.heroHeadline.line2Prefix)}<span class="hero-title-accent">${escapeHtml(
+  )} <br />${escapeHtml(PROFILE.heroHeadline.line2Prefix)}<span class="hero-title-accent">${escapeHtml(
     PROFILE.heroHeadline.line2Accent
   )}</span>${escapeHtml(PROFILE.heroHeadline.line2Suffix)}`;
   document.getElementById('hero-subtitle').textContent = PROFILE.heroSubtitle;
   document.getElementById('spec-pub-count').textContent = `${
     pubCounts.journal + pubCounts.conference
   } Papers · ${pubCounts.patent} Patents`;
-
-  // ── 2. Quick Index Rail (Pause on Hover + Click to Jump) ──────────────────
-  const railItems = [
-    ...PROFILE.researchPillars.map((p) => ({
-      targetId: p.id,
-      code: p.code,
-      label: p.shortLabel,
-      sub: p.period.split(' — ')[0],
-    })),
-    {
-      targetId: 'publications',
-      code: 'PUBS',
-      label: 'Publications & Patents',
-      sub: `${PROFILE.publications.length} items`,
-    },
-    {
-      targetId: 'support',
-      code: 'GRANTS',
-      label: 'Research Support',
-      sub: `${PROFILE.grants.length} grants`,
-    },
-    { targetId: 'cv', code: 'CV', label: 'Education & Positions', sub: 'PDF' },
-  ];
-
-  const railTrack = document.getElementById('rail-track');
-  railTrack.innerHTML = [...railItems, ...railItems]
-    .map(
-      (item) => `
-      <button type="button" class="rail-chip" data-jump="${item.targetId}">
-        <span class="rail-chip-code">${escapeHtml(item.code)}</span>
-        <span class="rail-chip-label">${escapeHtml(item.label)}</span>
-        <span class="rail-chip-sub">· ${escapeHtml(item.sub)}</span>
-        <span class="rail-chip-arrow" aria-hidden="true">↓</span>
-      </button>`
-    )
-    .join('');
-
-  const railViewport = document.getElementById('rail-viewport');
-  const railStatus = document.getElementById('rail-status-pill');
-  const railToggle = document.getElementById('rail-pause-toggle');
-
-  function syncRailStatus() {
-    const paused = railHovered || railManualPause;
-    railViewport.classList.toggle('is-paused', railManualPause);
-    railStatus.classList.toggle('is-paused', paused);
-    railStatus.textContent = paused ? 'PAUSED · CLICK TO JUMP' : 'GLIDING';
-    railToggle.textContent = railManualPause ? 'RESUME' : 'HOLD';
-  }
-
-  railViewport.addEventListener('mouseenter', () => {
-    railHovered = true;
-    syncRailStatus();
-  });
-  railViewport.addEventListener('mouseleave', () => {
-    railHovered = false;
-    syncRailStatus();
-  });
-  railToggle.addEventListener('click', () => {
-    railManualPause = !railManualPause;
-    syncRailStatus();
-  });
 
   // ── 3. Research Profile, Scroll Philosophy & Technical Methods ─────────────
   document.getElementById('story-lines').innerHTML = PROFILE.philosophyLines
@@ -170,14 +104,9 @@ function boot() {
         <article id="${escapeHtml(pillar.id)}" class="research-module">
           <div class="module-visual">
             <div class="module-visual-top">
-              <span>${escapeHtml(pillar.code)}</span>
-              <span>${escapeHtml(pillar.period)}</span>
+              <span>${escapeHtml(pillar.period.replace('PRESENT', 'present'))}</span>
             </div>
             <div class="module-diagram-wrap">${mediaHtml}</div>
-            <div class="module-visual-bottom">
-              <span>FIG.${escapeHtml(pillar.code.slice(-2))}</span>
-              <span>${pillar.mediaSrc ? 'LAB MEDIA' : 'HOVER DIAGRAM'}</span>
-            </div>
           </div>
           <div class="module-body">
             <div>
@@ -197,10 +126,10 @@ function boot() {
   // ── 5. Publications & Patents (reMarkable Clarity + BibTeX Copy) ───────────
   const filterTabs = document.getElementById('pub-filter-tabs');
   const filterDefs = [
-    { key: 'all', label: `ALL (${pubCounts.all})` },
-    { key: 'journal', label: `JOURNAL (${pubCounts.journal})` },
-    { key: 'conference', label: `CONFERENCE (${pubCounts.conference})` },
-    { key: 'patent', label: `PATENT (${pubCounts.patent})` },
+    { key: 'all', label: `All (${pubCounts.all})` },
+    { key: 'journal', label: `Journal (${pubCounts.journal})` },
+    { key: 'conference', label: `Conference (${pubCounts.conference})` },
+    { key: 'patent', label: `Patent (${pubCounts.patent})` },
   ];
 
   function renderPubFilters() {
@@ -232,27 +161,27 @@ function boot() {
           links.push(
             `<a href="https://doi.org/${encodeURIComponent(
               pub.doi
-            )}" target="_blank" rel="noopener noreferrer" class="pub-link">DOI ↗</a>`
+            )}" target="_blank" rel="noopener noreferrer" class="pub-link">DOI</a>`
           );
         }
         if (pub.pmid) {
           links.push(
             `<a href="https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(
               pub.pmid
-            )}/" target="_blank" rel="noopener noreferrer" class="pub-link">PubMed ↗</a>`
+            )}/" target="_blank" rel="noopener noreferrer" class="pub-link">PubMed</a>`
           );
         }
         if (pub.pmcid) {
           links.push(
             `<a href="https://pmc.ncbi.nlm.nih.gov/articles/${encodeURIComponent(
               pub.pmcid
-            )}/" target="_blank" rel="noopener noreferrer" class="pub-link">PMC ↗</a>`
+            )}/" target="_blank" rel="noopener noreferrer" class="pub-link">PMC</a>`
           );
         }
         links.push(
           `<a href="${escapeHtml(
             pub.scholarUrl
-          )}" target="_blank" rel="noopener noreferrer" class="pub-link">Scholar ↗</a>`
+          )}" target="_blank" rel="noopener noreferrer" class="pub-link">Scholar</a>`
         );
         links.push(
           `<button type="button" class="pub-link" data-copy-bib="${escapeHtml(
@@ -309,7 +238,6 @@ function boot() {
   renderPublications();
 
   // ── 6. Research Support / Grants ───────────────────────────────────────────
-  document.getElementById('grant-status-note').textContent = `STATUS RECONCILED · ${PROFILE.lastUpdated}`;
   document.getElementById('grant-grid').innerHTML = PROFILE.grants
     .map((grant) => {
       const isPi = grant.role === 'Principal Investigator';
@@ -317,11 +245,9 @@ function boot() {
         <article class="grant-card ${isPi ? 'is-pi' : ''}">
           <div>
             <div class="grant-top">
-              <span class="grant-period">${escapeHtml(grant.period)} · ${escapeHtml(
-        grant.status.toUpperCase()
-      )}</span>
+              <span class="grant-period">${escapeHtml(grant.period)} · ${escapeHtml(grant.status)}</span>
               <span class="grant-role-pill ${isPi ? 'is-pi' : ''}">${
-        isPi ? 'PRINCIPAL INVESTIGATOR' : 'CO-INVESTIGATOR'
+        isPi ? 'Principal Investigator' : 'Co-Investigator'
       }</span>
             </div>
             <h3 class="grant-title">${escapeHtml(grant.title)}</h3>
@@ -461,18 +387,12 @@ function boot() {
     navLinks.classList.toggle('is-hidden', isMachine);
     progressBar.classList.toggle('hidden', isMachine);
 
-    btnHuman.classList.toggle('active-human', !isMachine);
-    btnHuman.setAttribute('aria-pressed', String(!isMachine));
-    btnMachine.classList.toggle('active-machine', isMachine);
-    btnMachine.setAttribute('aria-pressed', String(isMachine));
-
     if (isMachine) renderMachine();
     window.scrollTo({ top: 0, behavior: 'auto' });
     if (!isMachine) onScroll();
   }
 
-  btnHuman.addEventListener('click', () => setMode('human'));
-  btnMachine.addEventListener('click', () => setMode('machine'));
+  document.getElementById('machine-back-btn').addEventListener('click', () => setMode('human'));
   document.getElementById('footer-switch-machine').addEventListener('click', () => setMode('machine'));
   document.getElementById('brand-home').addEventListener('click', (e) => {
     e.preventDefault();
@@ -510,7 +430,7 @@ function boot() {
   // ── 11. Opal-Inspired Tactile Outro Matrix ─────────────────────────────────
   initTactileMatrix(
     document.getElementById('tactile-canvas'),
-    document.getElementById('canvas-coords')
+    null
   );
 }
 

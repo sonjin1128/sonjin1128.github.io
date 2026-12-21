@@ -37,10 +37,10 @@ export const PROFILE = {
   lastUpdated: '2026-11',
 
   heroHeadline: {
-    line1: 'Precision robotics for',
-    line2Prefix: 'the ',
-    line2Accent: 'recovering',
-    line2Suffix: ' brain.',
+    line1: 'Measuring spasticity and',
+    line2Prefix: 'motor control ',
+    line2Accent: 'after stroke',
+    line2Suffix: '.',
   },
   heroSubtitle:
     'Integrating rehabilitation engineering, motor neurophysiology, and multimodal sensing to turn post-stroke motor impairment into quantitative, individualized recovery.',
