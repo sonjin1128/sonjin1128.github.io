@@ -1677,3 +1677,20 @@ button {
 .story-line.is-lit .story-line-accent {
   color: var(--accent-hover); /* 3:1+ on the stone background */
 }
+
+/* v3: full-width portrait on phones */
+@media (max-width: 680px) {
+  .hero-portrait-card {
+    max-width: none;
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: none;
+  }
+  .hero-portrait-img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-position: center 30%;
+    border-radius: var(--radius-md);
+  }
+}
