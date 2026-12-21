@@ -137,8 +137,8 @@ export function revealOnEnter(selector, { stagger = 90, rootMargin = '0px 0px -1
 }
 
 /* ── CV timeline fill ───────────────────────────────────────────────────── */
-export function initTimelines(groups) {
-  const items = groups.map((g) => ({ g, rows: [...g.querySelectorAll('.cv-row')] }));
+export function initTimelines(groups, rowSelector = '.cv-row') {
+  const items = groups.map((g) => ({ g, rows: [...g.querySelectorAll(rowSelector)] }));
   return function update() {
     const mark = window.innerHeight * 0.7;
     items.forEach(({ g, rows }) => {
@@ -205,6 +205,56 @@ export function makeMatcher(text) {
       if (t.length < 4) return false;
       const max = t.length >= 8 ? 2 : 1;
       return words.some((w) => editDistanceWithin(t, w.slice(0, t.length + max), max) || editDistanceWithin(t, w, max));
+    });
+  };
+}
+
+/* ── Measure → Adapt → Recover loop ─────────────────────────────────────── */
+export function initLoop(root) {
+  if (!root) return () => {};
+  const steps = [...root.querySelectorAll('.program-step')];
+  const nodes = [...root.querySelectorAll('.loop-node')];
+  const pills = [...root.querySelectorAll('.loop-pill')];
+  const arrows = [...root.querySelectorAll('.loop-arrow')];
+  let active = -1;
+
+  function activate(i) {
+    if (i === active) return;
+    active = i;
+    [nodes, pills, steps].forEach((group) => group.forEach((el, k) => el.classList.toggle('is-active', k === i)));
+    nodes.forEach((el, k) => el.classList.toggle('is-done', k < i));
+    pills.forEach((el, k) => el.classList.toggle('is-done', k < i));
+  }
+
+  function setArrow(el, p) {
+    el.querySelectorAll('.draw').forEach((path) => {
+      path.style.strokeDasharray = '1';
+      path.style.strokeDashoffset = String(1 - p);
+    });
+    el.classList.toggle('is-on', p >= 0.98);
+  }
+
+  [...nodes, ...pills].forEach((el) =>
+    el.addEventListener('click', () => {
+      const step = steps[+el.dataset.i];
+      const y = step.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.32;
+      window.scrollTo({ top: y, behavior: reducedMotion ? 'instant' : 'smooth' });
+    })
+  );
+
+  return function update() {
+    const vh = window.innerHeight;
+    let idx = 0;
+    steps.forEach((s, k) => {
+      if (s.getBoundingClientRect().top < vh * 0.62) idx = k;
+    });
+    activate(idx);
+    arrows.forEach((a, k) => {
+      if (reducedMotion) return setArrow(a, k <= idx ? 1 : 0);
+      if (k < idx) return setArrow(a, 1);
+      if (k > idx) return setArrow(a, 0);
+      const r = steps[k].getBoundingClientRect();
+      setArrow(a, clamp((vh * 0.6 - r.top) / Math.max(1, r.height - vh * 0.3)));
     });
   };
 }

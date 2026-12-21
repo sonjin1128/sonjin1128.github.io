@@ -33,7 +33,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles/main.css?v=20261221f" />
+  <link rel="stylesheet" href="styles/main.css?v=20261221g" />
 
   <!-- Structured Academic JSON-LD (Schema.org Person + Selected Publications) -->
   <script type="application/ld+json">
@@ -96,12 +96,13 @@
 
       <nav aria-label="Main navigation">
         <ul id="nav-links" class="nav-links">
-          <li><a href="#about" data-jump="about" class="active">About</a></li>
+          <li><a href="#about" data-jump="about" class="active">Philosophy</a></li>
           <li><a href="#research" data-jump="research">Research</a></li>
+          <li><a href="#journey" data-jump="journey">Journey</a></li>
+          <li><a href="#vision" data-jump="vision">Vision</a></li>
           <li><a href="#publications" data-jump="publications">Publications</a></li>
           <li><a href="#support" data-jump="support">Projects</a></li>
           <li><a href="#cv" data-jump="cv">CV</a></li>
-          <li><a href="#contact" data-jump="contact">Contact</a></li>
         </ul>
       </nav>
 
@@ -142,8 +143,8 @@
             <div class="spec-value">Northwestern &amp; SRALab</div>
           </div>
           <div class="spec-cell">
-            <div class="spec-label">Core Domain</div>
-            <div class="spec-value">Rehab Robotics · Neurophysiology</div>
+            <div class="spec-label">Approach</div>
+            <div class="spec-value">Engineering × Neuroscience × Medicine</div>
           </div>
           <div class="spec-cell">
             <div class="spec-label">Publications &amp; IP</div>
@@ -154,30 +155,57 @@
     </section>
 
 
-    <!-- 3. RESEARCH PROFILE & SCROLL STORYTELLING -->
+    <!-- 3. PHILOSOPHY -->
     <section id="about" class="page-section">
       <div class="container">
         <div class="section-header">
-          <div>
-            <h2 class="section-title">About</h2>
-          </div>
+          <h2 class="section-title">Philosophy</h2>
         </div>
-
-        <div id="story-lines" class="story-lines"></div>
-        <div id="bio-columns" class="bio-columns"></div>
+        <ol id="philosophy-list" class="philo-list"></ol>
+        <dl id="identity" class="identity"></dl>
       </div>
     </section>
 
-    <!-- 4. CONTRIBUTIONS TO SCIENCE -->
+    <!-- 3b. GAPS -->
+    <section id="gaps" class="page-section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Gaps</h2>
+        </div>
+        <p class="section-lead">The problems I want to close.</p>
+        <div id="gap-list" class="gap-list"></div>
+      </div>
+    </section>
+
+    <!-- 4. RESEARCH: MEASURE → ADAPT → RECOVER -->
     <section id="research" class="page-section">
       <div class="container">
         <div class="section-header">
-          <div>
-            <h2 class="section-title">Research</h2>
-          </div>
+          <h2 class="section-title">Research</h2>
         </div>
+        <div id="research-loop" class="loop"></div>
+      </div>
+    </section>
 
-        <div id="research-stack" class="research-stack"></div>
+    <!-- 4b. JOURNEY -->
+    <section id="journey" class="page-section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Journey</h2>
+        </div>
+        <ol id="journey-list" class="journey"></ol>
+      </div>
+    </section>
+
+    <!-- 4c. VISION -->
+    <section id="vision" class="page-section vision-section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Vision</h2>
+        </div>
+        <p id="vision-statement" class="vision-statement"></p>
+        <p class="vision-note">Future directions, not yet completed work.</p>
+        <div id="vision-list" class="vision-list"></div>
       </div>
     </section>
 
@@ -315,6 +343,6 @@
     </div>
   </main>
 
-  <script type="module" src="scripts/app.js?v=20261221f"></script>
+  <script type="module" src="scripts/app.js?v=20261221g"></script>
 </body>
 </html>

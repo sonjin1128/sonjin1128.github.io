@@ -43,7 +43,7 @@ export const PROFILE = {
     line2Suffix: '.',
   },
   heroSubtitle:
-    'I build rehabilitation robots, VR systems and sensing tools, and use them to measure how muscles, reflexes and the brain respond after stroke.',
+    'I study how humans move, what limits their movement, and how technology can help them regain and expand their ability to interact with the world.',
 
   philosophyLines: [
     {
@@ -59,6 +59,118 @@ export const PROFILE = {
   bioParagraphs: [
     'I am a postdoctoral scholar with Dr. William Z. Rymer at Northwestern University and Shirley Ryan AbilityLab, where I study spasticity and impaired motor control after stroke using force, EMG and ultrasound. Before that, I designed patented upper-limb rehabilitation robots during my Ph.D. at DGIST and built an immersive VR hand-rehabilitation system at KAIST.',
   ],
+
+  // ── Research philosophy (v5) ───────────────────────────────────────────
+  philosophy: [
+    { title: 'Making the complex simple.' },
+    { title: 'Seeing the invisible.' },
+    { title: 'Restoring the freedom to move.' },
+    { title: 'Expanding human possibilities.' },
+  ],
+
+  identity: [
+    { label: 'Why', text: 'Help people move by their own will and interact with the world.' },
+    { label: 'What', text: 'Human movement and the neural and mechanical mechanisms behind it.' },
+    { label: 'How', text: 'Engineering × Neuroscience × Medicine' },
+  ],
+
+  gaps: [
+    {
+      from: 'Intention',
+      to: 'Movement',
+      text: 'A person wants to reach forward, but unintended muscle activity, misdirected force, spasticity or weakness get in the way.',
+      linked: 'Motor control · Spasticity',
+    },
+    {
+      from: 'Training',
+      to: 'Engagement',
+      text: 'Hours of therapy do not guarantee that the patient is actively taking part.',
+      linked: 'Immersive VR rehabilitation',
+    },
+    {
+      from: 'Laboratory',
+      to: 'Real life',
+      text: 'Precise laboratory measurements are hard to use in everyday clinical care.',
+      linked: 'Tendon tapping · Ultrasound',
+    },
+  ],
+
+  programs: [
+    {
+      id: 'measure',
+      name: 'Measure',
+      verb: 'Understand the person',
+      line: 'Quantifying human movement and its underlying mechanisms.',
+      topics: ['Motor control', 'Spasticity', 'Neuromuscular coordination', 'Quantitative assessment'],
+      projects: ['res-spasticity', 'res-directional-emg'],
+      arrow: 'Individual state',
+    },
+    {
+      id: 'adapt',
+      name: 'Adapt',
+      verb: 'Fit the environment to the person',
+      line: 'Engineering physical and virtual environments that adapt to the individual.',
+      topics: ['Rehabilitation robotics', 'Immersive virtual reality', 'Haptic feedback', 'Human–robot interaction'],
+      projects: ['res-exoskeleton', 'res-vr-rehab'],
+      arrow: 'Tailored training',
+    },
+    {
+      id: 'recover',
+      name: 'Recover',
+      verb: 'Find out how change happens',
+      line: 'Investigating how active participation and therapeutic interventions shape motor recovery.',
+      topics: ['Therapeutic interventions', 'Engagement', 'Neuroplasticity', 'Functional recovery'],
+      projects: ['res-aih', 'res-cortical'],
+      arrow: 'Re-evaluation',
+    },
+  ],
+
+  recoverProjects: [
+    {
+      id: 'res-aih',
+      title: 'Acute intermittent hypoxia as a therapeutic intervention after stroke',
+      period: '2022 — present',
+      institution: 'Northwestern Univ. & Shirley Ryan AbilityLab · KHIDI (PI) · NIH',
+      summary:
+        'Using robotic assessment to quantify how upper-limb function and spasticity change in stroke survivors before and after acute intermittent hypoxia.',
+      diagram: 'spasticity',
+    },
+    {
+      id: 'res-cortical',
+      title: 'How robotic training engages the cortex',
+      period: '2015 — 2020',
+      institution: 'DGIST',
+      summary:
+        'fNIRS studies of cortical activation during robot-driven wrist and hand movement, including the movement speed that maximizes activation and the test–retest reliability of the response.',
+      diagram: 'vr-rehab',
+    },
+  ],
+
+  journey: [
+    { years: 'B.S. 2011', place: 'Ritsumeikan University', field: 'Robotics', added: 'Designing machines and physical environments' },
+    { years: 'M.S. 2013', place: 'Osaka University', field: 'EMG research', added: 'Measuring and interpreting muscle activity' },
+    { years: 'Ph.D. 2020', place: 'DGIST', field: 'Rehabilitation robots based on brain mapping', added: 'Connecting assistive robots with brain function (fNIRS)' },
+    { years: '2021 — 2023', place: 'KAIST', field: 'VR-based rehabilitation', added: 'Designing environments that invite active, immersive participation' },
+    { years: '2023 — now', place: 'Northwestern University · Shirley Ryan AbilityLab', field: 'Motor control, spasticity, neurophysiology', added: 'Understanding the mechanisms of movement impairment and measuring change with treatment' },
+  ],
+
+  vision: {
+    statement: 'Expanding human possibilities.',
+    items: [
+      {
+        title: 'A closed research loop',
+        text: 'Measurement informs how environments adapt; the change they produce is measured again. A research framework today, not a real-time control system.',
+      },
+      {
+        title: 'Agency in recovery',
+        text: 'Not only “how engaged am I?” but “do I feel that I am producing this result?” — and how that shapes motor recovery.',
+      },
+      {
+        title: 'Physical meets virtual',
+        text: 'Physical and virtual environments that respond to a person’s body and intent — from rehabilitation to aging, exercise and education.',
+      },
+    ],
+  },
 
   researchPillars: [
     {

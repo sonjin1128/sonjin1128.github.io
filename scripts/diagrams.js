@@ -10,9 +10,9 @@
  * Without motion (reduced motion or no script) everything shows complete.
  */
 
-const INK = '#151514';
-const MUTED = '#565550';
-const ACCENT = '#E04210';
+const INK = '#0B0D12';
+const MUTED = '#4A5160';
+const ACCENT = '#1F5FBF';
 const FONT = 'Inter, -apple-system, Segoe UI, sans-serif';
 
 const label = (x, y, text, { anchor = 'start', color = MUTED, at, size = 11, weight = 500 } = {}) =>
@@ -76,7 +76,7 @@ export function renderDiagramSVG(type) {
         <circle cx="${cx}" cy="${cy}" r="66" fill="none" stroke="${INK}" stroke-width="0.9" opacity="0.18"/>
         <circle cx="${cx}" cy="${cy}" r="44" fill="none" stroke="${INK}" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.22"/>
         ${spokes}
-        <path class="pop" data-at="0.78" d="M ${cx} ${cy} L ${wx1} ${wy1} A 66 66 0 0 1 ${wx2} ${wy2} Z" fill="rgba(224, 66, 16, 0.16)"/>
+        <path class="pop" data-at="0.78" d="M ${cx} ${cy} L ${wx1} ${wy1} A 66 66 0 0 1 ${wx2} ${wy2} Z" fill="rgba(31, 95, 191, 0.14)"/>
         <path class="draw" data-from="0.55" data-to="0.8" pathLength="1" d="M ${poly} Z"
               fill="none" stroke="${INK}" stroke-width="1.7" stroke-linejoin="round"/>
         ${dots}
@@ -101,7 +101,7 @@ export function renderDiagramSVG(type) {
     const nodesMarkup = nodes
       .map(
         ([x, y], i) => `
-        <circle class="pop" data-at="${(0.55 + i * 0.06).toFixed(2)}" cx="${x}" cy="${y}" r="10" fill="rgba(224, 66, 16, 0.16)"/>
+        <circle class="pop" data-at="${(0.55 + i * 0.06).toFixed(2)}" cx="${x}" cy="${y}" r="10" fill="rgba(31, 95, 191, 0.14)"/>
         <circle class="pop" data-at="${(0.55 + i * 0.06).toFixed(2)}" cx="${x}" cy="${y}" r="4" fill="${ACCENT}"/>`
       )
       .join('');
@@ -131,11 +131,11 @@ export function renderDiagramSVG(type) {
       <g class="turn" data-deg="18" style="transform-origin: 68px 88px; transform-box: view-box;">
         <line x1="68" y1="88" x2="148" y2="122" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/>
         <line x1="148" y1="122" x2="226" y2="86" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>
-        <circle cx="148" cy="122" r="7" fill="#FAF9F6" stroke="${INK}" stroke-width="2"/>
+        <circle cx="148" cy="122" r="7" fill="#FFFFFF" stroke="${INK}" stroke-width="2"/>
         <circle cx="226" cy="86" r="5.5" fill="${INK}"/>
       </g>
       <circle cx="68" cy="88" r="9" fill="${ACCENT}"/>
-      <circle cx="68" cy="88" r="3.2" fill="#FAF9F6"/>
+      <circle cx="68" cy="88" r="3.2" fill="#FFFFFF"/>
       ${label(56, 142, 'Single actuator', { anchor: 'middle', color: ACCENT, weight: 600 })}
       ${label(282, 176, 'Passive range of motion', { anchor: 'end', at: 0.5 })}
     </svg>`;

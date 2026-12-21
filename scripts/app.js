@@ -1,13 +1,14 @@
-import { PROFILE } from '../data/profile.js?v=20261221f';
-import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261221f';
-import { renderDiagramSVG } from './diagrams.js?v=20261221f';
-import { initTactileMatrix } from './matrix.js?v=20261221f';
+import { PROFILE } from '../data/profile.js?v=20261221g';
+import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261221g';
+import { renderDiagramSVG } from './diagrams.js?v=20261221g';
+import { initTactileMatrix } from './matrix.js?v=20261221g';
 import {
   reducedMotion,
-  initResearchStory,
+  initLoop,
+  setFigureProgress,
   revealOnEnter,
   initTimelines,
-} from './motion.js?v=20261221f';
+} from './motion.js?v=20261221g';
 
 function escapeHtml(str) {
   return String(str)
@@ -62,79 +63,150 @@ function boot() {
     pubCounts.journal + pubCounts.conference
   } Papers · ${pubCounts.patent} Patents`;
 
-  // ── 3. Research Profile, Scroll Philosophy & Technical Methods ─────────────
-  document.getElementById('story-lines').innerHTML = PROFILE.philosophyLines
+  // ── 3. Philosophy, identity, gaps ──────────────────────────────────────────
+  document.getElementById('philosophy-list').innerHTML = PROFILE.philosophy
+    .map((item) => `<li class="philo-item story-line"><span class="line-inner">${escapeHtml(item.title)}</span></li>`)
+    .join('');
+
+  document.getElementById('identity').innerHTML = PROFILE.identity
+    .map((row) => `<div class="identity-row"><dt>${escapeHtml(row.label)}</dt><dd>${escapeHtml(row.text)}</dd></div>`)
+    .join('');
+
+  document.getElementById('gap-list').innerHTML = PROFILE.gaps
     .map(
-      (line) => `
-      <p class="story-line"><span class="line-inner">${escapeHtml(line.text)}${
-        line.accent ? `<span class="story-line-accent">${escapeHtml(line.accent)}</span>` : ''
-      }${escapeHtml(line.suffix || '')}</span></p>`
+      (gap) => `
+      <article class="gap reveal-gap">
+        <h3 class="gap-pair">
+          <span>${escapeHtml(gap.from)}</span>
+          <span class="gap-line" aria-hidden="true"><i></i><i></i></span>
+          <span class="visually-hidden"> and </span>
+          <span>${escapeHtml(gap.to)}</span>
+        </h3>
+        <p class="gap-text">${escapeHtml(gap.text)}</p>
+        <p class="gap-linked">${escapeHtml(gap.linked)}</p>
+      </article>`
     )
     .join('');
 
-  document.getElementById('bio-columns').innerHTML = PROFILE.bioParagraphs
-    .map((p) => `<p>${escapeHtml(p)}</p>`)
-    .join('');
+  // ── 4. Research: Measure → Adapt → Recover ─────────────────────────────────
+  const allProjects = [...PROFILE.researchPillars, ...PROFILE.recoverProjects];
+  const projectById = new Map(allProjects.map((p) => [p.id, p]));
+  const programs = PROFILE.programs;
 
+  const projectHtml = (pr) => {
+    const specs = pr.specs
+      ? `<dl class="module-specs">${Object.entries(pr.specs)
+          .map(([k, v]) => `<div><dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd></div>`)
+          .join('')}</dl>`
+      : '';
+    const fig = pr.mediaSrc
+      ? `<img src="${escapeHtml(pr.mediaSrc)}" alt="${escapeHtml(pr.title)}" class="module-media" />`
+      : renderDiagramSVG(pr.diagram);
+    return `
+      <div class="project" id="${escapeHtml(pr.id)}">
+        <h4 class="project-title">${escapeHtml(pr.title)}</h4>
+        <details class="step-details">
+          <summary>Details</summary>
+          <div class="project-fig">${fig}<span class="project-fig-note">Schematic</span></div>
+          <p class="module-inst">${escapeHtml(pr.institution)} · ${escapeHtml(
+      String(pr.period).replace('PRESENT', 'present')
+    )}</p>
+          <p class="module-summary">${escapeHtml(pr.summary)}</p>
+          ${pr.contributions ? `<p class="module-contrib"><strong>My role:</strong> ${escapeHtml(pr.contributions)}</p>` : ''}
+          ${specs}
+        </details>
+      </div>`;
+  };
 
-  // ── 4. Research: sticky self-drawing diagram + scrolling text ─────────────
-  const pillars = PROFILE.researchPillars;
-  const mediaFor = (pillar) =>
-    pillar.mediaSrc
-      ? /\.(mp4|webm)$/i.test(pillar.mediaSrc)
-        ? `<video src="${escapeHtml(pillar.mediaSrc)}" class="module-media" autoplay loop muted playsinline></video>`
-        : `<img src="${escapeHtml(pillar.mediaSrc)}" alt="${escapeHtml(pillar.title)}" class="module-media" />`
-      : renderDiagramSVG(pillar.diagram);
+  const box = (i, x) => `
+    <g class="loop-node" data-i="${i}" role="button" tabindex="0" aria-label="${escapeHtml(programs[i].name)}">
+      <rect x="${x}" y="22" width="220" height="78" rx="16"/>
+      <text x="${x + 110}" y="56" text-anchor="middle" class="loop-name">${escapeHtml(programs[i].name)}</text>
+      <text x="${x + 110}" y="79" text-anchor="middle" class="loop-verb">${escapeHtml(programs[i].verb)}</text>
+    </g>`;
+  const arrowLabel = (x, y, text) => `
+    <g class="loop-label"><rect x="${x - 54}" y="${y - 13}" width="108" height="26" rx="13"/>
+    <text x="${x}" y="${y + 4.5}" text-anchor="middle">${escapeHtml(text)}</text></g>`;
 
-  document.getElementById('research-stack').innerHTML = `
-    <div class="story" id="research-story">
-      <div class="story-stage">
-        <div class="stage-frame">
-          <div class="stage-top">
-            <span class="stage-label">${escapeHtml(pillars[0].shortLabel)}</span>
-            <span class="stage-note">Schematic</span>
-          </div>
-          <div class="stage-figs">
-            ${pillars
-              .map((p, i) => `<div class="stage-fig${i === 0 ? ' is-active' : ''}" data-i="${i}">${mediaFor(p)}</div>`)
-              .join('')}
-          </div>
-          <div class="stage-names" role="group" aria-label="Research topics">
-            <span class="stage-indicator" aria-hidden="true"></span>
-            ${pillars
-              .map(
-                (p, i) =>
-                  `<button type="button" class="stage-name${i === 0 ? ' is-active' : ''}">${escapeHtml(p.shortLabel)}</button>`
-              )
-              .join('')}
-          </div>
-        </div>
-      </div>
-      <div class="story-steps">
-        ${pillars
-          .map((pillar, i) => {
-            const specsHtml = Object.entries(pillar.specs)
-              .map(([k, v]) => `<div><dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd></div>`)
-              .join('');
-            return `
-            <article id="${escapeHtml(pillar.id)}" class="research-step${i === 0 ? ' is-active' : ''}"
-                     data-short="${escapeHtml(pillar.shortLabel)}">
-              <h3 class="module-title">${escapeHtml(pillar.title)}</h3>
-              <details class="step-details">
-                <summary>Details</summary>
-                <p class="module-inst">${escapeHtml(pillar.institution)} · ${escapeHtml(
-              pillar.period.replace('PRESENT', 'present')
-            )}</p>
-                <p class="module-summary">${escapeHtml(pillar.summary)}</p>
-                <p class="module-contrib"><strong>My role:</strong> ${escapeHtml(pillar.contributions)}</p>
-                <dl class="module-specs">${specsHtml}</dl>
-              </details>
-            </article>`;
-          })
+  document.getElementById('research-loop').innerHTML = `
+    <div class="loop-stage">
+      <svg class="loop-svg" viewBox="0 0 920 200" aria-hidden="true">
+        <g class="loop-arrow" data-i="0">
+          <path class="track" d="M 232 61 L 348 61"/>
+          <path class="draw" pathLength="1" d="M 232 61 L 348 61"/>
+          <path class="head" d="M 341 55 L 349 61 L 341 67"/>
+          ${arrowLabel(290, 61, programs[0].arrow)}
+        </g>
+        <g class="loop-arrow" data-i="1">
+          <path class="track" d="M 572 61 L 688 61"/>
+          <path class="draw" pathLength="1" d="M 572 61 L 688 61"/>
+          <path class="head" d="M 681 55 L 689 61 L 681 67"/>
+          ${arrowLabel(630, 61, programs[1].arrow)}
+        </g>
+        <g class="loop-arrow" data-i="2">
+          <path class="track" d="M 800 100 L 800 160 Q 800 172 788 172 L 132 172 Q 120 172 120 160 L 120 106"/>
+          <path class="draw" pathLength="1" d="M 800 100 L 800 160 Q 800 172 788 172 L 132 172 Q 120 172 120 160 L 120 106"/>
+          <path class="head" d="M 114 113 L 120 105 L 126 113"/>
+          ${arrowLabel(460, 172, programs[2].arrow)}
+        </g>
+        ${box(0, 10)}${box(1, 350)}${box(2, 690)}
+      </svg>
+      <div class="loop-pills" role="group" aria-label="Research programs">
+        ${programs
+          .map(
+            (pg, i) =>
+              `<button type="button" class="loop-pill" data-i="${i}">${escapeHtml(pg.name)}</button>${
+                i < programs.length - 1 ? '<span class="loop-sep" aria-hidden="true">→</span>' : ''
+              }`
+          )
           .join('')}
       </div>
-    </div>`;
-  const updateStory = initResearchStory(document.getElementById('research-story'));
+    </div>
+    <div class="loop-steps">
+      ${programs
+        .map(
+          (pg, i) => `
+        <article class="program-step${i === 0 ? ' is-active' : ''}" id="prog-${pg.id}" data-i="${i}">
+          <p class="program-verb">${escapeHtml(pg.verb)}</p>
+          <h3 class="program-name">${escapeHtml(pg.name)}</h3>
+          <p class="program-line">${escapeHtml(pg.line)}</p>
+          <p class="program-topics">${pg.topics.map(escapeHtml).join(' · ')}</p>
+          <div class="projects">${pg.projects
+            .map((id) => projectById.get(id))
+            .filter(Boolean)
+            .map(projectHtml)
+            .join('')}</div>
+        </article>`
+        )
+        .join('')}
+    </div>
+    <p class="loop-note">A research cycle: what we measure shapes how we adapt, and the change is measured again.</p>`;
+  document.querySelectorAll('#research-loop .project-fig').forEach((f) => setFigureProgress(f, 1));
+  const updateStory = initLoop(document.getElementById('research-loop'));
+
+  // ── 4b. Journey & Vision ────────────────────────────────────────────────────
+  document.getElementById('journey-list').innerHTML = PROFILE.journey
+    .map(
+      (j) => `
+      <li class="journey-row">
+        <span class="journey-years">${escapeHtml(j.years)}</span>
+        <h3 class="journey-place">${escapeHtml(j.place)}</h3>
+        <p class="journey-field">${escapeHtml(j.field)}</p>
+        <p class="journey-added">${escapeHtml(j.added)}</p>
+      </li>`
+    )
+    .join('');
+
+  document.getElementById('vision-statement').textContent = PROFILE.vision.statement;
+  document.getElementById('vision-list').innerHTML = PROFILE.vision.items
+    .map(
+      (v) => `
+      <article class="vision-item">
+        <h3>${escapeHtml(v.title)}</h3>
+        <p>${escapeHtml(v.text)}</p>
+      </article>`
+    )
+    .join('');
 
   // ── 5. Publications: forgiving search, gliding filter, collapse, cite ──────
   const filterTabs = document.getElementById('pub-filter-tabs');
@@ -292,7 +364,13 @@ function boot() {
     .join('');
 
   // ── 7b. Timelines, reveals, phone action bar ───────────────────────────────
-  const updateTimelines = initTimelines([...document.querySelectorAll('#cv .cv-group')]);
+  const updateCvTimeline = initTimelines([...document.querySelectorAll('#cv .cv-group')]);
+  const updateJourney = initTimelines([document.getElementById('journey-list')], '.journey-row');
+  const updateTimelines = () => {
+    updateCvTimeline();
+    updateJourney();
+  };
+  revealOnEnter('.reveal-gap', { stagger: 120 });
   revealOnEnter('.story-line', { stagger: 110 });
 
   const actionBar = document.getElementById('action-bar');
@@ -358,7 +436,8 @@ function boot() {
   });
 
   // ── 9. Scroll Choreography (Progress + Story Lines + Module Reveal + Spy) ──
-  const sectionIds = ['about', 'research', 'publications', 'support', 'cv', 'contact'];
+  const sectionIds = ['about', 'gaps', 'research', 'journey', 'vision', 'publications', 'support', 'cv', 'contact'];
+  const navAlias = { gaps: 'about', contact: 'cv' };
 
   function onScroll() {
     if (currentMode !== 'human') return;
@@ -377,7 +456,7 @@ function boot() {
       if (el && el.getBoundingClientRect().top <= vh * 0.42) active = id;
     }
     navLinks.querySelectorAll('a').forEach((a) => {
-      a.classList.toggle('active', a.dataset.jump === active);
+      a.classList.toggle('active', a.dataset.jump === (navAlias[active] || active));
     });
   }
 

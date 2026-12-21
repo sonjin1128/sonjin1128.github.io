@@ -103,7 +103,7 @@ export function initTactileMatrix(canvas, coordsEl) {
       ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
       ctx.fillStyle =
         heat > 0.12
-          ? `rgba(255, 79, 23, ${0.35 + heat * 0.65})`
+          ? `rgba(120, 170, 240, ${0.35 + heat * 0.65})`
           : 'rgba(240, 238, 232, 0.24)';
       ctx.fill();
     }
