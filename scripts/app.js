@@ -1,14 +1,14 @@
-import { PROFILE } from '../data/profile.js?v=20261221g';
-import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261221g';
-import { renderDiagramSVG } from './diagrams.js?v=20261221g';
-import { initTactileMatrix } from './matrix.js?v=20261221g';
+import { PROFILE } from '../data/profile.js?v=20261221h';
+import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261221h';
+import { renderDiagramSVG } from './diagrams.js?v=20261221h';
+import { initTactileMatrix } from './matrix.js?v=20261221h';
 import {
   reducedMotion,
   initLoop,
   setFigureProgress,
   revealOnEnter,
   initTimelines,
-} from './motion.js?v=20261221g';
+} from './motion.js?v=20261221h';
 
 function escapeHtml(str) {
   return String(str)
