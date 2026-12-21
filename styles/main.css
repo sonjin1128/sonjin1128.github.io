@@ -1505,17 +1505,25 @@ button {
 .skip-link {
   position: absolute;
   left: 16px;
-  top: -60px;
+  top: 10px;
   z-index: 100;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip-link:focus-visible {
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
   padding: 10px 16px;
   border-radius: var(--radius-sm);
   background: var(--ink);
   color: var(--bg);
   font-size: 15px;
   font-weight: 600;
-}
-.skip-link:focus {
-  top: 10px;
 }
 #human-view:focus {
   outline: none;

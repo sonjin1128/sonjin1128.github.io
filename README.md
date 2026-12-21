@@ -20,3 +20,6 @@ Personal academic & rehabilitation robotics website for **Sungjin Bae, Ph.D.** �
    - `assets/media/` 폴더에 `.mp4` 또는 `.gif` 파일을 올린 뒤, `data/profile.js`의 해당 연구 항목에서 `mediaSrc: 'assets/media/파일명.mp4'`만 입력하면 기본 엔지니어링 다이어그램 대신 영상이 표시됩니다.
 4. **테마 색감 테스트**:
    - `styles/main.css`에 `warm-editorial`, `precision-dark` 프리셋 토큰이 미리 준비되어 있어 `index.html`의 `<html>` 태그에 `data-theme="warm-editorial"` 등을 넣어 언제든 실험할 수 있습니다.
+
+5. **CSS/JS를 고친 뒤 (캐시 갱신)**:
+   - `index.html`과 `scripts/app.js`에 있는 `?v=20261221c` 값을 새 날짜로 모두 바꿔 주세요. 휴대폰이 예전 파일을 계속 쓰는 것을 막아 줍니다. (`data/profile.js` 내용만 바꿀 때도 바꿔 주면 즉시 반영됩니다.)

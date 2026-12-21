@@ -1,7 +1,7 @@
-import { PROFILE } from '../data/profile.js';
-import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js';
-import { renderDiagramSVG } from './diagrams.js';
-import { initTactileMatrix } from './matrix.js';
+import { PROFILE } from '../data/profile.js?v=20261221c';
+import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261221c';
+import { renderDiagramSVG } from './diagrams.js?v=20261221c';
+import { initTactileMatrix } from './matrix.js?v=20261221c';
 
 function escapeHtml(str) {
   return String(str)
