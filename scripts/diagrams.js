@@ -20,7 +20,10 @@ const label = (x, y, text, { anchor = 'start', color = MUTED, at, size = 11, wei
     at !== undefined ? ` class="pop" data-at="${at}"` : ''
   }>${text}</text>`;
 
+let diagramCount = 0;
+
 export function renderDiagramSVG(type) {
+  const uid = `d${(diagramCount += 1)}`;
   if (type === 'spasticity') {
     return `
       <svg viewBox="0 0 300 190" class="research-svg" role="img"
@@ -38,8 +41,8 @@ export function renderDiagramSVG(type) {
         <line class="pop" data-at="0.82" x1="166" y1="12" x2="166" y2="156" stroke="${ACCENT}" stroke-width="1" stroke-dasharray="2 3"/>
         <circle class="pop" data-at="0.82" cx="166" cy="144" r="5.5" fill="${ACCENT}"/>
         ${label(171, 20, 'Stretch reflex threshold', { at: 0.86, color: ACCENT, weight: 600 })}
-        <path class="pop" data-at="0.9" d="M 126 132 L 158 132" stroke="${ACCENT}" stroke-width="1.4" marker-end="url(#arrow-s)"/>
-        <defs><marker id="arrow-s" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="${ACCENT}"/></marker></defs>
+        <path class="pop" data-at="0.9" d="M 126 132 L 158 132" stroke="${ACCENT}" stroke-width="1.4" marker-end="url(#arrow-${uid})"/>
+        <defs><marker id="arrow-${uid}" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="${ACCENT}"/></marker></defs>
         ${label(282, 174, 'Indentation depth', { anchor: 'end' })}
         ${label(44, 16, 'Reflex response')}
       </svg>`;

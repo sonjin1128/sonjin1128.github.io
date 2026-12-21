@@ -2961,3 +2961,209 @@ body {
     transition: none;
   }
 }
+
+/* ============================================================================
+   v5.2 TASTE FIXES — fuller research, earlier reveals, quieter opening,
+   gaps → programs, projects as a list
+   ============================================================================ */
+
+/* Opening: two-line headline, no stat strip */
+.hero-grid {
+  grid-template-columns: minmax(0, 1fr) 210px;
+  gap: 40px;
+  align-items: center;
+}
+.hero-title {
+  font-size: clamp(34px, 4.4vw, 58px);
+}
+.hero {
+  padding-bottom: 40px;
+}
+
+/* Philosophy: reveal sooner and faster */
+.story-line.will-reveal .line-inner {
+  transition-duration: 0.55s;
+}
+
+/* Gaps → programs */
+.gap-program {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+.gap-program:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Research: shorter band, steps sized to their content, work visible */
+.loop-stage {
+  padding: 10px 24px 12px;
+}
+.loop-svg {
+  max-width: 640px;
+}
+.program-step {
+  min-height: 0;
+  padding: 72px 0 24px;
+  max-width: none;
+}
+.program-step:last-child {
+  padding-bottom: 72px;
+}
+.program-name {
+  font-size: clamp(36px, 4.6vw, 56px);
+}
+.program-line,
+.program-topics {
+  max-width: 760px;
+}
+.projects {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  border-top: none;
+}
+.project {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-content: start;
+  gap: 14px;
+  padding: 0;
+  border-bottom: none;
+}
+.project-fig {
+  max-width: none;
+  margin: 0;
+  padding: 14px;
+}
+.project-title {
+  font-size: 19px;
+}
+.project-summary {
+  margin-top: 6px;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+.project .step-details {
+  margin-top: 6px;
+}
+
+/* Projects (grants): a calm list instead of cards */
+.grant-grid {
+  display: block;
+  border-top: 1px solid var(--line);
+}
+.grant-row {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 24px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+}
+.grant-years {
+  font-size: 14px;
+  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.grant-row .grant-title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+.grant-row .grant-agency {
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--ink-secondary);
+}
+.grant-role {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--ink-secondary);
+}
+.grant-role.is-pi {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Contact without the dot canvas */
+.outro-section {
+  padding-bottom: 72px;
+}
+
+@media (max-width: 920px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+  }
+  .projects {
+    grid-template-columns: 1fr;
+  }
+  .grant-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+@media (max-width: 680px) {
+  .program-step {
+    padding-top: 48px;
+  }
+  .project-fig {
+    padding: 10px;
+  }
+}
+
+/* Gaps as rows: the pair on the left, the problem and its program on the right */
+.gap-list {
+  grid-template-columns: 1fr;
+  gap: 0;
+  border-top: 1px solid var(--line);
+}
+.gap {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 8px 48px;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--line);
+}
+.gap-pair {
+  grid-row: span 3;
+  margin: 0;
+  align-self: start;
+  font-size: clamp(20px, 2.4vw, 28px);
+}
+.gap-text {
+  margin: 0;
+}
+.gap-linked {
+  margin-top: 0;
+}
+.gap-program {
+  margin-top: 0;
+  justify-self: start;
+}
+.footer-machine-btn {
+  min-height: 44px;
+  padding: 0 8px;
+}
+@media (max-width: 920px) {
+  .gap {
+    grid-template-columns: 1fr;
+  }
+  .gap-pair {
+    grid-row: auto;
+    margin-bottom: 6px;
+  }
+}
+@media (max-width: 680px) {
+  .hero-title {
+    font-size: 31px;
+    line-height: 1.12;
+  }
+}

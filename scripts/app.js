@@ -1,7 +1,6 @@
-import { PROFILE } from '../data/profile.js?v=20261221i';
-import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261221i';
-import { renderDiagramSVG } from './diagrams.js?v=20261221i';
-import { initTactileMatrix } from './matrix.js?v=20261221i';
+import { PROFILE } from '../data/profile.js?v=20261221j';
+import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261221j';
+import { renderDiagramSVG } from './diagrams.js?v=20261221j';
 import {
   reducedMotion,
   initLoop,
@@ -9,7 +8,7 @@ import {
   toast,
   revealOnEnter,
   initTimelines,
-} from './motion.js?v=20261221i';
+} from './motion.js?v=20261221j';
 
 function escapeHtml(str) {
   return String(str)
@@ -60,9 +59,7 @@ function boot() {
     PROFILE.heroHeadline.line2Accent
   )}</span>${escapeHtml(PROFILE.heroHeadline.line2Suffix)}`;
   document.getElementById('hero-subtitle').textContent = PROFILE.heroSubtitle;
-  document.getElementById('spec-pub-count').textContent = `${
-    pubCounts.journal + pubCounts.conference
-  } Papers · ${pubCounts.patent} Patents`;
+
 
   // ── 3. Philosophy, identity, gaps ──────────────────────────────────────────
   document.getElementById('philosophy-list').innerHTML = PROFILE.philosophy
@@ -85,6 +82,9 @@ function boot() {
         </h3>
         <p class="gap-text">${escapeHtml(gap.text)}</p>
         <p class="gap-linked">${escapeHtml(gap.linked)}</p>
+        <a href="#prog-${escapeHtml(gap.program)}" class="gap-program" data-jump="prog-${escapeHtml(gap.program)}">Addressed in ${escapeHtml(
+          PROFILE.programs.find((pg) => pg.id === gap.program).name
+        )} →</a>
       </article>`
     )
     .join('');
@@ -103,19 +103,24 @@ function boot() {
     const fig = pr.mediaSrc
       ? `<img src="${escapeHtml(pr.mediaSrc)}" alt="${escapeHtml(pr.title)}" class="module-media" />`
       : renderDiagramSVG(pr.diagram);
+    const firstSentence = String(pr.summary).split(/(?<=\.)\s/)[0];
+    const rest = String(pr.summary).slice(firstSentence.length).trim();
     return `
       <div class="project" id="${escapeHtml(pr.id)}">
-        <h4 class="project-title">${escapeHtml(pr.title)}</h4>
-        <details class="step-details">
-          <summary>Details</summary>
-          <div class="project-fig">${fig}<span class="project-fig-note">Schematic</span></div>
-          <p class="module-inst">${escapeHtml(pr.institution)} · ${escapeHtml(
+        <div class="project-fig">${fig}</div>
+        <div class="project-body">
+          <h4 class="project-title">${escapeHtml(pr.title)}</h4>
+          <p class="project-summary">${escapeHtml(firstSentence)}</p>
+          <details class="step-details">
+            <summary>Details</summary>
+            <p class="module-inst">${escapeHtml(pr.institution)} · ${escapeHtml(
       String(pr.period).replace('PRESENT', 'present')
     )}</p>
-          <p class="module-summary">${escapeHtml(pr.summary)}</p>
-          ${pr.contributions ? `<p class="module-contrib"><strong>My role:</strong> ${escapeHtml(pr.contributions)}</p>` : ''}
-          ${specs}
-        </details>
+            ${rest ? `<p class="module-summary">${escapeHtml(rest)}</p>` : ''}
+            ${pr.contributions ? `<p class="module-contrib"><strong>My role:</strong> ${escapeHtml(pr.contributions)}</p>` : ''}
+            ${specs}
+          </details>
+        </div>
       </div>`;
   };
 
@@ -180,8 +185,7 @@ function boot() {
         </article>`
         )
         .join('')}
-    </div>
-    <p class="loop-note">A research cycle: what we measure shapes how we adapt, and the change is measured again.</p>`;
+    </div>`;
   document.querySelectorAll('#research-loop .project-fig').forEach((f) => setFigureProgress(f, 1));
   const updateStory = initLoop(document.getElementById('research-loop'));
 
@@ -304,23 +308,12 @@ function boot() {
     .map((grant) => {
       const isPi = grant.role === 'Principal Investigator';
       return `
-        <article class="grant-card">
+        <article class="grant-row">
+          <p class="grant-years">${escapeHtml(grant.period)}</p>
           <div>
-            <div class="grant-top">
-              <span class="grant-period">${escapeHtml(grant.period)} · ${escapeHtml(grant.status)}</span>
-              <span class="grant-role-pill ${isPi ? 'is-pi' : ''}">${
-        isPi ? 'Principal Investigator' : 'Co-Investigator'
-      }</span>
-            </div>
             <h3 class="grant-title">${escapeHtml(grant.title)}</h3>
-            <p class="grant-agency">${escapeHtml(grant.agency)}${
-        grant.program ? ` · ${escapeHtml(grant.program)}` : ''
-      }</p>
-            <p class="grant-summary">${escapeHtml(grant.summary)}</p>
-          </div>
-          <div class="grant-meta">
-            <span>PI: ${escapeHtml(grant.pi)}</span>
-            <span>${escapeHtml(grant.grantId || grant.host || '')}</span>
+            <p class="grant-agency">${escapeHtml(grant.agency)}</p>
+            <p class="grant-role${isPi ? ' is-pi' : ''}">${isPi ? 'Principal Investigator' : 'Co-Investigator'}</p>
           </div>
         </article>`;
     })
@@ -372,7 +365,7 @@ function boot() {
     updateJourney();
   };
   revealOnEnter('.reveal-gap', { stagger: 120 });
-  revealOnEnter('.story-line', { stagger: 110 });
+  revealOnEnter('.story-line', { stagger: 70, rootMargin: '0px 0px 20% 0px' });
 
   // Email: tap to reveal the address with a Copy button; tap elsewhere to close
   const emailWidgets = [...document.querySelectorAll('.email-reveal')];
@@ -597,10 +590,7 @@ function boot() {
   }
 
   // ── 11. Opal-Inspired Tactile Outro Matrix ─────────────────────────────────
-  initTactileMatrix(
-    document.getElementById('tactile-canvas'),
-    null
-  );
+  /* contact canvas removed in v5.2 */
 }
 
 boot();

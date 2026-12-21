@@ -77,18 +77,21 @@ export const PROFILE = {
   gaps: [
     {
       from: 'Intention',
+      program: 'measure',
       to: 'Movement',
       text: 'A person wants to reach forward, but unintended muscle activity, misdirected force, spasticity or weakness get in the way.',
       linked: 'Motor control · Spasticity',
     },
     {
       from: 'Training',
+      program: 'adapt',
       to: 'Engagement',
       text: 'Hours of therapy do not guarantee that the patient is actively taking part.',
       linked: 'Immersive VR rehabilitation',
     },
     {
       from: 'Laboratory',
+      program: 'measure',
       to: 'Real life',
       text: 'Precise laboratory measurements are hard to use in everyday clinical care.',
       linked: 'Tendon tapping · Ultrasound',
