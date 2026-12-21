@@ -231,7 +231,7 @@ function boot() {
     .map((grant) => {
       const isPi = grant.role === 'Principal Investigator';
       return `
-        <article class="grant-card ${isPi ? 'is-pi' : ''}">
+        <article class="grant-card">
           <div>
             <div class="grant-top">
               <span class="grant-period">${escapeHtml(grant.period)} · ${escapeHtml(grant.status)}</span>
