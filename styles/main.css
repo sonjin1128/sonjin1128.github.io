@@ -2301,3 +2301,27 @@ article[id] {
 .step-details .module-contrib {
   margin-top: 4px;
 }
+
+/* v4.2 simplify */
+.grant-role-pill.is-pi {
+  padding: 0;
+  background: none;
+  color: var(--accent-ink);
+}
+.research-step {
+  min-height: 62vh;
+}
+.research-step .module-title {
+  margin-top: 0;
+}
+.step-details .module-inst {
+  margin-top: 4px;
+}
+.step-details .module-summary {
+  margin-top: 10px;
+}
+@media (max-width: 920px) {
+  .research-step {
+    min-height: 52vh;
+  }
+}

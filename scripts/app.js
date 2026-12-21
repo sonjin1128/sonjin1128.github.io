@@ -1,15 +1,13 @@
-import { PROFILE } from '../data/profile.js?v=20261221e';
-import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261221e';
-import { renderDiagramSVG } from './diagrams.js?v=20261221e';
-import { initTactileMatrix } from './matrix.js?v=20261221e';
+import { PROFILE } from '../data/profile.js?v=20261221f';
+import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261221f';
+import { renderDiagramSVG } from './diagrams.js?v=20261221f';
+import { initTactileMatrix } from './matrix.js?v=20261221f';
 import {
   reducedMotion,
   initResearchStory,
   revealOnEnter,
   initTimelines,
-  toast,
-  makeMatcher,
-} from './motion.js?v=20261221e';
+} from './motion.js?v=20261221f';
 
 function escapeHtml(str) {
   return String(str)
@@ -121,13 +119,13 @@ function boot() {
             return `
             <article id="${escapeHtml(pillar.id)}" class="research-step${i === 0 ? ' is-active' : ''}"
                      data-short="${escapeHtml(pillar.shortLabel)}">
-              <div class="module-inst">${escapeHtml(pillar.institution)} · ${escapeHtml(
-              pillar.period.replace('PRESENT', 'present')
-            )}</div>
               <h3 class="module-title">${escapeHtml(pillar.title)}</h3>
-              <p class="module-summary">${escapeHtml(pillar.summary)}</p>
               <details class="step-details">
                 <summary>Details</summary>
+                <p class="module-inst">${escapeHtml(pillar.institution)} · ${escapeHtml(
+              pillar.period.replace('PRESENT', 'present')
+            )}</p>
+                <p class="module-summary">${escapeHtml(pillar.summary)}</p>
                 <p class="module-contrib"><strong>My role:</strong> ${escapeHtml(pillar.contributions)}</p>
                 <dl class="module-specs">${specsHtml}</dl>
               </details>
@@ -141,8 +139,6 @@ function boot() {
   // ── 5. Publications: forgiving search, gliding filter, collapse, cite ──────
   const filterTabs = document.getElementById('pub-filter-tabs');
   const pubList = document.getElementById('pub-list');
-  const pubSearch = document.getElementById('pub-search');
-  const pubStatus = document.getElementById('pub-status');
   const filterDefs = [
     { key: 'all', label: `All (${pubCounts.all})` },
     { key: 'journal', label: `Journal (${pubCounts.journal})` },
@@ -168,8 +164,6 @@ function boot() {
     ind.style.transform = `translate(${btn.offsetLeft}px, ${btn.offsetTop}px)`;
   }
 
-  const checkSvg = `<svg class="copy-check" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path pathLength="1" d="M3 8.5 L6.5 12 L13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-
   pubList.innerHTML = PROFILE.publications
     .map((pub) => {
       const id = escapeHtml(pub.id);
@@ -183,16 +177,16 @@ function boot() {
         links.push(
           `<a href="https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(pub.pmid)}/" target="_blank" rel="noopener noreferrer" class="pub-link">PubMed</a>`
         );
-      if (pub.pmcid)
+      else if (pub.pmcid)
         links.push(
           `<a href="https://pmc.ncbi.nlm.nih.gov/articles/${encodeURIComponent(pub.pmcid)}/" target="_blank" rel="noopener noreferrer" class="pub-link">PMC</a>`
         );
-      links.push(
-        `<a href="${escapeHtml(pub.scholarUrl)}" target="_blank" rel="noopener noreferrer" class="pub-link">Scholar</a>`
-      );
-      links.push(
-        `<button type="button" class="pub-link pub-cite-toggle" aria-expanded="false" aria-controls="cite-${id}">Cite</button>`
-      );
+      if (pub.patentUrl)
+        links.push(
+          `<a href="${escapeHtml(pub.patentUrl)}" target="_blank" rel="noopener noreferrer" class="pub-link">${escapeHtml(
+            pub.patentLinkLabel || 'Patent'
+          )}</a>`
+        );
       return `
         <article class="pub-row" data-type="${escapeHtml(pub.type)}" data-id="${id}">
           <div class="pub-row-inner">
@@ -205,43 +199,18 @@ function boot() {
               <p class="pub-authors">${formatAuthorsHtml(pub.authors)}</p>
               <p class="pub-venue"><em>${escapeHtml(pub.venue)}</em>${pub.details ? ` · ${escapeHtml(pub.details)}` : ''}</p>
               <div class="pub-actions">${links.join('')}</div>
-              <div class="pub-cite" id="cite-${id}" inert>
-                <div class="pub-cite-inner">
-                  <pre class="pub-bib">${escapeHtml(pub.bibtex)}</pre>
-                  <button type="button" class="pub-copy" data-copy-bib="${id}">${checkSvg}<span>Copy BibTeX</span></button>
-                </div>
-              </div>
             </div>
           </div>
         </article>`;
     })
     .join('');
 
-  const matchers = new Map(
-    PROFILE.publications.map((p) => [
-      p.id,
-      makeMatcher([p.title, p.authors, p.venue, p.details, p.year, p.type, p.authorshipBadge].join(' ')),
-    ])
-  );
-  let currentPubQuery = '';
-
   function applyPubFilter() {
-    let shown = 0;
     pubList.querySelectorAll('.pub-row').forEach((row) => {
-      const typeOk = currentPubFilter === 'all' || row.dataset.type === currentPubFilter;
-      const textOk = !currentPubQuery.trim() || matchers.get(row.dataset.id)(currentPubQuery);
-      const show = typeOk && textOk;
+      const show = currentPubFilter === 'all' || row.dataset.type === currentPubFilter;
       row.classList.toggle('is-filtered', !show);
       row.toggleAttribute('inert', !show);
-      if (show) shown += 1;
     });
-    const total = PROFILE.publications.length;
-    pubStatus.textContent =
-      shown === 0
-        ? 'No matches. Try a shorter word or choose All.'
-        : shown === total
-        ? ''
-        : `Showing ${shown} of ${total}`;
   }
 
   filterTabs.addEventListener('click', (e) => {
@@ -251,42 +220,6 @@ function boot() {
     filterTabs.querySelectorAll('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
     moveFilterIndicator();
     applyPubFilter();
-  });
-
-  pubSearch.addEventListener('input', () => {
-    currentPubQuery = pubSearch.value;
-    applyPubFilter();
-  });
-
-  pubList.addEventListener('click', async (e) => {
-    const toggle = e.target.closest('.pub-cite-toggle');
-    if (toggle) {
-      const panel = document.getElementById(toggle.getAttribute('aria-controls'));
-      const open = toggle.getAttribute('aria-expanded') !== 'true';
-      toggle.setAttribute('aria-expanded', String(open));
-      panel.classList.toggle('is-open', open);
-      panel.toggleAttribute('inert', !open);
-      return;
-    }
-    const btn = e.target.closest('[data-copy-bib]');
-    if (!btn) return;
-    const pub = PROFILE.publications.find((p) => p.id === btn.dataset.copyBib);
-    if (!pub) return;
-    const text = btn.querySelector('span');
-    try {
-      await navigator.clipboard.writeText(pub.bibtex);
-      btn.classList.remove('is-copied');
-      void btn.offsetWidth;
-      btn.classList.add('is-copied');
-      text.textContent = 'Copied';
-      toast('BibTeX copied');
-      setTimeout(() => {
-        btn.classList.remove('is-copied');
-        text.textContent = 'Copy BibTeX';
-      }, 1800);
-    } catch {
-      text.textContent = 'Select the text above to copy';
-    }
   });
 
   moveFilterIndicator();
