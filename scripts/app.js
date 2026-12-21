@@ -22,12 +22,14 @@ function formatAuthorsHtml(authors) {
 }
 
 function boot() {
+  document.documentElement.classList.add('js');
   const header = document.getElementById('site-header');
   const navLinks = document.getElementById('nav-links');
   const progressBar = document.getElementById('scroll-progress');
   const humanView = document.getElementById('human-view');
   const machineView = document.getElementById('machine-view');
 
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let currentMode = 'human';
   let currentPubFilter = 'all';
   let currentMachineFormat = 'markdown';
@@ -136,7 +138,7 @@ function boot() {
     filterTabs.innerHTML = filterDefs
       .map(
         (t) => `
-        <button type="button" role="tab" aria-selected="${currentPubFilter === t.key}"
+        <button type="button" aria-pressed="${currentPubFilter === t.key}"
                 class="filter-btn ${currentPubFilter === t.key ? 'is-active' : ''}"
                 data-filter="${t.key}">
           ${t.label}
@@ -303,11 +305,14 @@ function boot() {
     .join('');
 
   // ── 8. Smooth Section Jump & Highlight ─────────────────────────────────────
-  function jumpToTarget(targetId) {
+  function jumpToTarget(targetId, { push = true, smooth = true } = {}) {
     const el = document.getElementById(targetId);
     if (!el) return;
+    if (push && window.location.hash !== `#${targetId}`) {
+      history.pushState(null, '', `#${targetId}`);
+    }
     const y = el.getBoundingClientRect().top + window.scrollY - 80;
-    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    window.scrollTo({ top: Math.max(0, y), behavior: smooth && !reducedMotion ? 'smooth' : 'instant' });
     if (targetId.startsWith('res-')) {
       el.classList.add('is-highlighted');
       setTimeout(() => el.classList.remove('is-highlighted'), 1500);
@@ -318,12 +323,39 @@ function boot() {
     const trigger = e.target.closest('[data-jump]');
     if (!trigger) return;
     e.preventDefault();
+    closeMenu();
     jumpToTarget(trigger.dataset.jump);
+  });
+
+  // Back/forward and shared links land on the right section
+  window.addEventListener('popstate', () => {
+    const id = window.location.hash.slice(1);
+    if (id && id !== 'machine') jumpToTarget(id, { push: false, smooth: false });
+    else if (!id) window.scrollTo({ top: 0, behavior: 'instant' });
+  });
+
+  // Mobile menu
+  const navToggle = document.getElementById('nav-toggle');
+  function closeMenu() {
+    navLinks.classList.remove('is-open');
+    navToggle.setAttribute('aria-expanded', 'false');
+    navToggle.textContent = 'Menu';
+  }
+  navToggle.addEventListener('click', () => {
+    const open = !navLinks.classList.contains('is-open');
+    navLinks.classList.toggle('is-open', open);
+    navToggle.setAttribute('aria-expanded', String(open));
+    navToggle.textContent = open ? 'Close' : 'Menu';
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && navLinks.classList.contains('is-open')) {
+      closeMenu();
+      navToggle.focus();
+    }
   });
 
   // ── 9. Scroll Choreography (Progress + Story Lines + Module Reveal + Spy) ──
   const sectionIds = ['about', 'research', 'publications', 'support', 'cv', 'contact'];
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function onScroll() {
     if (currentMode !== 'human') return;
@@ -397,7 +429,10 @@ function boot() {
   document.getElementById('brand-home').addEventListener('click', (e) => {
     e.preventDefault();
     if (currentMode === 'machine') setMode('human');
-    else window.scrollTo({ top: 0, behavior: 'smooth' });
+    else {
+      if (window.location.hash) history.pushState(null, '', window.location.pathname);
+      window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+    }
   });
 
   machineTabs.forEach((btn) => {
@@ -425,6 +460,12 @@ function boot() {
     window.location.hash === '#machine'
   ) {
     setMode('machine');
+  }
+
+  // Open a shared section link (e.g. /#publications) after content renders
+  const initialId = window.location.hash.slice(1);
+  if (initialId && initialId !== 'machine') {
+    requestAnimationFrame(() => jumpToTarget(initialId, { push: false, smooth: false }));
   }
 
   // ── 11. Opal-Inspired Tactile Outro Matrix ─────────────────────────────────

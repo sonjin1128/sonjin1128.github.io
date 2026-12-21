@@ -32,7 +32,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles/main.css" />
 
   <!-- Structured Academic JSON-LD (Schema.org Person + Selected Publications) -->
@@ -75,15 +75,18 @@
   </script>
 </head>
 <body>
+  <a href="#human-view" class="skip-link">Skip to main content</a>
   <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
 
-  <!-- STICKY NAVIGATION & HARDWARE MODE SWITCH -->
+  <!-- STICKY NAVIGATION -->
   <header id="site-header" class="site-header">
     <div class="container header-inner">
       <a id="brand-home" href="#top" class="brand-mark">
         <span class="brand-dot" aria-hidden="true"></span>
         <span>Sungjin Bae, Ph.D.</span>
       </a>
+
+      <button id="nav-toggle" type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
 
       <nav aria-label="Main navigation">
         <ul id="nav-links" class="nav-links">
@@ -100,7 +103,7 @@
   </header>
 
   <!-- ==================== HUMAN INTERFACE ==================== -->
-  <main id="human-view">
+  <main id="human-view" tabindex="-1">
     <!-- 1. HERO -->
     <section id="top" class="hero">
       <div class="container">
@@ -184,7 +187,7 @@
         </div>
 
         <div class="pub-toolbar">
-          <div id="pub-filter-tabs" class="filter-tabs" role="tablist" aria-label="Filter publications by type"></div>
+          <div id="pub-filter-tabs" class="filter-tabs" role="group" aria-label="Filter publications by type"></div>
         </div>
 
         <div id="pub-list" class="pub-list"></div>
