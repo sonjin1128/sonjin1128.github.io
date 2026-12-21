@@ -1,7 +1,16 @@
-import { PROFILE } from '../data/profile.js?v=20261221c';
-import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261221c';
-import { renderDiagramSVG } from './diagrams.js?v=20261221c';
-import { initTactileMatrix } from './matrix.js?v=20261221c';
+import { PROFILE } from '../data/profile.js?v=20261221d';
+import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261221d';
+import { renderDiagramSVG } from './diagrams.js?v=20261221d';
+import { initTactileMatrix } from './matrix.js?v=20261221d';
+import {
+  reducedMotion,
+  initResearchStory,
+  odometer,
+  revealOnEnter,
+  initTimelines,
+  toast,
+  makeMatcher,
+} from './motion.js?v=20261221d';
 
 function escapeHtml(str) {
   return String(str)
@@ -29,7 +38,6 @@ function boot() {
   const humanView = document.getElementById('human-view');
   const machineView = document.getElementById('machine-view');
 
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let currentMode = 'human';
   let currentPubFilter = 'all';
   let currentMachineFormat = 'markdown';
@@ -53,17 +61,18 @@ function boot() {
     PROFILE.heroHeadline.line2Accent
   )}</span>${escapeHtml(PROFILE.heroHeadline.line2Suffix)}`;
   document.getElementById('hero-subtitle').textContent = PROFILE.heroSubtitle;
-  document.getElementById('spec-pub-count').textContent = `${
-    pubCounts.journal + pubCounts.conference
-  } Papers · ${pubCounts.patent} Patents`;
+  odometer(
+    document.getElementById('spec-pub-count'),
+    `${pubCounts.journal + pubCounts.conference} Papers · ${pubCounts.patent} Patents`
+  );
 
   // ── 3. Research Profile, Scroll Philosophy & Technical Methods ─────────────
   document.getElementById('story-lines').innerHTML = PROFILE.philosophyLines
     .map(
       (line) => `
-      <p class="story-line">${escapeHtml(line.text)}${
+      <p class="story-line"><span class="line-inner">${escapeHtml(line.text)}${
         line.accent ? `<span class="story-line-accent">${escapeHtml(line.accent)}</span>` : ''
-      }${escapeHtml(line.suffix || '')}</p>`
+      }${escapeHtml(line.suffix || '')}</span></p>`
     )
     .join('');
 
@@ -83,50 +92,67 @@ function boot() {
     )
     .join('');
 
-  // ── 4. Contributions to Science (Analogue Pocket Spec Modules) ─────────────
-  document.getElementById('research-stack').innerHTML = PROFILE.researchPillars
-    .map((pillar) => {
-      const mediaHtml = pillar.mediaSrc
-        ? /\.(mp4|webm)$/i.test(pillar.mediaSrc)
-          ? `<video src="${escapeHtml(pillar.mediaSrc)}" class="module-media" autoplay loop muted playsinline></video>`
-          : `<img src="${escapeHtml(pillar.mediaSrc)}" alt="${escapeHtml(pillar.title)}" class="module-media" />`
-        : renderDiagramSVG(pillar.diagram);
+  // ── 4. Research: sticky self-drawing diagram + scrolling text ─────────────
+  const pillars = PROFILE.researchPillars;
+  const mediaFor = (pillar) =>
+    pillar.mediaSrc
+      ? /\.(mp4|webm)$/i.test(pillar.mediaSrc)
+        ? `<video src="${escapeHtml(pillar.mediaSrc)}" class="module-media" autoplay loop muted playsinline></video>`
+        : `<img src="${escapeHtml(pillar.mediaSrc)}" alt="${escapeHtml(pillar.title)}" class="module-media" />`
+      : renderDiagramSVG(pillar.diagram);
 
-      const specsHtml = Object.entries(pillar.specs)
-        .map(
-          ([k, v]) => `
-          <div>
-            <dt>${escapeHtml(k)}</dt>
-            <dd>${escapeHtml(v)}</dd>
-          </div>`
-        )
-        .join('');
-
-      return `
-        <article id="${escapeHtml(pillar.id)}" class="research-module">
-          <div class="module-visual">
-            <div class="module-visual-top">
-              <span>${escapeHtml(pillar.period.replace('PRESENT', 'present'))}</span>
-            </div>
-            <div class="module-diagram-wrap">${mediaHtml}</div>
+  document.getElementById('research-stack').innerHTML = `
+    <div class="story" id="research-story">
+      <div class="story-stage">
+        <div class="stage-frame">
+          <div class="stage-top">
+            <span class="stage-label">${escapeHtml(pillars[0].shortLabel)}</span>
+            <span class="stage-note">Schematic</span>
           </div>
-          <div class="module-body">
-            <div>
-              <div class="module-inst">${escapeHtml(pillar.institution)}</div>
+          <div class="stage-figs">
+            ${pillars
+              .map((p, i) => `<div class="stage-fig${i === 0 ? ' is-active' : ''}" data-i="${i}">${mediaFor(p)}</div>`)
+              .join('')}
+          </div>
+          <div class="stage-names" role="group" aria-label="Research topics">
+            <span class="stage-indicator" aria-hidden="true"></span>
+            ${pillars
+              .map(
+                (p, i) =>
+                  `<button type="button" class="stage-name${i === 0 ? ' is-active' : ''}">${escapeHtml(p.shortLabel)}</button>`
+              )
+              .join('')}
+          </div>
+        </div>
+      </div>
+      <div class="story-steps">
+        ${pillars
+          .map((pillar, i) => {
+            const specsHtml = Object.entries(pillar.specs)
+              .map(([k, v]) => `<div><dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd></div>`)
+              .join('');
+            return `
+            <article id="${escapeHtml(pillar.id)}" class="research-step${i === 0 ? ' is-active' : ''}"
+                     data-short="${escapeHtml(pillar.shortLabel)}">
+              <div class="module-inst">${escapeHtml(pillar.institution)} · ${escapeHtml(
+              pillar.period.replace('PRESENT', 'present')
+            )}</div>
               <h3 class="module-title">${escapeHtml(pillar.title)}</h3>
               <p class="module-summary">${escapeHtml(pillar.summary)}</p>
-              <p class="module-contrib">
-                <strong style="color:var(--ink)">Contributions:</strong> ${escapeHtml(pillar.contributions)}
-              </p>
-            </div>
-            <dl class="module-specs">${specsHtml}</dl>
-          </div>
-        </article>`;
-    })
-    .join('');
+              <p class="module-contrib"><strong>Contributions:</strong> ${escapeHtml(pillar.contributions)}</p>
+              <dl class="module-specs">${specsHtml}</dl>
+            </article>`;
+          })
+          .join('')}
+      </div>
+    </div>`;
+  const updateStory = initResearchStory(document.getElementById('research-story'));
 
-  // ── 5. Publications & Patents (reMarkable Clarity + BibTeX Copy) ───────────
+  // ── 5. Publications: forgiving search, gliding filter, collapse, cite ──────
   const filterTabs = document.getElementById('pub-filter-tabs');
+  const pubList = document.getElementById('pub-list');
+  const pubSearch = document.getElementById('pub-search');
+  const pubStatus = document.getElementById('pub-status');
   const filterDefs = [
     { key: 'all', label: `All (${pubCounts.all})` },
     { key: 'journal', label: `Journal (${pubCounts.journal})` },
@@ -134,65 +160,52 @@ function boot() {
     { key: 'patent', label: `Patent (${pubCounts.patent})` },
   ];
 
-  function renderPubFilters() {
-    filterTabs.innerHTML = filterDefs
+  filterTabs.innerHTML =
+    `<span class="filter-indicator" aria-hidden="true"></span>` +
+    filterDefs
       .map(
-        (t) => `
-        <button type="button" aria-pressed="${currentPubFilter === t.key}"
-                class="filter-btn ${currentPubFilter === t.key ? 'is-active' : ''}"
-                data-filter="${t.key}">
-          ${t.label}
-        </button>`
+        (t) =>
+          `<button type="button" class="filter-btn" aria-pressed="${t.key === 'all'}" data-filter="${t.key}">${t.label}</button>`
       )
       .join('');
+
+  function moveFilterIndicator() {
+    const btn = filterTabs.querySelector('[aria-pressed="true"]');
+    const ind = filterTabs.querySelector('.filter-indicator');
+    if (!btn || !ind) return;
+    ind.style.width = `${btn.offsetWidth}px`;
+    ind.style.height = `${btn.offsetHeight}px`;
+    ind.style.transform = `translate(${btn.offsetLeft}px, ${btn.offsetTop}px)`;
   }
 
-  function renderPublications() {
-    const list =
-      currentPubFilter === 'all'
-        ? PROFILE.publications
-        : PROFILE.publications.filter((p) => p.type === currentPubFilter);
+  const checkSvg = `<svg class="copy-check" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path pathLength="1" d="M3 8.5 L6.5 12 L13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
-    document.getElementById('pub-list').innerHTML = list
-      .map((pub) => {
-        const links = [];
-        if (pub.authorshipBadge) {
-          links.push(`<span class="pub-badge">${escapeHtml(pub.authorshipBadge)}</span>`);
-        }
-        if (pub.doi) {
-          links.push(
-            `<a href="https://doi.org/${encodeURIComponent(
-              pub.doi
-            )}" target="_blank" rel="noopener noreferrer" class="pub-link">DOI</a>`
-          );
-        }
-        if (pub.pmid) {
-          links.push(
-            `<a href="https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(
-              pub.pmid
-            )}/" target="_blank" rel="noopener noreferrer" class="pub-link">PubMed</a>`
-          );
-        }
-        if (pub.pmcid) {
-          links.push(
-            `<a href="https://pmc.ncbi.nlm.nih.gov/articles/${encodeURIComponent(
-              pub.pmcid
-            )}/" target="_blank" rel="noopener noreferrer" class="pub-link">PMC</a>`
-          );
-        }
+  pubList.innerHTML = PROFILE.publications
+    .map((pub) => {
+      const id = escapeHtml(pub.id);
+      const links = [];
+      if (pub.authorshipBadge) links.push(`<span class="pub-badge">${escapeHtml(pub.authorshipBadge)}</span>`);
+      if (pub.doi)
         links.push(
-          `<a href="${escapeHtml(
-            pub.scholarUrl
-          )}" target="_blank" rel="noopener noreferrer" class="pub-link">Scholar</a>`
+          `<a href="https://doi.org/${encodeURIComponent(pub.doi)}" target="_blank" rel="noopener noreferrer" class="pub-link">DOI</a>`
         );
+      if (pub.pmid)
         links.push(
-          `<button type="button" class="pub-link" data-copy-bib="${escapeHtml(
-            pub.id
-          )}">Copy BibTeX</button>`
+          `<a href="https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(pub.pmid)}/" target="_blank" rel="noopener noreferrer" class="pub-link">PubMed</a>`
         );
-
-        return `
-          <article class="pub-row">
+      if (pub.pmcid)
+        links.push(
+          `<a href="https://pmc.ncbi.nlm.nih.gov/articles/${encodeURIComponent(pub.pmcid)}/" target="_blank" rel="noopener noreferrer" class="pub-link">PMC</a>`
+        );
+      links.push(
+        `<a href="${escapeHtml(pub.scholarUrl)}" target="_blank" rel="noopener noreferrer" class="pub-link">Scholar</a>`
+      );
+      links.push(
+        `<button type="button" class="pub-link pub-cite-toggle" aria-expanded="false" aria-controls="cite-${id}">Cite</button>`
+      );
+      return `
+        <article class="pub-row" data-type="${escapeHtml(pub.type)}" data-id="${id}">
+          <div class="pub-row-inner">
             <div class="pub-year-col">
               <span class="pub-year">${escapeHtml(pub.year)}</span>
               <span class="pub-type-tag">${escapeHtml(pub.type)}</span>
@@ -200,44 +213,95 @@ function boot() {
             <div>
               <h3 class="pub-title">${escapeHtml(pub.title)}</h3>
               <p class="pub-authors">${formatAuthorsHtml(pub.authors)}</p>
-              <p class="pub-venue"><em>${escapeHtml(pub.venue)}</em>${
-                pub.details ? ` · ${escapeHtml(pub.details)}` : ''
-              }</p>
+              <p class="pub-venue"><em>${escapeHtml(pub.venue)}</em>${pub.details ? ` · ${escapeHtml(pub.details)}` : ''}</p>
               <div class="pub-actions">${links.join('')}</div>
+              <div class="pub-cite" id="cite-${id}" inert>
+                <div class="pub-cite-inner">
+                  <pre class="pub-bib">${escapeHtml(pub.bibtex)}</pre>
+                  <button type="button" class="pub-copy" data-copy-bib="${id}">${checkSvg}<span>Copy BibTeX</span></button>
+                </div>
+              </div>
             </div>
-          </article>`;
-      })
-      .join('');
+          </div>
+        </article>`;
+    })
+    .join('');
+
+  const matchers = new Map(
+    PROFILE.publications.map((p) => [
+      p.id,
+      makeMatcher([p.title, p.authors, p.venue, p.details, p.year, p.type, p.authorshipBadge].join(' ')),
+    ])
+  );
+  let currentPubQuery = '';
+
+  function applyPubFilter() {
+    let shown = 0;
+    pubList.querySelectorAll('.pub-row').forEach((row) => {
+      const typeOk = currentPubFilter === 'all' || row.dataset.type === currentPubFilter;
+      const textOk = !currentPubQuery.trim() || matchers.get(row.dataset.id)(currentPubQuery);
+      const show = typeOk && textOk;
+      row.classList.toggle('is-filtered', !show);
+      row.toggleAttribute('inert', !show);
+      if (show) shown += 1;
+    });
+    const total = PROFILE.publications.length;
+    pubStatus.textContent =
+      shown === 0
+        ? 'No matches. Try a shorter word or choose All.'
+        : shown === total
+        ? ''
+        : `Showing ${shown} of ${total}`;
   }
 
   filterTabs.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-filter]');
     if (!btn) return;
     currentPubFilter = btn.dataset.filter;
-    renderPubFilters();
-    renderPublications();
+    filterTabs.querySelectorAll('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    moveFilterIndicator();
+    applyPubFilter();
   });
 
-  document.getElementById('pub-list').addEventListener('click', async (e) => {
+  pubSearch.addEventListener('input', () => {
+    currentPubQuery = pubSearch.value;
+    applyPubFilter();
+  });
+
+  pubList.addEventListener('click', async (e) => {
+    const toggle = e.target.closest('.pub-cite-toggle');
+    if (toggle) {
+      const panel = document.getElementById(toggle.getAttribute('aria-controls'));
+      const open = toggle.getAttribute('aria-expanded') !== 'true';
+      toggle.setAttribute('aria-expanded', String(open));
+      panel.classList.toggle('is-open', open);
+      panel.toggleAttribute('inert', !open);
+      return;
+    }
     const btn = e.target.closest('[data-copy-bib]');
     if (!btn) return;
     const pub = PROFILE.publications.find((p) => p.id === btn.dataset.copyBib);
     if (!pub) return;
+    const text = btn.querySelector('span');
     try {
       await navigator.clipboard.writeText(pub.bibtex);
+      btn.classList.remove('is-copied');
+      void btn.offsetWidth;
       btn.classList.add('is-copied');
-      btn.textContent = 'BibTeX Copied ✓';
+      text.textContent = 'Copied';
+      toast('BibTeX copied');
       setTimeout(() => {
         btn.classList.remove('is-copied');
-        btn.textContent = 'Copy BibTeX';
-      }, 1500);
+        text.textContent = 'Copy BibTeX';
+      }, 1800);
     } catch {
-      btn.textContent = 'Copy Failed';
+      text.textContent = 'Select the text above to copy';
     }
   });
 
-  renderPubFilters();
-  renderPublications();
+  moveFilterIndicator();
+  window.addEventListener('resize', moveFilterIndicator);
+  applyPubFilter();
 
   // ── 6. Research Support / Grants ───────────────────────────────────────────
   document.getElementById('grant-grid').innerHTML = PROFILE.grants
@@ -304,6 +368,19 @@ function boot() {
     )
     .join('');
 
+  // ── 7b. Timelines, reveals, phone action bar ───────────────────────────────
+  const updateTimelines = initTimelines([...document.querySelectorAll('#cv .cv-group')]);
+  revealOnEnter('.story-line', { stagger: 110 });
+
+  const actionBar = document.getElementById('action-bar');
+  const heroEl = document.getElementById('top');
+  const contactEl = document.getElementById('contact');
+  function updateActionBar(vh) {
+    const show = heroEl.getBoundingClientRect().bottom < 0 && contactEl.getBoundingClientRect().top > vh * 0.9;
+    actionBar.classList.toggle('is-shown', show);
+    actionBar.toggleAttribute('inert', !show);
+  }
+
   // ── 8. Smooth Section Jump & Highlight ─────────────────────────────────────
   function jumpToTarget(targetId, { push = true, smooth = true } = {}) {
     const el = document.getElementById(targetId);
@@ -336,16 +413,19 @@ function boot() {
 
   // Mobile menu
   const navToggle = document.getElementById('nav-toggle');
+  const navToggleText = navToggle.querySelector('.nav-toggle-text');
   function closeMenu() {
     navLinks.classList.remove('is-open');
     navToggle.setAttribute('aria-expanded', 'false');
-    navToggle.textContent = 'Menu';
+    navToggle.classList.remove('is-open');
+    navToggleText.textContent = 'Menu';
   }
   navToggle.addEventListener('click', () => {
     const open = !navLinks.classList.contains('is-open');
     navLinks.classList.toggle('is-open', open);
     navToggle.setAttribute('aria-expanded', String(open));
-    navToggle.textContent = open ? 'Close' : 'Menu';
+    navToggle.classList.toggle('is-open', open);
+    navToggleText.textContent = open ? 'Close' : 'Menu';
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && navLinks.classList.contains('is-open')) {
@@ -364,19 +444,9 @@ function boot() {
     progressBar.style.width = `${pct}%`;
 
     const vh = window.innerHeight;
-    document.querySelectorAll('.story-line').forEach((el) => {
-      if (reducedMotion || el.getBoundingClientRect().top < vh * 0.74) {
-        el.classList.add('is-lit');
-      } else {
-        el.classList.remove('is-lit');
-      }
-    });
-
-    document.querySelectorAll('.research-module').forEach((el) => {
-      if (reducedMotion || el.getBoundingClientRect().top < vh * 0.88) {
-        el.classList.add('is-visible');
-      }
-    });
+    updateStory();
+    updateTimelines();
+    updateActionBar(vh);
 
     let active = 'about';
     for (const id of sectionIds) {
@@ -388,7 +458,19 @@ function boot() {
     });
   }
 
-  window.addEventListener('scroll', onScroll, { passive: true });
+  let scrollQueued = false;
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (scrollQueued) return;
+      scrollQueued = true;
+      requestAnimationFrame(() => {
+        scrollQueued = false;
+        onScroll();
+      });
+    },
+    { passive: true }
+  );
   window.addEventListener('resize', onScroll);
   onScroll();
 
@@ -418,6 +500,7 @@ function boot() {
     header.classList.toggle('is-machine', isMachine);
     navLinks.classList.toggle('is-hidden', isMachine);
     progressBar.classList.toggle('hidden', isMachine);
+    actionBar.classList.toggle('hidden', isMachine);
 
     if (isMachine) renderMachine();
     window.scrollTo({ top: 0, behavior: 'auto' });
