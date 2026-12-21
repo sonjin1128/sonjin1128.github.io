@@ -1,6 +1,7 @@
-import { PROFILE } from '../data/profile.js?v=20261221j';
-import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261221j';
-import { renderDiagramSVG } from './diagrams.js?v=20261221j';
+import { PROFILE } from '../data/profile.js?v=20261221k';
+import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261221k';
+import { renderDiagramSVG } from './diagrams.js?v=20261221k';
+import { initFX } from './fx.js?v=20261221k';
 import {
   reducedMotion,
   initLoop,
@@ -8,7 +9,7 @@ import {
   toast,
   revealOnEnter,
   initTimelines,
-} from './motion.js?v=20261221j';
+} from './motion.js?v=20261221k';
 
 function escapeHtml(str) {
   return String(str)
@@ -364,7 +365,7 @@ function boot() {
     updateCvTimeline();
     updateJourney();
   };
-  revealOnEnter('.reveal-gap', { stagger: 120 });
+  const updateFX = initFX();
   revealOnEnter('.story-line', { stagger: 70, rootMargin: '0px 0px 20% 0px' });
 
   // Email: tap to reveal the address with a Copy button; tap elsewhere to close
@@ -486,6 +487,7 @@ function boot() {
     const vh = window.innerHeight;
     updateStory();
     updateTimelines();
+    updateFX();
 
     let active = 'about';
     for (const id of sectionIds) {
@@ -539,8 +541,10 @@ function boot() {
     header.classList.toggle('is-machine', isMachine);
     navLinks.classList.toggle('is-hidden', isMachine);
     progressBar.classList.toggle('hidden', isMachine);
+    document.body.classList.toggle('is-machine-mode', isMachine);
 
     if (isMachine) renderMachine();
+    else window.dispatchEvent(new Event('resize'));
     window.scrollTo({ top: 0, behavior: 'auto' });
     if (!isMachine) onScroll();
   }

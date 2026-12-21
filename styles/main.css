@@ -3167,3 +3167,168 @@ body {
     line-height: 1.12;
   }
 }
+
+/* ============================================================================
+   v6 SCROLL FX — one block per effect; delete a block together with its
+   switch in scripts/fx.js to remove that effect.
+   ============================================================================ */
+
+/* 1. Reach line */
+.reach-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2;
+}
+.reach-layer svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+}
+.reach-track {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+.reach-path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.reach-corridor {
+  fill: none;
+  stroke: #bcd3f2;
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.reach-dot {
+  fill: #fff;
+  stroke: var(--accent);
+  stroke-width: 2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.4);
+  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.reach-dot.is-on {
+  opacity: 1;
+  transform: none;
+}
+.reach-target {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 2;
+  transition: stroke 0.3s ease, fill 0.3s ease;
+}
+.reach-target.is-on {
+  stroke: var(--accent);
+  fill: var(--accent-soft);
+}
+.reach-future {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0.55;
+}
+.reach-tip {
+  fill: var(--accent);
+  stroke: #fff;
+  stroke-width: 2.5;
+  transition: opacity 0.2s ease;
+}
+
+/* 2. Untangle */
+.philo-figure {
+  margin: -24px 0 56px;
+  height: 110px;
+}
+.philo-figure svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.untangle-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.untangle-emg {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0.75;
+  vector-effect: non-scaling-stroke;
+}
+
+/* 3. Gap close (overrides the earlier one-shot reveal) */
+.fx-gap .gap-line i,
+.fx-gap .reveal-gap.will-reveal .gap-line i {
+  width: 0;
+  transform: none;
+  transition: background-color 0.3s ease;
+}
+.fx-gap .gap.is-closed .gap-line i {
+  background: var(--ink);
+}
+
+/* 4. Loop dot */
+.loop-dot {
+  fill: var(--accent);
+  stroke: #fff;
+  stroke-width: 2;
+}
+.loop-dot-halo {
+  fill: var(--accent);
+  opacity: 0.16;
+}
+
+/* 5. Journey dots settle */
+.fx-dots .journey-row::before {
+  transform: translate(calc(var(--dx, 0px) * (1 - var(--jp, 1))), calc(var(--dy, 0px) * (1 - var(--jp, 1))));
+  opacity: calc(0.35 + 0.65 * var(--jp, 1));
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+.fx-dots .journey-row.is-passed::before {
+  transform: translate(calc(var(--dx, 0px) * (1 - var(--jp, 1))), calc(var(--dy, 0px) * (1 - var(--jp, 1))));
+}
+
+/* 6. Vision expands */
+.vision-section.fx-expand {
+  position: relative;
+  isolation: isolate;
+  background: none;
+}
+.vision-section.fx-expand::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--surface-muted);
+  border-radius: calc(40px * (1 - var(--vp, 1)));
+  transform: scale(calc(0.84 + 0.16 * var(--vp, 1)), calc(0.9 + 0.1 * var(--vp, 1)));
+}
+
+@media (max-width: 680px) {
+  .philo-figure {
+    height: 72px;
+    margin: -16px 0 40px;
+  }
+}
+body.is-machine-mode .reach-layer { display: none; }
