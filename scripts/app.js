@@ -1,14 +1,15 @@
-import { PROFILE } from '../data/profile.js?v=20261221h';
-import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261221h';
-import { renderDiagramSVG } from './diagrams.js?v=20261221h';
-import { initTactileMatrix } from './matrix.js?v=20261221h';
+import { PROFILE } from '../data/profile.js?v=20261221i';
+import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261221i';
+import { renderDiagramSVG } from './diagrams.js?v=20261221i';
+import { initTactileMatrix } from './matrix.js?v=20261221i';
 import {
   reducedMotion,
   initLoop,
   setFigureProgress,
+  toast,
   revealOnEnter,
   initTimelines,
-} from './motion.js?v=20261221h';
+} from './motion.js?v=20261221i';
 
 function escapeHtml(str) {
   return String(str)
@@ -373,14 +374,58 @@ function boot() {
   revealOnEnter('.reveal-gap', { stagger: 120 });
   revealOnEnter('.story-line', { stagger: 110 });
 
-  const actionBar = document.getElementById('action-bar');
-  const heroEl = document.getElementById('top');
-  const contactEl = document.getElementById('contact');
-  function updateActionBar(vh) {
-    const show = heroEl.getBoundingClientRect().bottom < 0 && contactEl.getBoundingClientRect().top > vh * 0.9;
-    actionBar.classList.toggle('is-shown', show);
-    actionBar.toggleAttribute('inert', !show);
+  // Email: tap to reveal the address with a Copy button; tap elsewhere to close
+  const emailWidgets = [...document.querySelectorAll('.email-reveal')];
+  function closeEmail(w) {
+    w.classList.remove('is-open');
+    w.querySelector('.email-label').setAttribute('aria-expanded', 'false');
+    w.querySelector('.email-panel').setAttribute('inert', '');
   }
+  emailWidgets.forEach((w) => {
+    const label = w.querySelector('.email-label');
+    const panel = w.querySelector('.email-panel');
+    const copy = w.querySelector('.email-copy');
+    label.addEventListener('click', () => {
+      emailWidgets.forEach((o) => o !== w && closeEmail(o));
+      w.classList.add('is-open');
+      label.setAttribute('aria-expanded', 'true');
+      panel.removeAttribute('inert');
+      copy.focus({ preventScroll: true });
+    });
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(w.dataset.email);
+        copy.textContent = 'Copied';
+        copy.classList.add('is-copied');
+        toast('Email address copied');
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(w.querySelector('.email-address'));
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        copy.textContent = 'Press Ctrl+C';
+      }
+      setTimeout(() => {
+        copy.textContent = 'Copy';
+        copy.classList.remove('is-copied');
+      }, 1800);
+    });
+  });
+  document.addEventListener('click', (e) => {
+    emailWidgets.forEach((w) => {
+      if (w.classList.contains('is-open') && !w.contains(e.target)) closeEmail(w);
+    });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    emailWidgets.forEach((w) => {
+      if (w.classList.contains('is-open')) {
+        closeEmail(w);
+        w.querySelector('.email-label').focus();
+      }
+    });
+  });
 
   // ── 8. Smooth Section Jump & Highlight ─────────────────────────────────────
   function jumpToTarget(targetId, { push = true, smooth = true } = {}) {
@@ -448,7 +493,6 @@ function boot() {
     const vh = window.innerHeight;
     updateStory();
     updateTimelines();
-    updateActionBar(vh);
 
     let active = 'about';
     for (const id of sectionIds) {
@@ -502,7 +546,6 @@ function boot() {
     header.classList.toggle('is-machine', isMachine);
     navLinks.classList.toggle('is-hidden', isMachine);
     progressBar.classList.toggle('hidden', isMachine);
-    actionBar.classList.toggle('hidden', isMachine);
 
     if (isMachine) renderMachine();
     window.scrollTo({ top: 0, behavior: 'auto' });

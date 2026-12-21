@@ -33,7 +33,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles/main.css?v=20261221h" />
+  <link rel="stylesheet" href="styles/main.css?v=20261221i" />
 
   <!-- Structured Academic JSON-LD (Schema.org Person + Selected Publications) -->
   <script type="application/ld+json">
@@ -129,6 +129,13 @@
               <a href="assets/Sungjin-Bae-CV.pdf" download class="btn-primary">CV (PDF)</a>
               <a href="https://scholar.google.com/citations?user=eL3KB-MAAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer" class="btn-secondary">Google Scholar</a>
               <a href="https://www.linkedin.com/in/sungjin-bae-778749102/" target="_blank" rel="noopener noreferrer" class="btn-secondary">LinkedIn</a>
+              <div class="email-reveal" data-email="sungjin.bae@northwestern.edu">
+              <button type="button" class="email-label" aria-expanded="false">Email</button>
+              <span class="email-panel" inert>
+                <a href="mailto:sungjin.bae@northwestern.edu" class="email-address">sungjin.bae@northwestern.edu</a>
+                <button type="button" class="email-copy">Copy</button>
+              </span>
+            </div>
             </div>
           </div>
 
@@ -285,7 +292,13 @@
           <div>
             <h2 class="outro-title">Contact</h2>
             <p class="outro-desc">Open to collaborations, invited talks and faculty opportunities.</p>
-            <a href="mailto:sungjin.bae@northwestern.edu" class="outro-email">sungjin.bae@northwestern.edu</a>
+            <div class="email-reveal on-dark" data-email="sungjin.bae@northwestern.edu">
+              <button type="button" class="email-label" aria-expanded="false">Email</button>
+              <span class="email-panel" inert>
+                <a href="mailto:sungjin.bae@northwestern.edu" class="email-address">sungjin.bae@northwestern.edu</a>
+                <button type="button" class="email-copy">Copy</button>
+              </span>
+            </div>
           </div>
 
           <div class="outro-links">
@@ -311,11 +324,6 @@
     </section>
   </main>
 
-  <!-- Phone-only quick actions (appear after the opening screen) -->
-  <div id="action-bar" class="action-bar" role="region" aria-label="Quick actions" inert>
-    <a href="mailto:sungjin.bae@northwestern.edu" class="btn-primary">Email</a>
-    <a href="assets/Sungjin-Bae-CV.pdf" download class="btn-secondary">CV (PDF)</a>
-  </div>
 
   <!-- ==================== MACHINE INTERFACE ==================== -->
   <main id="machine-view" class="machine-shell hidden">
@@ -343,6 +351,6 @@
     </div>
   </main>
 
-  <script type="module" src="scripts/app.js?v=20261221h"></script>
+  <script type="module" src="scripts/app.js?v=20261221i"></script>
 </body>
 </html>
