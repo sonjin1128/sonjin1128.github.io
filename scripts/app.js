@@ -1,16 +1,15 @@
-import { PROFILE } from '../data/profile.js?v=20261221d';
-import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261221d';
-import { renderDiagramSVG } from './diagrams.js?v=20261221d';
-import { initTactileMatrix } from './matrix.js?v=20261221d';
+import { PROFILE } from '../data/profile.js?v=20261221e';
+import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261221e';
+import { renderDiagramSVG } from './diagrams.js?v=20261221e';
+import { initTactileMatrix } from './matrix.js?v=20261221e';
 import {
   reducedMotion,
   initResearchStory,
-  odometer,
   revealOnEnter,
   initTimelines,
   toast,
   makeMatcher,
-} from './motion.js?v=20261221d';
+} from './motion.js?v=20261221e';
 
 function escapeHtml(str) {
   return String(str)
@@ -61,10 +60,9 @@ function boot() {
     PROFILE.heroHeadline.line2Accent
   )}</span>${escapeHtml(PROFILE.heroHeadline.line2Suffix)}`;
   document.getElementById('hero-subtitle').textContent = PROFILE.heroSubtitle;
-  odometer(
-    document.getElementById('spec-pub-count'),
-    `${pubCounts.journal + pubCounts.conference} Papers · ${pubCounts.patent} Patents`
-  );
+  document.getElementById('spec-pub-count').textContent = `${
+    pubCounts.journal + pubCounts.conference
+  } Papers · ${pubCounts.patent} Patents`;
 
   // ── 3. Research Profile, Scroll Philosophy & Technical Methods ─────────────
   document.getElementById('story-lines').innerHTML = PROFILE.philosophyLines
@@ -80,17 +78,6 @@ function boot() {
     .map((p) => `<p>${escapeHtml(p)}</p>`)
     .join('');
 
-  document.getElementById('methods-grid').innerHTML = PROFILE.methods
-    .map(
-      (group) => `
-      <div class="method-box">
-        <h3 class="method-title">${escapeHtml(group.category)}</h3>
-        <ul class="method-list">
-          ${group.items.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
-        </ul>
-      </div>`
-    )
-    .join('');
 
   // ── 4. Research: sticky self-drawing diagram + scrolling text ─────────────
   const pillars = PROFILE.researchPillars;
@@ -139,8 +126,11 @@ function boot() {
             )}</div>
               <h3 class="module-title">${escapeHtml(pillar.title)}</h3>
               <p class="module-summary">${escapeHtml(pillar.summary)}</p>
-              <p class="module-contrib"><strong>Contributions:</strong> ${escapeHtml(pillar.contributions)}</p>
-              <dl class="module-specs">${specsHtml}</dl>
+              <details class="step-details">
+                <summary>Details</summary>
+                <p class="module-contrib"><strong>My role:</strong> ${escapeHtml(pillar.contributions)}</p>
+                <dl class="module-specs">${specsHtml}</dl>
+              </details>
             </article>`;
           })
           .join('')}

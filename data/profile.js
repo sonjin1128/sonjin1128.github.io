@@ -37,36 +37,27 @@ export const PROFILE = {
   lastUpdated: '2026-11',
 
   heroHeadline: {
-    line1: 'Measuring spasticity and',
-    line2Prefix: 'motor control ',
-    line2Accent: 'after stroke',
+    line1: 'Rehabilitation engineering,',
+    line2Prefix: 'grounded in ',
+    line2Accent: 'neurophysiology',
     line2Suffix: '.',
   },
   heroSubtitle:
-    'Integrating rehabilitation engineering, motor neurophysiology, and multimodal sensing to turn post-stroke motor impairment into quantitative, individualized recovery.',
+    'I build rehabilitation robots, VR systems and sensing tools, and use them to measure how muscles, reflexes and the brain respond after stroke.',
 
   philosophyLines: [
     {
-      text: 'Conventional clinical scales miss subtle, time-varying neural change.',
+      text: 'Clinical scales often miss how stroke changes muscles, reflexes and the brain.',
     },
     {
-      text: 'I build controlled mechanical stimulation, robotics, and multimodal sensors',
-    },
-    {
-      text: 'to measure post-stroke physiology with ',
-      accent: 'sub-millimeter clarity',
-      suffix: ',',
-    },
-    {
-      text: 'connecting mechanism-informed assessment to ',
-      accent: 'individualized rehabilitation',
+      text: 'I build tools that measure those changes ',
+      accent: 'directly',
       suffix: '.',
     },
   ],
 
   bioParagraphs: [
-    'My research integrates rehabilitation engineering, motor neurophysiology, and quantitative assessment of movement impairment after stroke. I develop and evaluate technologies that connect mechanical and physiological measurements with clinically meaningful rehabilitation questions across upper-limb robotics, electromyography (EMG), functional near-infrared spectroscopy (fNIRS), immersive virtual reality, and ultrasound-informed spasticity assessment.',
-    'During doctoral training at DGIST, I designed patented modular upper-limb rehabilitation mechanisms and investigated how robotic movement parameters shape cortical activation. At KAIST, I extended this work to immersive VR rehabilitation with multisensory vibrotactile feedback. At Northwestern University and Shirley Ryan AbilityLab, I focus on quantifying impaired motor control and reflex excitability with Dr. William Z. Rymer—aiming to bridge mechanism-informed diagnostics with individualized rehabilitation technologies.',
+    'I am a postdoctoral scholar with Dr. William Z. Rymer at Northwestern University and Shirley Ryan AbilityLab, where I study spasticity and impaired motor control after stroke using force, EMG and ultrasound. Before that, I designed patented upper-limb rehabilitation robots during my Ph.D. at DGIST and built an immersive VR hand-rehabilitation system at KAIST.',
   ],
 
   researchPillars: [

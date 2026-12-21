@@ -2259,3 +2259,45 @@ article[id] {
     max-width: calc(31vh * 300 / 190);
   }
 }
+
+/* v4.1 copy cleanup */
+.hero-title {
+  font-size: clamp(34px, 4.6vw, 56px);
+}
+.bio-columns {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 760px;
+}
+.step-details {
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.step-details summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+}
+.step-details summary::-webkit-details-marker {
+  display: none;
+}
+.step-details summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.25s ease;
+}
+.step-details[open] summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+.step-details .module-contrib {
+  margin-top: 4px;
+}
