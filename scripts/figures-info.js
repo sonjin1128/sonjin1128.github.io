@@ -14,7 +14,7 @@ export const FIG_INFO = {
       caption:
         'A motor presses on the biceps tendon, deeper each time, then taps. Once it is deep enough, the spinal cord answers and the muscle pushes back. Traces are schematic.',
       refs: [
-        ['Bae et al. 2026, Fig. 1', 'https://doi.org/10.1109/TNSRE.2026.3705277'],
+        ['Yang et al. 2026, Fig. 1', 'https://doi.org/10.1109/TNSRE.2026.3705277'],
         ['Bae et al. 2025, Fig. 3', 'https://doi.org/10.3389/fstro.2025.1534600'],
       ],
     },

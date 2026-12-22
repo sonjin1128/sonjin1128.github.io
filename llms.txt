@@ -38,7 +38,7 @@ Combined directional surface EMG with multidirectional isometric force-matching 
 - Output: Bae et al. (2026) · JNER
 
 ### [MOD-03] Immersive rehabilitation with multisensory feedback (2021 — 2023 · KAIST · Mechanical Engineering)
-Developed a gesture-controlled immersive VR hand rehabilitation system pairing rhythm gameplay with synchronized vibrotactile feedback. An fNIRS pilot study confirmed coordinated engagement across motor, multisensory, and attention cortical networks.
+Developed a gesture-controlled immersive VR hand rehabilitation system pairing rhythm gameplay with synchronized vibrotactile feedback. An fNIRS pilot study confirmed coordinated activation across motor, multisensory, and attention cortical networks.
 - Contributions: System architecture, VR software & haptic hardware integration, human-subject protocol, fNIRS neuroimaging analysis, and publication.
 - Platform: VR HMD · Hand Tracking · Vibrotactile
 - Neuroimaging: Multichannel fNIRS (Oxy-Hb)

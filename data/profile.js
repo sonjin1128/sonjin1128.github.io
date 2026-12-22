@@ -154,7 +154,7 @@ export const PROFILE = {
     },
     {
       id: 'res-cortical',
-      title: 'How robotic training engages the cortex',
+      title: 'How robotic training activates the cortex',
       period: '2015 — 2020',
       institution: 'DGIST',
       summary:
@@ -272,7 +272,7 @@ export const PROFILE = {
       institution: 'KAIST · Mechanical Engineering',
       title: 'Immersive rehabilitation with multisensory feedback',
       summary:
-        'Developed a gesture-controlled immersive VR hand rehabilitation system pairing rhythm gameplay with synchronized vibrotactile feedback. An fNIRS pilot study confirmed coordinated engagement across motor, multisensory, and attention cortical networks.',
+        'Developed a gesture-controlled immersive VR hand rehabilitation system pairing rhythm gameplay with synchronized vibrotactile feedback. An fNIRS pilot study confirmed coordinated activation across motor, multisensory, and attention cortical networks.',
       contributions:
         'System architecture, VR software & haptic hardware integration, human-subject protocol, fNIRS neuroimaging analysis, and publication.',
       specs: {

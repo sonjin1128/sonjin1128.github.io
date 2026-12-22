@@ -25,9 +25,16 @@ const pageTop = (node) => node.getBoundingClientRect().top + window.scrollY;
 /** Screen height with the browser's bars showing: steady while they slide away */
 const ruler = el('svg', { 'aria-hidden': 'true', style: 'position:fixed;top:0;left:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none' });
 let screenH = window.innerHeight;
+const reshaped = [];
+let shape = '';
+/** Calls back when the page has a new shape, not when an address bar slides away */
 function readScreen() {
   if (!ruler.isConnected) document.body.append(ruler);
   screenH = Math.round(ruler.getBoundingClientRect().height) || window.innerHeight;
+  const now = `${window.innerWidth} x ${screenH}`;
+  if (now === shape) return;
+  shape = now;
+  reshaped.forEach((fn) => fn());
 }
 
 /* ── 1. Reach line ─────────────────────────────────────────────────────── */
@@ -326,7 +333,7 @@ function initFigures(loopNodes) {
     if (reducedMotion) {
       const still = items;
       const refit = () => still.forEach(fit);
-      window.addEventListener('resize', refit);
+      reshaped.push(refit);
       refit();
       items = [];
       return;
@@ -336,7 +343,7 @@ function initFigures(loopNodes) {
       items.forEach(fit);
       update();
     };
-    window.addEventListener('resize', refit);
+    reshaped.push(refit);
     document.fonts?.ready.then(refit);
     refit();
   });
@@ -445,7 +452,7 @@ function initGaps() {
     measure();
     rows.forEach((r) => paint(r, r.now));
   };
-  window.addEventListener('resize', again);
+  reshaped.push(again);
   document.fonts?.ready.then(again);
   rows.forEach((r) => paint(r, 0));
   update();

@@ -399,7 +399,8 @@ function boot() {
     if (push && window.location.hash !== `#${targetId}`) {
       history.pushState(null, '', `#${targetId}`);
     }
-    const y = el.getBoundingClientRect().top + window.scrollY - 80;
+    // research items also clear the Measure / Build / Test bar
+    const y = el.getBoundingClientRect().top + window.scrollY - (targetId.startsWith('res-') ? 148 : 80);
     window.scrollTo({ top: Math.max(0, y), behavior: smooth && !reducedMotion ? 'smooth' : 'instant' });
     if (targetId.startsWith('res-')) {
       el.classList.add('is-highlighted');

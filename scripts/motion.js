@@ -237,7 +237,7 @@ export function initLoop(root) {
   [...nodes, ...pills].forEach((el) =>
     el.addEventListener('click', () => {
       const step = steps[+el.dataset.i];
-      const y = step.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.32;
+      const y = step.getBoundingClientRect().top + window.scrollY - 90;
       window.scrollTo({ top: y, behavior: reducedMotion ? 'instant' : 'smooth' });
     })
   );
