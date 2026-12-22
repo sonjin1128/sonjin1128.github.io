@@ -74,30 +74,30 @@ export const PROFILE = {
     { label: 'How', text: 'Engineering × Neuroscience × Medicine' },
   ],
 
-  // scene: the drawing between the two words (scripts/figures.js)
+  gapsLead: 'Having the first does not guarantee the second. These are the gaps I want to close.',
+  // effect: how the second word misses the first — out of line, out of proportion, out of reach
   gaps: [
     {
       from: 'Intention',
       to: 'Movement',
-      scene: 'reach',
-      text: 'A person wants to reach forward, but unintended muscle activity, misdirected force, spasticity or weakness get in the way.',
+      effect: 'line',
+      text: 'A person means to reach forward. Spasticity, weakness or a misdirected push gets in the way.',
     },
     {
       from: 'Training',
       to: 'Engagement',
-      scene: 'engage',
-      text: 'Hours of therapy do not guarantee that the patient is actively taking part.',
+      effect: 'size',
+      text: 'Hours of therapy do not mean that the patient is taking part.',
     },
     {
       from: 'Laboratory',
-      to: 'Real life',
-      scene: 'leave',
-      text: 'Precise laboratory measurements are hard to use in everyday clinical care.',
+      to: 'Daily life',
+      effect: 'reach',
+      text: 'Precise measurements rarely leave the laboratory to help in the clinic or at home.',
     },
   ],
-
   // ── Research picture: the movement loop, and where each project acts ───
-  loopLine: 'Movement is a loop. Stroke breaks it.',
+  loopLine: 'Movement is a loop. Neurological injury breaks it.',
   bodyLoop: [
     { at: 'brain', name: 'Brain', acts: [{ verb: 'Test', what: 'cortical response', id: 'res-cortical' }] },
     {
@@ -109,6 +109,7 @@ export const PROFILE = {
         { verb: '', what: 'intermittent hypoxia', id: 'res-aih' },
       ],
     },
+    { at: 'nerve', name: 'Nerve', acts: [{ verb: 'Measure', what: 'signals to muscle', id: 'res-directional-emg' }] },
     { at: 'muscle', name: 'Muscle', acts: [{ verb: 'Measure', what: 'force control', id: 'res-directional-emg' }] },
     { at: 'move', name: 'Movement', acts: [{ verb: 'Build', what: 'robots', id: 'res-exoskeleton' }] },
     { at: 'sense', name: 'Senses', acts: [{ verb: 'Build', what: 'virtual reality', id: 'res-vr-rehab' }] },
@@ -212,8 +213,8 @@ export const PROFILE = {
         text: 'Measurement informs how environments adapt; the change they produce is measured again. A research framework today, not a real-time control system.',
       },
       {
-        title: 'Agency in recovery',
-        text: 'Not only “how engaged am I?” but “do I feel that I am producing this result?” — and how that shapes motor recovery.',
+        title: 'Engagement and agency',
+        text: 'Engagement: am I taking part? Agency: do I feel that I am producing this movement? I want to know how each one shapes recovery.',
       },
       {
         title: 'Physical meets virtual',

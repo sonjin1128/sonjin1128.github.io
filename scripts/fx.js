@@ -1,9 +1,9 @@
 /**
- * Scroll effects (v6). Each effect is independent: set its switch to false
- * to remove it. Native scrolling only; scrolling back reverses each effect;
+ * Scroll effects. Each effect is independent: set its switch to false to
+ * remove it. Native scrolling only; scrolling back reverses each effect;
  * reduced-motion users see the finished state.
  */
-import { reducedMotion } from './motion.js?v=20261222c';
+import { reducedMotion } from './motion.js?v=20261222f';
 
 export const FX = {
   reachLine: false, // one line through the page: wobbly → measured → guided → straight → future
@@ -21,6 +21,14 @@ const el = (name, attrs = {}) => {
   return n;
 };
 const pageTop = (node) => node.getBoundingClientRect().top + window.scrollY;
+
+/** Screen height with the browser's bars showing: steady while they slide away */
+const ruler = el('svg', { 'aria-hidden': 'true', style: 'position:fixed;top:0;left:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none' });
+let screenH = window.innerHeight;
+function readScreen() {
+  if (!ruler.isConnected) document.body.append(ruler);
+  screenH = Math.round(ruler.getBoundingClientRect().height) || window.innerHeight;
+}
 
 /* ── 1. Reach line ─────────────────────────────────────────────────────── */
 function initReachLine() {
@@ -193,16 +201,52 @@ function initUntangle() {
   };
 }
 
-/* ── 3. Moving figures: Gaps, the movement loop, every research figure ─── */
+/* ── 3. Moving figures: hold, then release ─────────────────────────────────
+   A figure reaches its place and stays there while the scroll drives it. Just
+   before it is finished the page is let go again. */
+const LEAD = 0.1; // starts this much of a screen before it reaches its place
+const DONE = 0.93; // finished at this share of the hold
+const smoothTo = (now, goal) => now + (goal - now) * 0.16;
+
+/** Where a held element sits, and how far through its hold the reader is */
+function hold(track, box, bar) {
+  const vh = screenH;
+  const h = box.offsetHeight;
+  const r = track.getBoundingClientRect();
+  const free = vh - bar - h;
+  const top = Math.round(free > 40 ? bar + Math.min(free / 2, free > 160 ? 80 : free / 2) : Math.max(64, vh - h - 10));
+  if (track.dataset.top !== String(top)) {
+    track.dataset.top = top;
+    track.style.setProperty('--top', `${top}px`);
+  }
+  const start = top + vh * LEAD;
+  const end = top - (r.height - h) * DONE;
+  return clamp((start - r.top) / Math.max(1, start - end));
+}
+
+/** As large as the screen has room for: below the bars, caption included */
+function fit({ track, box, bar }) {
+  const pic = box.querySelector('.fig-stage, svg');
+  const { width, height } = box.querySelector('svg').viewBox.baseVal;
+  const target = box.classList.contains('fig-hold') ? pic : box;
+  const room = screenH - bar - 16;
+  target.style.maxWidth = '';
+  if (!box.offsetHeight) return;
+  for (let i = 0; i < 3; i += 1) {
+    const rest = box.offsetHeight - pic.getBoundingClientRect().height;
+    target.style.maxWidth = `${Math.floor(Math.max(280, ((room - rest) * width) / height))}px`;
+  }
+  // no room at all, such as a phone on its side: scroll past it as usual
+  track.classList.toggle('is-free', box.offsetHeight > screenH - bar - 8);
+}
+
 function initFigures(loopNodes) {
   let items = [];
   let running = false;
-  const pinTop = 132;
 
   const apply = (it, v) => {
     it.now = v;
     it.api.scroll(v);
-    if (it.stage) it.stage.classList.toggle('is-there', v >= (it.api.done || 1));
   };
 
   // Follow the scroll with a little easing so wheel steps look smooth
@@ -215,7 +259,7 @@ function initFigures(loopNodes) {
         apply(it, it.goal);
         return;
       }
-      apply(it, it.now + gap * 0.16);
+      apply(it, smoothTo(it.now, it.goal));
       running = true;
     });
     if (running) requestAnimationFrame(glide);
@@ -243,7 +287,7 @@ function initFigures(loopNodes) {
       const was = on;
       on = e.isIntersecting;
       if (on && !was) start();
-    }).observe(it.fig);
+    }).observe(it.box);
     const btn = it.track.querySelector('.fig-pause');
     btn?.addEventListener('click', () => {
       paused = !paused;
@@ -254,25 +298,12 @@ function initFigures(loopNodes) {
   }
 
   function update() {
-    const vh = window.innerHeight;
     items.forEach((it) => {
-      const r = it.track.getBoundingClientRect();
-      if (!r.height) return;
-      const h = it.fig.offsetHeight || r.height;
-      let start;
-      let end;
-      if (it.at === 'gap') {
-        start = vh * 0.9 - h * 0.5;
-        end = Math.max(90, vh * 0.2);
-      } else if (it.at === 'loop') {
-        start = vh * 0.92 - h * 0.45;
-        end = Math.min(100, vh - h - 20);
-      } else {
-        const pinned = it.track.classList.contains('is-pinned');
-        start = Math.max(pinTop + vh * 0.2, pinned ? vh - h * 0.85 : vh * 0.92 - h * 0.4);
-        end = pinTop - (r.height - h);
-      }
-      it.goal = clamp((start - r.top) / Math.max(1, start - end));
+      if (!it.box.offsetHeight) return;
+      if (it.track.classList.contains('is-free')) {
+        const r = it.box.getBoundingClientRect();
+        it.goal = clamp((screenH * 0.85 - r.top) / Math.max(1, r.height - 40));
+      } else it.goal = hold(it.track, it.box, it.bar);
     });
     if (!running) {
       running = true;
@@ -280,35 +311,145 @@ function initFigures(loopNodes) {
     }
   }
 
-  import('./figures.js?v=20261222c').then(({ SCENES }) => {
+  import('./figures.js?v=20261222f').then(({ SCENES }) => {
     items = [...document.querySelectorAll('.fig-track')].map((track) => {
       const svg = track.querySelector('[data-scene]');
       const scene = SCENES[svg.dataset.scene];
       svg.innerHTML = scene.body(loopNodes);
-      const it = {
-        track,
-        fig: track.querySelector('.paper-figure') || track,
-        stage: track.classList.contains('gap-stage') ? track : null,
-        at: track.dataset.at,
-        api: scene.init(svg),
-        now: 0,
-        goal: 1,
-      };
+      const box = track.querySelector('.paper-figure, .fig-hold');
+      // research figures sit below the Measure / Build / Test bar
+      const it = { track, box, bar: box.classList.contains('paper-figure') ? 128 : 72, api: scene.init(svg), now: 0, goal: 1 };
       apply(it, reducedMotion ? 1 : 0);
       return it;
     });
     document.documentElement.classList.add('figures-ready');
     if (reducedMotion) {
+      const still = items;
+      const refit = () => still.forEach(fit);
+      window.addEventListener('resize', refit);
+      refit();
       items = [];
       return;
     }
     items.filter((it) => it.api.live).forEach(goLive);
-    update();
+    const refit = () => {
+      items.forEach(fit);
+      update();
+    };
+    window.addEventListener('resize', refit);
+    document.fonts?.ready.then(refit);
+    refit();
   });
 
   return () => {
     if (items.length) update();
   };
+}
+
+/* ── 4. Gaps: the second word is out of line, out of proportion, out of
+      reach. The scroll puts it right, letter by letter. ────────────────── */
+function initGaps() {
+  const list = document.getElementById('gap-list');
+  const view = list?.querySelector('.gap-view');
+  if (!view) return () => {};
+  const rows = [...view.querySelectorAll('.gap')].map((el) => ({
+    el,
+    effect: el.dataset.effect,
+    from: el.querySelector('.gap-from'),
+    to: el.querySelector('.gap-to'),
+    a: [...el.querySelectorAll('.gap-from b')],
+    b: [...el.querySelectorAll('.gap-to b')],
+    now: 0,
+    goal: 0,
+  }));
+  const smooth = (t) => t * t * (3 - 2 * t);
+  // overshoots a little, like a hand finding its place
+  const settle = (t) => (t >= 1 ? 0 : Math.exp(-4.2 * t) * Math.cos(6.6 * t) * (1 - t));
+  const turn = (q, i, n, spread = 0.5) => clamp(q * (1 + spread) - (i / Math.max(1, n - 1)) * spread);
+  const DY = [-0.5, 0.42, -0.24, 0.6, -0.46, 0.3, -0.62, 0.4];
+  const DX = [0.06, -0.1, 0.12, -0.04, 0.14, -0.1, 0.05, 0.12];
+  const DS = [0.3, -0.28, 0.42, -0.2, 0.24, -0.34, 0.36, -0.24];
+  let em = 60;
+  function measure() {
+    rows.forEach((r) => {
+      [...r.a, ...r.b].forEach((x) => (x.style.transform = ''));
+      const box = r.el.getBoundingClientRect();
+      r.w = r.b.map((x) => x.offsetWidth);
+      r.fromW = r.from.offsetWidth;
+      r.room = box.right - r.to.getBoundingClientRect().right;
+      em = parseFloat(getComputedStyle(r.to).fontSize);
+    });
+  }
+  function paint(r, q) {
+    r.now = q;
+    if (r.effect === 'line') {
+      // Movement: every letter off the line and off its size
+      r.b.forEach((x, i) => {
+        const k = settle(turn(q, i, r.b.length));
+        x.style.transform = `translate(${(DX[i % 8] * k * em).toFixed(1)}px, ${(DY[i % 8] * k * em).toFixed(1)}px) scale(${(1 + DS[i % 8] * k).toFixed(3)})`;
+      });
+    } else if (r.effect === 'size') {
+      // Training far too large, Engagement hardly there
+      const big = 1 + 0.42 * (1 - smooth(q));
+      r.from.style.transform = `scale(${big.toFixed(3)})`;
+      let at = r.fromW * (big - 1);
+      r.b.forEach((x, i) => {
+        const s = 0.24 + 0.76 * smooth(turn(q, i, r.b.length, 0.8));
+        x.style.transform = `translateX(${at.toFixed(1)}px) scale(${s.toFixed(3)})`;
+        at += r.w[i] * (s - 1);
+      });
+    } else {
+      // Daily life: far away and small, then within reach
+      const SMALL = 0.42;
+      const far = r.room + r.w.reduce((a, b) => a + b, 0) * SMALL;
+      let at = 0;
+      r.b.forEach((x, i) => {
+        const k = 1 - smooth(turn(q, i, r.b.length, 0.35));
+        x.style.transform = `translateX(${(far * k + at).toFixed(1)}px) scale(${(1 - SMALL * k).toFixed(3)})`;
+        at -= r.w[i] * SMALL * k;
+      });
+    }
+    r.el.classList.toggle('is-closed', q > 0.9);
+  }
+  if (reducedMotion) {
+    rows.forEach((r) => r.el.classList.add('is-on', 'is-closed'));
+    return () => {};
+  }
+  list.classList.add('fx-gaps');
+  measure();
+  let running = false;
+  const glide = () => {
+    running = false;
+    rows.forEach((r) => {
+      if (r.goal === r.now) return;
+      paint(r, Math.abs(r.goal - r.now) < 0.0005 ? r.goal : smoothTo(r.now, r.goal));
+      running = true;
+    });
+    if (running) requestAnimationFrame(glide);
+  };
+  function update() {
+    const vh = screenH;
+    const fits = view.offsetHeight < vh - 90;
+    list.classList.toggle('is-held', fits);
+    const p = fits ? hold(list, view, 72) : 0;
+    rows.forEach((r, i) => {
+      r.goal = fits ? clamp((p - (0.04 + i * 0.32)) / 0.28) : clamp((vh * 0.82 - r.el.getBoundingClientRect().top) / (vh * 0.45));
+      r.el.classList.toggle('is-on', fits ? p > 0.02 + i * 0.32 - 0.03 || i === 0 : r.goal > 0);
+    });
+    if (!running) {
+      running = true;
+      requestAnimationFrame(glide);
+    }
+  }
+  const again = () => {
+    measure();
+    rows.forEach((r) => paint(r, r.now));
+  };
+  window.addEventListener('resize', again);
+  document.fonts?.ready.then(again);
+  rows.forEach((r) => paint(r, 0));
+  update();
+  return update;
 }
 
 /* ── 5. Journey dots settle ────────────────────────────────────────────── */
@@ -350,8 +491,11 @@ function initVisionExpand() {
 }
 
 export function initFX(loopNodes) {
+  readScreen();
+  window.addEventListener('resize', readScreen);
   const updates = [];
   if (FX.untangle) updates.push(initUntangle());
+  updates.push(initGaps());
   updates.push(initFigures(loopNodes));
   if (FX.journeyDots) updates.push(initJourneyDots());
   if (FX.visionExpand) updates.push(initVisionExpand());

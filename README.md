@@ -18,17 +18,20 @@ Personal academic & rehabilitation robotics website for **Sungjin Bae, Ph.D.** �
    - `assets/Sungjin-Bae-CV.pdf`를 최신 NIH-style CV PDF로 덮어쓰기(파일명 유지)하면 다운로드 버튼에 즉시 반영됩니다.
 3. **그림 대신 실제 사진/영상 넣기**:
    - `assets/media/` 폴더에 `.jpg`, `.png`, `.gif`, `.mp4` 파일을 올린 뒤, `data/profile.js`의 해당 연구 항목에 `mediaSrc: 'assets/media/파일명.mp4'`와 `mediaCaption: '설명'`을 넣으면 움직이는 그림 대신 표시됩니다.
-   - 움직이는 그림은 `scripts/figures.js`(동작), `scripts/figures-info.js`(설명글과 출처), `data/art.js`(사람, 손, 뇌 그림)에 있습니다.
+   - 움직이는 그림은 `scripts/figures.js`(동작), `scripts/figures3d.js`(로봇 세 개의 동작), `scripts/figures-info.js`(설명글, 출처, 멈춰 있는 길이 `pin`), `data/art.js`(사람, 손, 뇌, 지도 그림), `data/models.js`(로봇 입체 모델)에 있습니다.
+   - `assets/figures/`의 그림 3장은 입체 그래픽을 못 쓰는 브라우저에서 로봇 대신 보이는 정지 화면입니다.
 4. **테마 색감 테스트**:
    - `styles/main.css`에 `warm-editorial`, `precision-dark` 프리셋 토큰이 미리 준비되어 있어 `index.html`의 `<html>` 태그에 `data-theme="warm-editorial"` 등을 넣어 언제든 실험할 수 있습니다.
 
 5. **CSS/JS를 고친 뒤 (캐시 갱신)**:
-   - `index.html`, `scripts/app.js`, `scripts/fx.js`, `scripts/figures.js`에 있는 `?v=20261222c` 값을 새 날짜로 모두 바꿔 주세요. 휴대폰이 예전 파일을 계속 쓰는 것을 막아 줍니다. (`data/profile.js` 내용만 바꿀 때도 바꿔 주면 즉시 반영됩니다.)
+   - `index.html`, `scripts/app.js`, `scripts/fx.js`, `scripts/figures.js`, `scripts/figures3d.js`에 있는 `?v=20261222f` 값을 새 날짜로 모두 바꿔 주세요. 휴대폰이 예전 파일을 계속 쓰는 것을 막아 줍니다. (`data/profile.js` 내용만 바꿀 때도 바꿔 주면 즉시 반영됩니다.)
 
 ---
 
 ## Figure credits
 
 - Numbers and mechanisms: the papers and patents linked under each figure.
-- People and hands: posed from the MakeHuman base mesh (CC0), redrawn as line art.
+- Robots: solid models built for this site from the drawings in patents KR 10-1866253 and KR 10-2084168 and from Bae et al. 2017, Fig. 1. They show how the mechanisms work; they are not the original CAD.
+- People and hands: posed from the MakeHuman base mesh (CC0).
 - Brain: line drawing of the fsaverage cortical surface (FreeSurfer), as packaged with Nilearn.
+- Map: Natural Earth (public domain).

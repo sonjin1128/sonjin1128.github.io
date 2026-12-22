@@ -1,14 +1,14 @@
-import { PROFILE } from '../data/profile.js?v=20261222c';
-import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261222c';
-import { FIG_INFO, GAP_BOX } from './figures-info.js?v=20261222c';
-import { initFX } from './fx.js?v=20261222c';
+import { PROFILE } from '../data/profile.js?v=20261222f';
+import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261222f';
+import { FIG_INFO } from './figures-info.js?v=20261222f';
+import { initFX } from './fx.js?v=20261222f';
 import {
   reducedMotion,
   initLoop,
   toast,
   revealOnEnter,
   initTimelines,
-} from './motion.js?v=20261222c';
+} from './motion.js?v=20261222f';
 
 function escapeHtml(str) {
   return String(str)
@@ -76,19 +76,20 @@ function boot() {
     .map((row) => `<div class="identity-row"><dt>${escapeHtml(row.label)}</dt><dd>${escapeHtml(row.text)}</dd></div>`)
     .join('');
 
-  document.getElementById('gap-list').innerHTML = PROFILE.gaps
+  // Gaps: type only. Each letter is on its own so scripts/fx.js can move and scale it
+  const letters = (word, cls) =>
+    `<span class="${cls}" aria-hidden="true">${[...word]
+      .map((c) => (c === ' ' ? '<b class="gap-space"></b>' : `<b>${escapeHtml(c)}</b>`))
+      .join('')}</span>`;
+  document.getElementById('gap-list').innerHTML = `<div class="gap-view"><p class="section-lead gap-lead">${escapeHtml(PROFILE.gapsLead)}</p>${PROFILE.gaps
     .map(
       (gap) => `
-      <article class="gap reveal-gap">
-        <h3 class="gap-stage fig-track" data-at="gap">
-          <span class="gap-from">${escapeHtml(gap.from)}</span><span class="visually-hidden"> to </span>
-          ${sceneSvg(gap.scene, ...GAP_BOX[gap.scene], '', `gap-scene gap-${escapeHtml(gap.scene)}`)}
-          <span class="gap-to">${escapeHtml(gap.to)}</span>
-        </h3>
+      <article class="gap" data-effect="${escapeHtml(gap.effect)}">
+        <h3 class="gap-words" aria-label="${escapeHtml(gap.from)}, ${escapeHtml(gap.to)}">${letters(gap.from, 'gap-from')}${letters(gap.to, 'gap-to')}</h3>
         <p class="gap-text">${escapeHtml(gap.text)}</p>
       </article>`
     )
-    .join('');
+    .join('')}</div>`;
 
   // ── 4. Research: Measure / Build / Test ─────────────────────────────────
   const allProjects = [...PROFILE.researchPillars, ...PROFILE.recoverProjects];
@@ -112,11 +113,11 @@ function boot() {
     const figs = media ? [] : FIG_INFO[pr.id] || [];
     const figHtml = media || figs
       .map(
-        (fig) => `<div class="fig-track${fig.pin ? ' is-pinned' : ''}"${fig.pin ? ` style="--pin:${fig.pin}vh"` : ''}>
+        (fig) => `<div class="fig-track is-pinned" style="--pin:${fig.pin}vh">
           <figure class="paper-figure">${sceneSvg(fig.scene, ...fig.box, fig.label)}<figcaption>${escapeHtml(fig.caption)}
-            <span class="fig-meta"><a href="${escapeHtml(fig.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
-          fig.source
-        )}</a>${fig.live && !reducedMotion ? '<button type="button" class="fig-pause" aria-pressed="false">Pause</button>' : ''}</span>
+            <span class="fig-meta">${fig.refs
+              .map(([name, url]) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(name)}</a>`)
+              .join('')}${fig.live && !reducedMotion ? '<button type="button" class="fig-pause" aria-pressed="false">Pause</button>' : ''}</span>
           </figcaption></figure></div>`
       )
       .join('');
@@ -142,11 +143,11 @@ function boot() {
   };
 
   const loopLabel =
-    'The movement loop on a person: a command leaves the left side of the brain, crosses over, runs down the spinal cord to the muscles of the right arm, the arm moves, and sensation travels back to the brain. A shortcut between muscle and spinal cord is the stretch reflex.';
+    'The movement loop on a person: a command leaves the left side of the brain, crosses over, runs down the spinal cord and out through the nerves to the muscles of the right arm, the arm moves, and sensation travels back to the brain. A shortcut between muscle and spinal cord is the stretch reflex.';
   document.getElementById('body-loop').innerHTML = `
     <p class="body-loop-line">${escapeHtml(PROFILE.loopLine)}</p>
-    <div class="fig-track bl-wide" data-at="loop">${sceneSvg('loopWide', 1080, 640, '', 'bl-svg')}</div>
-    <div class="fig-track bl-phone" data-at="loop">${sceneSvg('loopPhone', 342, 306, '', 'bl-svg')}</div>
+    <div class="fig-track is-pinned bl-wide" style="--pin:120vh"><div class="fig-hold">${sceneSvg('loopWide', 1080, 640, '', 'bl-svg')}</div></div>
+    <div class="fig-track is-pinned bl-phone" style="--pin:100vh"><div class="fig-hold">${sceneSvg('loopPhone', 342, 330, '', 'bl-svg')}</div></div>
     <p class="visually-hidden">${escapeHtml(loopLabel)}</p>
     <ul class="bl-list">${PROFILE.bodyLoop
       .map((n) => {
@@ -194,6 +195,10 @@ function boot() {
   const updateStory = initLoop(document.getElementById('research-loop'));
 
   // ── 4b. Journey & Vision ────────────────────────────────────────────────────
+  const mapLabel = `Places on a map: ${PROFILE.journey.map((j) => `${j.place}, ${j.where}, ${j.years}`).join('; ')}.`;
+  document.getElementById('journey-map').innerHTML = `
+    <div class="fig-track is-pinned map-wide" style="--pin:70vh"><div class="fig-hold">${sceneSvg('mapWide', 1080, 306, mapLabel, 'map-svg')}</div></div>
+    <div class="fig-track is-pinned map-phone" style="--pin:60vh"><div class="fig-hold">${sceneSvg('mapPhone', 342, 396, mapLabel, 'map-svg')}</div></div>`;
   document.getElementById('journey-list').innerHTML = PROFILE.journey
     .map(
       (j) => `
