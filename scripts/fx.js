@@ -3,14 +3,11 @@
  * to remove it. Native scrolling only; scrolling back reverses each effect;
  * reduced-motion users see the finished state.
  */
-import { reducedMotion } from './motion.js?v=20261222b';
+import { reducedMotion } from './motion.js?v=20261222c';
 
 export const FX = {
   reachLine: false, // one line through the page: wobbly → measured → guided → straight → future
   untangle: false, // Philosophy: tangle becomes a line, then hidden EMG appears beneath it
-  gapClose: true, // Gaps: the arrow goes wrong (veers, breaks, falls short), then gets there
-  figures: true, // Research: each figure moves with the scroll
-  loopDot: true, // Research: a signal travels around the movement loop
   journeyDots: true, // Journey: scattered dots settle onto the line
   visionExpand: true, // Vision: the background grows to fill the screen
 };
@@ -196,174 +193,121 @@ function initUntangle() {
   };
 }
 
-/* ── 3. Gaps: three arrows, three ways to fail ─────────────────────────── */
-function initGapClose() {
-  const rows = [...document.querySelectorAll('#gap-list .gap-pair')].map((pair) => ({
-    pair,
-    fail: pair.dataset.fail,
-    from: pair.querySelector('.gap-from'),
-    to: pair.querySelector('.gap-to'),
-    svg: pair.querySelector('.gap-arrow'),
-    shaft: pair.querySelector('.gap-shaft'),
-    head: pair.querySelector('.gap-head'),
-  }));
-  if (!rows.length) return () => {};
-  let em = 40;
-  function measure() {
-    rows.forEach((r) => {
-      em = parseFloat(getComputedStyle(r.pair).fontSize);
-      r.x1 = r.from.offsetLeft + r.from.offsetWidth + em * 0.3;
-      r.x2 = r.to.offsetLeft - em * 0.3;
-      r.y = r.from.offsetTop + r.from.offsetHeight * 0.55;
-      r.apart = Math.max(0, r.pair.clientWidth - r.to.offsetLeft - r.to.offsetWidth);
-      r.w = Math.max(2, em * 0.07);
-      r.shaft.style.strokeWidth = r.w;
-      r.head.style.strokeWidth = r.w;
-    });
-  }
-  measure();
-  window.addEventListener('resize', measure);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); update(); });
+/* ── 3. Moving figures: Gaps, the movement loop, every research figure ─── */
+function initFigures(loopNodes) {
+  let items = [];
+  let running = false;
+  const pinTop = 132;
 
-  function update() {
-    const vh = window.innerHeight;
-    rows.forEach((r) => {
-      const p = reducedMotion ? 1 : clamp((vh * 0.88 - r.pair.getBoundingClientRect().top) / (vh * 0.46));
-      const e = ease(clamp(p / 0.9));
-      const shift = r.apart * (1 - e);
-      r.to.style.transform = `translateX(${shift.toFixed(1)}px)`;
-      const { x1, y } = r;
-      const far = r.x2 + shift;
-      let x2 = far;
-      let y2 = y;
-      let bend = 0;
-      let dash = 'none';
-      if (r.fail === 'veers') {
-        bend = em * 0.95 * (1 - smoothstep(clamp((p - 0.4) / 0.5)));
-        y2 = y - bend;
-        x2 = far - bend * 0.5;
-      } else if (r.fail === 'breaks') {
-        const unit = em * 0.42;
-        const on = unit * (0.02 + 0.98 * smoothstep(clamp((p - 0.4) / 0.5)));
-        dash = on > unit * 0.97 ? 'none' : `${on.toFixed(2)} ${(unit - on).toFixed(2)}`;
-      } else {
-        x2 = x1 + (far - x1) * (0.16 + 0.84 * smoothstep(clamp((p - 0.35) / 0.55)));
-      }
-      const cx = x1 + (x2 - x1) * 0.62;
-      r.shaft.setAttribute('d', `M${x1.toFixed(1)} ${y.toFixed(1)}Q${cx.toFixed(1)} ${y.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`);
-      r.shaft.style.strokeDasharray = dash;
-      const a = Math.atan2(y2 - y, x2 - cx);
-      const h = em * 0.2;
-      const pt = (off) => `${(x2 - h * Math.cos(a + off)).toFixed(1)} ${(y2 - h * Math.sin(a + off)).toFixed(1)}`;
-      r.head.setAttribute('d', `M${pt(0.7)}L${x2.toFixed(1)} ${y2.toFixed(1)}L${pt(-0.7)}`);
-      r.svg.classList.toggle('is-there', p > 0.88);
-    });
-  }
-  return update;
-}
-const smoothstep = (t) => t * t * (3 - 2 * t);
-
-/* ── 4a. A signal travels around the movement loop ─────────────────────── */
-function initBodyLoop() {
-  const svgs = [...document.querySelectorAll('.bl-svg')].map((svg) => {
-    const path = svg.querySelector('.bl-draw');
-    return { svg, path, dot: svg.querySelector('.bl-dot'), len: path.getTotalLength() };
-  });
-  return function update() {
-    const vh = window.innerHeight;
-    svgs.forEach(({ svg, path, dot, len }) => {
-      const r = svg.getBoundingClientRect();
-      if (!r.height) return;
-      const p = reducedMotion ? 1 : clamp((vh * 0.8 - r.top) / Math.max(vh * 0.5, r.height * 0.95));
-      path.style.strokeDasharray = '1';
-      path.style.strokeDashoffset = String(1 - p);
-      const pt = path.getPointAtLength(len * p);
-      dot.setAttribute('cx', pt.x);
-      dot.setAttribute('cy', pt.y);
-      svg.classList.toggle('is-closed', p >= 1);
-    });
+  const apply = (it, v) => {
+    it.now = v;
+    it.api.scroll(v);
+    if (it.stage) it.stage.classList.toggle('is-there', v >= (it.api.done || 1));
   };
-}
-
-/* ── 4b. Figures move with the scroll ──────────────────────────────────── */
-function initFigures(figures) {
-  const items = [...document.querySelectorAll('.fig-track')].map((track) => {
-    const [id, i] = track.dataset.fig.split(':');
-    const api = figures[id][+i].init(track.querySelector('.paper-fig'));
-    const it = { track, fig: track.querySelector('.paper-figure'), api, now: reducedMotion ? 1 : 0, goal: 1, seen: false };
-    api.scroll(it.now);
-    return it;
-  });
-  if (reducedMotion) return () => {};
 
   // Follow the scroll with a little easing so wheel steps look smooth
-  let running = false;
   function glide() {
     running = false;
     items.forEach((it) => {
       const gap = it.goal - it.now;
+      if (!gap) return;
       if (Math.abs(gap) < 0.0004) {
-        if (gap) api(it, it.goal);
+        apply(it, it.goal);
         return;
       }
-      api(it, it.now + gap * 0.16);
+      apply(it, it.now + gap * 0.16);
       running = true;
     });
     if (running) requestAnimationFrame(glide);
   }
-  const api = (it, v) => {
-    it.now = v;
-    it.api.scroll(v);
-  };
 
-  // Real-time motion (movement speed): runs only while on screen, can be paused
-  items
-    .filter((it) => it.api.live)
-    .forEach((it) => {
-      let on = false;
-      let paused = false;
-      let time = 4.35;
-      let last = 0;
-      const tick = (ms) => {
-        if (!on || paused) return;
-        if (last) time += Math.min(0.1, (ms - last) / 1000);
-        last = ms;
-        it.api.live(time);
-        requestAnimationFrame(tick);
-      };
-      const start = () => {
-        last = 0;
-        requestAnimationFrame(tick);
-      };
-      new IntersectionObserver(([e]) => {
-        const was = on;
-        on = e.isIntersecting;
-        if (on && !was) start();
-      }).observe(it.fig);
-      const btn = it.track.querySelector('.fig-pause');
-      btn?.addEventListener('click', () => {
-        paused = !paused;
-        btn.textContent = paused ? 'Play' : 'Pause';
-        btn.setAttribute('aria-pressed', String(paused));
-        if (!paused) start();
-      });
+  // Motion that runs on real time: only while on screen, and it can be paused
+  function goLive(it) {
+    let on = false;
+    let paused = false;
+    let time = 4.35;
+    let last = 0;
+    const tick = (ms) => {
+      if (!on || paused) return;
+      const dt = last ? Math.min(0.1, (ms - last) / 1000) : 0;
+      time += dt;
+      last = ms;
+      it.api.live(time, dt);
+      requestAnimationFrame(tick);
+    };
+    const start = () => {
+      last = 0;
+      requestAnimationFrame(tick);
+    };
+    new IntersectionObserver(([e]) => {
+      const was = on;
+      on = e.isIntersecting;
+      if (on && !was) start();
+    }).observe(it.fig);
+    const btn = it.track.querySelector('.fig-pause');
+    btn?.addEventListener('click', () => {
+      paused = !paused;
+      btn.textContent = paused ? 'Play' : 'Pause';
+      btn.setAttribute('aria-pressed', String(paused));
+      if (!paused) start();
     });
+  }
 
-  return function update() {
+  function update() {
     const vh = window.innerHeight;
-    const pinTop = 132;
     items.forEach((it) => {
       const r = it.track.getBoundingClientRect();
-      const h = it.fig.offsetHeight;
-      const pinned = it.track.classList.contains('is-pinned');
-      const start = Math.max(pinTop + vh * 0.2, pinned ? vh - h * 0.85 : vh * 0.92 - h * 0.4);
-      const end = pinTop - (r.height - h);
+      if (!r.height) return;
+      const h = it.fig.offsetHeight || r.height;
+      let start;
+      let end;
+      if (it.at === 'gap') {
+        start = vh * 0.9 - h * 0.5;
+        end = Math.max(90, vh * 0.2);
+      } else if (it.at === 'loop') {
+        start = vh * 0.92 - h * 0.45;
+        end = Math.min(100, vh - h - 20);
+      } else {
+        const pinned = it.track.classList.contains('is-pinned');
+        start = Math.max(pinTop + vh * 0.2, pinned ? vh - h * 0.85 : vh * 0.92 - h * 0.4);
+        end = pinTop - (r.height - h);
+      }
       it.goal = clamp((start - r.top) / Math.max(1, start - end));
     });
     if (!running) {
       running = true;
       requestAnimationFrame(glide);
     }
+  }
+
+  import('./figures.js?v=20261222c').then(({ SCENES }) => {
+    items = [...document.querySelectorAll('.fig-track')].map((track) => {
+      const svg = track.querySelector('[data-scene]');
+      const scene = SCENES[svg.dataset.scene];
+      svg.innerHTML = scene.body(loopNodes);
+      const it = {
+        track,
+        fig: track.querySelector('.paper-figure') || track,
+        stage: track.classList.contains('gap-stage') ? track : null,
+        at: track.dataset.at,
+        api: scene.init(svg),
+        now: 0,
+        goal: 1,
+      };
+      apply(it, reducedMotion ? 1 : 0);
+      return it;
+    });
+    document.documentElement.classList.add('figures-ready');
+    if (reducedMotion) {
+      items = [];
+      return;
+    }
+    items.filter((it) => it.api.live).forEach(goLive);
+    update();
+  });
+
+  return () => {
+    if (items.length) update();
   };
 }
 
@@ -405,12 +349,10 @@ function initVisionExpand() {
   };
 }
 
-export function initFX(figures) {
+export function initFX(loopNodes) {
   const updates = [];
   if (FX.untangle) updates.push(initUntangle());
-  if (FX.gapClose) updates.push(initGapClose());
-  if (FX.loopDot) updates.push(initBodyLoop());
-  if (FX.figures) updates.push(initFigures(figures));
+  updates.push(initFigures(loopNodes));
   if (FX.journeyDots) updates.push(initJourneyDots());
   if (FX.visionExpand) updates.push(initVisionExpand());
   if (FX.reachLine) updates.push(initReachLine());

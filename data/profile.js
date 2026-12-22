@@ -74,24 +74,24 @@ export const PROFILE = {
     { label: 'How', text: 'Engineering × Neuroscience × Medicine' },
   ],
 
-  // fail: how the arrow goes wrong before it is fixed — 'veers' | 'breaks' | 'short'
+  // scene: the drawing between the two words (scripts/figures.js)
   gaps: [
     {
       from: 'Intention',
       to: 'Movement',
-      fail: 'veers',
+      scene: 'reach',
       text: 'A person wants to reach forward, but unintended muscle activity, misdirected force, spasticity or weakness get in the way.',
     },
     {
       from: 'Training',
       to: 'Engagement',
-      fail: 'breaks',
+      scene: 'engage',
       text: 'Hours of therapy do not guarantee that the patient is actively taking part.',
     },
     {
       from: 'Laboratory',
       to: 'Real life',
-      fail: 'short',
+      scene: 'leave',
       text: 'Precise laboratory measurements are hard to use in everyday clinical care.',
     },
   ],
@@ -99,17 +99,19 @@ export const PROFILE = {
   // ── Research picture: the movement loop, and where each project acts ───
   loopLine: 'Movement is a loop. Stroke breaks it.',
   bodyLoop: [
-    { name: 'Brain', acts: [{ verb: 'Test', what: 'cortical response', id: 'res-cortical' }] },
+    { at: 'brain', name: 'Brain', acts: [{ verb: 'Test', what: 'cortical response', id: 'res-cortical' }] },
     {
+      at: 'cord',
       name: 'Spinal cord',
       acts: [
-        { verb: 'Measure', what: 'spasticity', id: 'res-spasticity' },
-        { verb: 'Test', what: 'intermittent hypoxia', id: 'res-aih' },
+        { verb: 'Measure', what: 'stretch reflex', id: 'res-spasticity' },
+        { verb: 'Test', what: 'reflex before and after', id: 'res-aih' },
+        { verb: '', what: 'intermittent hypoxia', id: 'res-aih' },
       ],
     },
-    { name: 'Muscle', acts: [{ verb: 'Measure', what: 'force control', id: 'res-directional-emg' }] },
-    { name: 'Movement', acts: [{ verb: 'Build', what: 'rehabilitation robots', id: 'res-exoskeleton' }] },
-    { name: 'Senses', acts: [{ verb: 'Build', what: 'virtual reality with touch', id: 'res-vr-rehab' }] },
+    { at: 'muscle', name: 'Muscle', acts: [{ verb: 'Measure', what: 'force control', id: 'res-directional-emg' }] },
+    { at: 'move', name: 'Movement', acts: [{ verb: 'Build', what: 'robots', id: 'res-exoskeleton' }] },
+    { at: 'sense', name: 'Senses', acts: [{ verb: 'Build', what: 'virtual reality', id: 'res-vr-rehab' }] },
   ],
 
   programs: [

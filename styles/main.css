@@ -3686,3 +3686,126 @@ body.is-machine-mode .reach-layer { display: none; }
     height: 0;
   }
 }
+
+/* ============================================================================
+   v9 — people, hands and brain drawn from real anatomy; a scene in every gap
+   ============================================================================ */
+.gap-stage {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 0 0 16px;
+  font-size: clamp(26px, 5vw, 60px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.gap-scene {
+  flex: 0 0 auto;
+  height: 200px;
+  width: auto;
+  overflow: visible;
+}
+.gap-reach,
+.gap-engage {
+  aspect-ratio: 250 / 200;
+}
+.gap-leave {
+  aspect-ratio: 430 / 200;
+}
+.gap-to {
+  color: #b4bdca;
+  transition: color 0.4s ease;
+}
+.gap-stage.is-there .gap-to {
+  color: var(--accent);
+}
+.fig-track.is-pinned::after {
+  height: var(--pin, 60vh);
+}
+.bl-svg {
+  aspect-ratio: 1080 / 640;
+}
+.bl-phone .bl-svg {
+  aspect-ratio: 342 / 306;
+}
+.bl-wide,
+.bl-phone {
+  width: 100%;
+}
+.bl-wide .bl-name {
+  font-size: 30px;
+}
+.bl-wide .bl-act {
+  font-size: 18px;
+}
+.bl-list {
+  display: none;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.bl-list li {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  gap: 2px 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.bl-list strong {
+  grid-row: span 3;
+  font-size: 17px;
+}
+.bl-list a {
+  grid-column: 2;
+  padding: 2px 0;
+  color: var(--ink-secondary);
+  font-size: 16px;
+  text-decoration: none;
+}
+.bl-list b {
+  color: var(--accent);
+}
+@media (max-width: 900px) {
+  .gap-stage {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 8px;
+  }
+  .gap-scene {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    justify-self: center;
+    height: 168px;
+    max-width: 100%;
+  }
+  .gap-leave {
+    height: auto;
+    width: 100%;
+    max-width: 430px;
+  }
+  .gap-to {
+    text-align: right;
+  }
+}
+@media (max-width: 680px) {
+  .bl-phone .bl-name {
+    font-size: 16px;
+  }
+  .bl-list {
+    display: block;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gap-to {
+    color: var(--accent);
+  }
+}
+.paper-figure img,
+.paper-figure video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}

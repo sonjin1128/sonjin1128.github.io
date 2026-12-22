@@ -1,14 +1,14 @@
-import { PROFILE } from '../data/profile.js?v=20261222b';
-import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261222b';
-import { FIGURES } from './figures.js?v=20261222b';
-import { initFX } from './fx.js?v=20261222b';
+import { PROFILE } from '../data/profile.js?v=20261222c';
+import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261222c';
+import { FIG_INFO, GAP_BOX } from './figures-info.js?v=20261222c';
+import { initFX } from './fx.js?v=20261222c';
 import {
   reducedMotion,
   initLoop,
   toast,
   revealOnEnter,
   initTimelines,
-} from './motion.js?v=20261222b';
+} from './motion.js?v=20261222c';
 
 function escapeHtml(str) {
   return String(str)
@@ -28,48 +28,11 @@ function formatAuthorsHtml(authors) {
     .join(', ');
 }
 
-/**
- * The movement loop: Brain → Spinal cord → Muscle → Movement → Senses → Brain,
- * with the stretch-reflex shortcut from muscle back to the spinal cord.
- */
-function bodyLoopSvg(nodes, phone) {
-  const act = (a, x, y, anchor) =>
-    `<a href="#${a.id}" data-jump="${a.id}"><text x="${x}" y="${y}" text-anchor="${anchor}" class="bl-act"><tspan class="bl-verb">${escapeHtml(
-      a.verb
-    )}</tspan> ${escapeHtml(a.what)}</text></a>`;
-  if (phone) {
-    const ys = [30, 124, 256, 350, 444];
-    const path = 'M48 30V424A20 20 0 0 1 28 444A20 20 0 0 1 8 424V50A20 20 0 0 1 28 30H48';
-    return `<svg class="bl-svg bl-phone" viewBox="0 0 342 480" role="group" aria-label="The movement loop: brain, spinal cord, muscle, movement, senses, and back to the brain">
-      <path class="bl-track" d="${path}"/><path class="bl-draw" pathLength="1" d="${path}"/>
-      <path class="bl-reflex" d="M48 256C82 236 82 144 48 124"/><path class="bl-reflex-head" d="M60 126L49 124L54 135"/>
-      <text x="86" y="209" class="bl-note">Stretch reflex</text>
-      ${nodes
-        .map((n, i) => {
-          const y = ys[i];
-          return `<circle cx="48" cy="${y}" r="9" class="bl-node"/><text x="86" y="${y + 8}" class="bl-name">${escapeHtml(n.name)}</text>
-          ${n.acts.map((a, k) => act(a, 86, y + 33 + k * 24, 'start')).join('')}`;
-        })
-        .join('')}
-      <circle r="7" class="bl-dot"/></svg>`;
-  }
-  const xs = [150, 410, 670, 930];
-  const path =
-    'M150 112H1016A40 40 0 0 1 1056 152V376A40 40 0 0 1 1016 416H64A40 40 0 0 1 24 376V152A40 40 0 0 1 64 112H150';
-  const node = (n, x, y, up) => {
-    const top = up ? y - 34 - n.acts.length * 28 : y + 50;
-    return `<circle cx="${x}" cy="${y}" r="11" class="bl-node"/>
-      <text x="${x}" y="${up ? top + 4 : top}" text-anchor="middle" class="bl-name">${escapeHtml(n.name)}</text>
-      ${n.acts.map((a, k) => act(a, x, top + 32 + k * 28, 'middle')).join('')}`;
-  };
-  return `<svg class="bl-svg bl-wide" viewBox="0 0 1080 440" role="group" aria-label="The movement loop: brain, spinal cord, muscle, movement, senses, and back to the brain">
-    <path class="bl-track" d="${path}"/><path class="bl-draw" pathLength="1" d="${path}"/>
-    <path class="bl-reflex" d="M670 112C640 40 440 40 410 112"/><path class="bl-reflex-head" d="M410 98L410 112L423 106"/>
-    <text x="540" y="40" text-anchor="middle" class="bl-note">Stretch reflex</text>
-    ${nodes.slice(0, 4).map((n, i) => node(n, xs[i], 112, false)).join('')}
-    ${node(nodes[4], 540, 416, true)}
-    <circle r="9" class="bl-dot"/></svg>`;
-}
+/** Empty frame for a moving figure; fx.js fills it once the drawings load */
+const sceneSvg = (scene, w, h, label, cls = 'paper-fig') =>
+  `<svg class="${cls}" data-scene="${scene}" viewBox="0 0 ${w} ${h}" ${
+    label ? `role="img" aria-label="${escapeHtml(label)}"` : 'aria-hidden="true"'
+  }></svg>`;
 
 function boot() {
   document.documentElement.classList.add('js');
@@ -117,11 +80,10 @@ function boot() {
     .map(
       (gap) => `
       <article class="gap reveal-gap">
-        <h3 class="gap-pair" data-fail="${escapeHtml(gap.fail)}">
-          <span class="gap-from">${escapeHtml(gap.from)}</span>
-          <span class="gap-space"><span class="visually-hidden"> to </span></span>
+        <h3 class="gap-stage fig-track" data-at="gap">
+          <span class="gap-from">${escapeHtml(gap.from)}</span><span class="visually-hidden"> to </span>
+          ${sceneSvg(gap.scene, ...GAP_BOX[gap.scene], '', `gap-scene gap-${escapeHtml(gap.scene)}`)}
           <span class="gap-to">${escapeHtml(gap.to)}</span>
-          <svg class="gap-arrow" aria-hidden="true"><path class="gap-shaft"/><path class="gap-head"/></svg>
         </h3>
         <p class="gap-text">${escapeHtml(gap.text)}</p>
       </article>`
@@ -139,21 +101,29 @@ function boot() {
           .map(([k, v]) => `<div><dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd></div>`)
           .join('')}</dl>`
       : '';
-    const figs = FIGURES[pr.id] || [];
-    const figHtml = figs
+    // A real photo or video (mediaSrc in data/profile.js) takes the place of the drawings
+    const media = pr.mediaSrc
+      ? `<figure class="paper-figure">${
+          /\.(mp4|webm)$/i.test(pr.mediaSrc)
+            ? `<video src="${escapeHtml(pr.mediaSrc)}" controls muted loop playsinline preload="metadata"></video>`
+            : `<img src="${escapeHtml(pr.mediaSrc)}" alt="${escapeHtml(pr.mediaCaption || pr.title)}" loading="lazy" />`
+        }${pr.mediaCaption ? `<figcaption>${escapeHtml(pr.mediaCaption)}</figcaption>` : ''}</figure>`
+      : '';
+    const figs = media ? [] : FIG_INFO[pr.id] || [];
+    const figHtml = media || figs
       .map(
-        (fig, i) => `<div class="fig-track${fig.pin ? ' is-pinned' : ''}" data-fig="${escapeHtml(pr.id)}:${i}">
-          <figure class="paper-figure">${fig.svg()}<figcaption>${escapeHtml(fig.caption)}
+        (fig) => `<div class="fig-track${fig.pin ? ' is-pinned' : ''}"${fig.pin ? ` style="--pin:${fig.pin}vh"` : ''}>
+          <figure class="paper-figure">${sceneSvg(fig.scene, ...fig.box, fig.label)}<figcaption>${escapeHtml(fig.caption)}
             <span class="fig-meta"><a href="${escapeHtml(fig.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
           fig.source
-        )}</a>${pr.id === 'res-cortical' && !reducedMotion ? '<button type="button" class="fig-pause" aria-pressed="false">Pause</button>' : ''}</span>
+        )}</a>${fig.live && !reducedMotion ? '<button type="button" class="fig-pause" aria-pressed="false">Pause</button>' : ''}</span>
           </figcaption></figure></div>`
       )
       .join('');
     const firstSentence = String(pr.summary).split(/(?<=\.)\s/)[0];
     const rest = String(pr.summary).slice(firstSentence.length).trim();
     return `
-      <div class="project${figs.length ? '' : ' no-fig'}" id="${escapeHtml(pr.id)}">
+      <div class="project${figHtml ? '' : ' no-fig'}" id="${escapeHtml(pr.id)}">
         ${figHtml ? `<div class="project-figs">${figHtml}</div>` : ''}
         <div class="project-body">
           <h4 class="project-title">${escapeHtml(pr.title)}</h4>
@@ -171,11 +141,26 @@ function boot() {
       </div>`;
   };
 
+  const loopLabel =
+    'The movement loop on a person: a command leaves the left side of the brain, crosses over, runs down the spinal cord to the muscles of the right arm, the arm moves, and sensation travels back to the brain. A shortcut between muscle and spinal cord is the stretch reflex.';
   document.getElementById('body-loop').innerHTML = `
-    <p class="body-loop-line">${escapeHtml(PROFILE.loopLine)}</p>${bodyLoopSvg(PROFILE.bodyLoop, false)}${bodyLoopSvg(
-    PROFILE.bodyLoop,
-    true
-  )}`;
+    <p class="body-loop-line">${escapeHtml(PROFILE.loopLine)}</p>
+    <div class="fig-track bl-wide" data-at="loop">${sceneSvg('loopWide', 1080, 640, '', 'bl-svg')}</div>
+    <div class="fig-track bl-phone" data-at="loop">${sceneSvg('loopPhone', 342, 306, '', 'bl-svg')}</div>
+    <p class="visually-hidden">${escapeHtml(loopLabel)}</p>
+    <ul class="bl-list">${PROFILE.bodyLoop
+      .map((n) => {
+        const links = [];
+        n.acts.forEach((a) => {
+          const prev = links[links.length - 1];
+          if (prev && prev.id === a.id) prev.what += ` ${a.what}`;
+          else links.push({ ...a });
+        });
+        return `<li><strong>${escapeHtml(n.name)}</strong>${links
+          .map((a) => `<a href="#${a.id}" data-jump="${a.id}"><b>${escapeHtml(a.verb)}</b> ${escapeHtml(a.what)}</a>`)
+          .join('')}</li>`;
+      })
+      .join('')}</ul>`;
 
   document.getElementById('research-loop').innerHTML = `
     <div class="loop-stage">
@@ -346,7 +331,7 @@ function boot() {
   // ── 7b. Timelines, reveals, phone action bar ───────────────────────────────
   const updateJourney = initTimelines([document.getElementById('journey-list')], '.journey-row');
   const updateTimelines = updateJourney;
-  const updateFX = initFX(FIGURES);
+  const updateFX = initFX(PROFILE.bodyLoop);
   revealOnEnter('.story-line', { stagger: 70, rootMargin: '0px 0px 20% 0px' });
 
   // Email: tap to reveal the address with a Copy button; tap elsewhere to close
