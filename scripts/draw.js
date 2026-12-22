@@ -79,7 +79,7 @@ export const draw = (path, v) => {
 
 /** A fading line behind a moving point: markup, then its shape from now (first) to the past (last) */
 export const tail = (k, c, n = 16, w = 7) =>
-  `<g fill="none" stroke="${c}">${Array.from({ length: n }, (_, i) => `<path data-k="${k}${i}" stroke-width="${f1(w * (1 - i / n) ** 0.8 + 0.6)}" stroke-opacity="${f1(100 * 0.75 * (1 - i / n) ** 1.5)}%"/>`).join('')}</g>`;
+  `<g fill="none" stroke="${c}">${Array.from({ length: n }, (_, i) => `<path data-k="${k}${i}" stroke-width="${f1(w * (1 - i / n) ** 0.8 + 0.6)}" stroke-opacity="${(0.75 * (1 - i / n) ** 1.5).toFixed(2)}"/>`).join('')}</g>`;
 export const drawTail = (o, k, pts, v = 1) => {
   for (let i = 0; o[k + i]; i++) {
     const [a, b] = [pts[i], pts[i + 1]];
