@@ -507,14 +507,14 @@ export function speed(svg) {
       r *= -GEARS[n - 1][2] / GEARS[n][2];
       G[g[`g${n}`]] = turnXY(r, GEARS[n]);
     }
-    st.frame([{ items: [...M.items(pose3, 1400), { mesh: rig, groups: G, id: 300 }] }], { az: 9, el: 7, scale: 0.232, at: [872, 474, 0], to: [330, 191], ink: 0.85 });
+    st.frame([{ items: [...M.items(pose3, 1400), { mesh: rig, groups: G, id: 300 }] }], { az: 9, el: 7, scale: 0.226, at: [872, 474, 0], to: [330, 190], ink: 0.85 });
     k.hz.textContent = `${SPEEDS[now][0]} Hz`;
     k.hz.setAttribute('fill', now === 1 ? BLUE : INK);
     k.pace.textContent = PACE[now];
     SPEEDS.forEach(([hz], n) => {
       const cx = cols[n];
       const pts = [];
-      for (let m = 0; m <= 60; m++) pts.push([cx - 72 + m * 2.4, 346 + (wristAt(hz, time - ((60 - m) / 60) * 4) / DOWN) * 17]);
+      for (let m = 0; m <= 60; m++) pts.push([cx - 72 + m * 2.4, 351 + (wristAt(hz, time - ((60 - m) / 60) * 4) / DOWN) * 17]);
       k[`wave${n}`].setAttribute('d', poly(pts));
       const e = pts[60];
       set(k[`dot${n}`], { cx: f1(e[0]), cy: f1(e[1]) });
