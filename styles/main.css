@@ -3332,3 +3332,70 @@ body {
   }
 }
 body.is-machine-mode .reach-layer { display: none; }
+
+/* ============================================================================
+   v7 — figures redrawn from the papers; gaps joined by the research program
+   ============================================================================ */
+.gap {
+  display: block;
+  padding: 40px 0;
+}
+.gap-pair {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 0.28em;
+  margin: 0 0 16px;
+  font-size: clamp(22px, 5.4vw, 60px);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.gap-to {
+  will-change: transform;
+}
+.gap-bridge {
+  color: var(--accent);
+  text-decoration: none;
+}
+.gap-bridge:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.14em;
+}
+.gap-text {
+  max-width: 620px;
+}
+.paper-figure {
+  margin: 0;
+}
+.paper-fig {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--font-body);
+}
+.paper-figure figcaption {
+  margin-top: 14px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+.paper-figure figcaption a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+.project {
+  gap: 22px;
+}
+.projects {
+  gap: 56px 64px;
+}
+.paper-figure figcaption a {
+  display: block;
+  width: fit-content;
+  margin-top: 4px;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+}

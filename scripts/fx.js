@@ -3,12 +3,12 @@
  * to remove it. Native scrolling only; scrolling back reverses each effect;
  * reduced-motion users see the finished state.
  */
-import { reducedMotion } from './motion.js?v=20261221k';
+import { reducedMotion } from './motion.js?v=20261222a';
 
 export const FX = {
-  reachLine: true, // one line through the page: wobbly → measured → guided → straight → future
-  untangle: true, // Philosophy: tangle becomes a line, then hidden EMG appears beneath it
-  gapClose: true, // Gaps: halves grow with scroll and close as Research begins
+  reachLine: false, // one line through the page: wobbly → measured → guided → straight → future
+  untangle: false, // Philosophy: tangle becomes a line, then hidden EMG appears beneath it
+  gapClose: true, // Gaps: the two words start apart; the research program slides in and joins them
   loopDot: true, // Research: a dot travels around Measure → Adapt → Recover
   journeyDots: true, // Journey: scattered dots settle onto the line
   visionExpand: true, // Vision: the background grows to fill the screen
@@ -197,18 +197,17 @@ function initUntangle() {
 
 /* ── 3. Gap close ──────────────────────────────────────────────────────── */
 function initGapClose() {
-  const rows = [...document.querySelectorAll('#gap-list .gap')];
-  const research = document.getElementById('research');
-  if (!rows.length || !research) return () => {};
-  document.getElementById('gap-list').classList.add('fx-gap');
+  const pairs = [...document.querySelectorAll('#gap-list .gap-pair')];
+  if (!pairs.length || reducedMotion) return () => {};
+  const rows = pairs.map((pair) => ({ pair, to: pair.querySelector('.gap-to'), bridge: pair.querySelector('.gap-bridge') }));
   return function update() {
     const vh = window.innerHeight;
-    const close = reducedMotion ? 0 : clamp((vh * 0.9 - research.getBoundingClientRect().top) / (vh * 0.4));
-    rows.forEach((row) => {
-      const p = reducedMotion ? 1 : clamp((vh * 0.92 - row.getBoundingClientRect().top) / (vh * 0.45));
-      const w = 38 * ease(p) + 12 * close;
-      row.querySelectorAll('.gap-line i').forEach((h) => (h.style.width = `${w}%`));
-      row.classList.toggle('is-closed', close > 0.98);
+    rows.forEach(({ pair, to, bridge }) => {
+      const p = clamp((vh * 0.88 - pair.getBoundingClientRect().top) / (vh * 0.42));
+      const apart = Math.max(0, pair.clientWidth - to.offsetLeft - to.offsetWidth);
+      to.style.transform = `translateX(${(apart * (1 - ease(p))).toFixed(1)}px)`;
+      const q = clamp((p - 0.35) / 0.55);
+      bridge.style.clipPath = `inset(0 ${(100 * (1 - q)).toFixed(1)}% 0 0)`;
     });
   };
 }

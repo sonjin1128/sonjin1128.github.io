@@ -1,15 +1,14 @@
-import { PROFILE } from '../data/profile.js?v=20261221k';
-import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261221k';
-import { renderDiagramSVG } from './diagrams.js?v=20261221k';
-import { initFX } from './fx.js?v=20261221k';
+import { PROFILE } from '../data/profile.js?v=20261222a';
+import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261222a';
+import { FIGURES } from './figures.js?v=20261222a';
+import { initFX } from './fx.js?v=20261222a';
 import {
   reducedMotion,
   initLoop,
-  setFigureProgress,
   toast,
   revealOnEnter,
   initTimelines,
-} from './motion.js?v=20261221k';
+} from './motion.js?v=20261222a';
 
 function escapeHtml(str) {
   return String(str)
@@ -76,16 +75,13 @@ function boot() {
       (gap) => `
       <article class="gap reveal-gap">
         <h3 class="gap-pair">
-          <span>${escapeHtml(gap.from)}</span>
-          <span class="gap-line" aria-hidden="true"><i></i><i></i></span>
-          <span class="visually-hidden"> and </span>
-          <span>${escapeHtml(gap.to)}</span>
+          <span class="gap-from">${escapeHtml(gap.from)}</span>
+          <a href="#prog-${escapeHtml(gap.program)}" class="gap-bridge" data-jump="prog-${escapeHtml(gap.program)}">${escapeHtml(
+          PROFILE.programs.find((pg) => pg.id === gap.program).name
+        )}</a>
+          <span class="gap-to">${escapeHtml(gap.to)}</span>
         </h3>
         <p class="gap-text">${escapeHtml(gap.text)}</p>
-        <p class="gap-linked">${escapeHtml(gap.linked)}</p>
-        <a href="#prog-${escapeHtml(gap.program)}" class="gap-program" data-jump="prog-${escapeHtml(gap.program)}">Addressed in ${escapeHtml(
-          PROFILE.programs.find((pg) => pg.id === gap.program).name
-        )} →</a>
       </article>`
     )
     .join('');
@@ -101,14 +97,17 @@ function boot() {
           .map(([k, v]) => `<div><dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd></div>`)
           .join('')}</dl>`
       : '';
-    const fig = pr.mediaSrc
-      ? `<img src="${escapeHtml(pr.mediaSrc)}" alt="${escapeHtml(pr.title)}" class="module-media" />`
-      : renderDiagramSVG(pr.diagram);
+    const fig = FIGURES[pr.id];
+    const figHtml = fig
+      ? `<figure class="paper-figure">${fig.svg()}<figcaption>${escapeHtml(fig.caption)} <a href="${escapeHtml(
+          fig.url
+        )}" target="_blank" rel="noopener noreferrer">${escapeHtml(fig.source)}</a></figcaption></figure>`
+      : '';
     const firstSentence = String(pr.summary).split(/(?<=\.)\s/)[0];
     const rest = String(pr.summary).slice(firstSentence.length).trim();
     return `
       <div class="project" id="${escapeHtml(pr.id)}">
-        <div class="project-fig">${fig}</div>
+        ${figHtml}
         <div class="project-body">
           <h4 class="project-title">${escapeHtml(pr.title)}</h4>
           <p class="project-summary">${escapeHtml(firstSentence)}</p>
@@ -187,7 +186,6 @@ function boot() {
         )
         .join('')}
     </div>`;
-  document.querySelectorAll('#research-loop .project-fig').forEach((f) => setFigureProgress(f, 1));
   const updateStory = initLoop(document.getElementById('research-loop'));
 
   // ── 4b. Journey & Vision ────────────────────────────────────────────────────
