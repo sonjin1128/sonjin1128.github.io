@@ -137,6 +137,8 @@ export const PROFILE = {
       summary:
         'Using robotic assessment to quantify how upper-limb function and spasticity change in stroke survivors before and after acute intermittent hypoxia.',
       diagram: 'spasticity',
+      mediaSrc: 'assets/research/aih.webp',
+      mediaAlt: 'Illustration: an arm holding a robotic handle, surrounded by a segmented ring that stands for intermittent sessions',
     },
     {
       id: 'res-cortical',
@@ -146,6 +148,8 @@ export const PROFILE = {
       summary:
         'fNIRS studies of cortical activation during robot-driven wrist and hand movement, including the movement speed that maximizes activation and the test–retest reliability of the response.',
       diagram: 'vr-rehab',
+      mediaSrc: 'assets/research/cortical.webp',
+      mediaAlt: 'Illustration: a head with a grid of fNIRS optodes, with a cluster over the motor area lit up',
     },
   ],
 
@@ -194,7 +198,8 @@ export const PROFILE = {
         Outputs: 'Bae 2025 · Yang 2026 · Kibria 2024',
       },
       diagram: 'spasticity',
-      mediaSrc: '',
+      mediaSrc: 'assets/research/spasticity.webp',
+      mediaAlt: 'Illustration: a tendon-tapping probe pressing the distal biceps tendon of a resting arm, with an ultrasound probe on the forearm',
     },
     {
       id: 'res-directional-emg',
@@ -214,7 +219,8 @@ export const PROFILE = {
         Output: 'Bae et al. (2026) · JNER',
       },
       diagram: 'directional-emg',
-      mediaSrc: '',
+      mediaSrc: 'assets/research/directional_emg.webp',
+      mediaAlt: 'Illustration: an arm pushing a handle, with force arrows in eight directions and a highlighted weak zone',
     },
     {
       id: 'res-vr-rehab',
@@ -234,7 +240,8 @@ export const PROFILE = {
         Output: 'Bae & Park (2023) · IEEE TNSRE',
       },
       diagram: 'vr-rehab',
-      mediaSrc: '',
+      mediaSrc: 'assets/research/vr_rehab.webp',
+      mediaAlt: 'Illustration: a hand above vibrotactile pulse rings, with a row of rhythm cues',
     },
     {
       id: 'res-exoskeleton',
@@ -254,7 +261,8 @@ export const PROFILE = {
         Outputs: 'Bae 2020 · Bae 2017 · Lee 2017',
       },
       diagram: 'exoskeleton',
-      mediaSrc: '',
+      mediaSrc: 'assets/research/exoskeleton.webp',
+      mediaAlt: 'Illustration: an arm wearing a modular exoskeleton driven by a single elbow actuator',
     },
   ],
 

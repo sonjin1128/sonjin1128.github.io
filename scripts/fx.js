@@ -3,7 +3,7 @@
  * to remove it. Native scrolling only; scrolling back reverses each effect;
  * reduced-motion users see the finished state.
  */
-import { reducedMotion } from './motion.js?v=20261221k';
+import { reducedMotion } from './motion.js?v=20261221l';
 
 export const FX = {
   reachLine: true, // one line through the page: wobbly → measured → guided → straight → future

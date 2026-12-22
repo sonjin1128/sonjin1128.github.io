@@ -1,7 +1,7 @@
-import { PROFILE } from '../data/profile.js?v=20261221k';
-import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261221k';
-import { renderDiagramSVG } from './diagrams.js?v=20261221k';
-import { initFX } from './fx.js?v=20261221k';
+import { PROFILE } from '../data/profile.js?v=20261221l';
+import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261221l';
+import { renderDiagramSVG } from './diagrams.js?v=20261221l';
+import { initFX } from './fx.js?v=20261221l';
 import {
   reducedMotion,
   initLoop,
@@ -9,7 +9,7 @@ import {
   toast,
   revealOnEnter,
   initTimelines,
-} from './motion.js?v=20261221k';
+} from './motion.js?v=20261221l';
 
 function escapeHtml(str) {
   return String(str)
@@ -102,13 +102,13 @@ function boot() {
           .join('')}</dl>`
       : '';
     const fig = pr.mediaSrc
-      ? `<img src="${escapeHtml(pr.mediaSrc)}" alt="${escapeHtml(pr.title)}" class="module-media" />`
+      ? `<img src="${escapeHtml(pr.mediaSrc)}" alt="${escapeHtml(pr.mediaAlt || pr.title)}" class="module-media project-img" loading="lazy" width="1200" height="760" />`
       : renderDiagramSVG(pr.diagram);
     const firstSentence = String(pr.summary).split(/(?<=\.)\s/)[0];
     const rest = String(pr.summary).slice(firstSentence.length).trim();
     return `
       <div class="project" id="${escapeHtml(pr.id)}">
-        <div class="project-fig">${fig}</div>
+        <div class="project-fig${pr.mediaSrc ? ' has-img' : ''}">${fig}${pr.mediaSrc ? '<span class="project-fig-note">Illustration</span>' : ''}</div>
         <div class="project-body">
           <h4 class="project-title">${escapeHtml(pr.title)}</h4>
           <p class="project-summary">${escapeHtml(firstSentence)}</p>
