@@ -9,10 +9,14 @@ export const GRID = '#d5dbe4';
 export const BLUE = '#1f5fbf';
 export const RED = '#c43d3d';
 export const GREEN = '#17804a';
+/** The person and what is inside, the same in every figure */
+export const TONE = {
+  body: '#f2f5fa', line: '#aebccf', bone: '#fff', boneL: '#c6d0de',
+  nerve: '#cfa33a', nerveL: '#e3c988', cord: '#f6e3ab', cordL: '#b98f2c',
+  mus: '#f9ebe8', musL: '#e2b8b1', bi: '#e78f86', biL: '#ad4036', ten: '#fdf6ec', tenL: '#b39a78',
+};
 /* [fill, shade, line] */
-export const SKIN = ['#f3e2d8', '#e4cdbf', '#7a5f53'];
-export const XRAY = ['#e6ebf2', '#cdd7e4', '#5f6f88'];
-export const BRAIN = ['#f3f5f9', '#dbe2ec', '#8797ae'];
+export const BRAIN = ['#f7f9fc', '#e3e9f2', '#7f90a9'];
 export const VIVID = [
   ['#e0655e', '#c43d3d', '#7d1f1f'],
   ['#5b8fdc', '#1f5fbf', '#12397a'],
@@ -36,8 +40,10 @@ export const parts = (svg) => {
   svg.querySelectorAll('[data-k]').forEach((e) => (o[e.dataset.k] = e));
   return o;
 };
+/** Phones show the figures small: labels are drawn a little larger there */
+export const TYPE = window.matchMedia('(max-width: 680px)').matches ? 1.15 : 1;
 export const t = (x, y, s, o = {}) =>
-  `<text x="${x}" y="${y}" font-size="${o.size || 17}" font-weight="${o.w || 500}" fill="${o.c || SEC}" text-anchor="${
+  `<text x="${x}" y="${y}" font-size="${f1((o.size || 17) * (o.fixed ? 1 : TYPE))}" font-weight="${o.w || 500}" fill="${o.c || SEC}" text-anchor="${
     o.a || 'middle'
   }"${o.halo ? ' paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round"' : ''}${o.k ? ` data-k="${o.k}"` : ''}>${s}</text>`;
 export const mixer = (a, b) => {
@@ -45,14 +51,19 @@ export const mixer = (a, b) => {
   const [A, B] = [h(a), h(b)];
   return (k) => `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], k))).join(',')})`;
 };
-/** A drawing from art.js: fill, shade, line */
-export const art = (p, { c = SKIN, k = '', at = '' } = {}) =>
-  `<g${at ? ` transform="${at}"` : ''}${k ? ` data-k="${k}"` : ''}>${['f', 's', 'l']
-    .map((n, i) => `<path${k ? ` data-k="${k}-${n}"` : ''} d="${p[i]}" fill="${c[i]}"/>`)
-    .join('')}</g>`;
-/** A drawing from art.js that carries its own colours */
-export const flat = (p, { k = '', at = '' } = {}) =>
-  `<g${at ? ` transform="${at}"` : ''}${k ? ` data-k="${k}"` : ''}>${p.map(([c, d]) => `<path d="${d}" fill="${c}"/>`).join('')}</g>`;
+/** One path: line colour, width, fill */
+export const line = (d, c, w, fill = 'none', more = '') => `<path d="${d}" fill="${fill}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${more}/>`;
+/** A brain from art.js; `under` goes between the surface and its lines */
+export const brain = (p, at = '', under = '') =>
+  `<g${at ? ` transform="${at}"` : ''}><path d="${p[0]}" fill="${BRAIN[0]}"/><path d="${p[1]}" fill="${BRAIN[1]}"/>${under}<path d="${p[2]}" fill="${BRAIN[2]}"/></g>`;
+/** The colour scale of the brain maps: right end x, baseline y, bar width */
+export const scale = (x, y, w, id) => {
+  const bar = x - 34 * TYPE - 8 - w;
+  return `<linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#ffe9b0"/><stop offset="0.3" stop-color="#ffc862"/><stop offset="0.55" stop-color="#f79634"/><stop offset="0.8" stop-color="#d54a24"/><stop offset="1" stop-color="#760e14"/></linearGradient>
+    ${t(x, y, 'more', { a: 'end', size: 15 })}<rect x="${f1(bar)}" y="${y - 11}" width="${w}" height="11" rx="5.500" fill="url(#${id})"/>${t(f1(bar - 7), y, 'Oxygen-rich blood', { a: 'end', size: 15 })}`;
+};
+/** A hand from art.js in one flat colour */
+export const flatHand = (p, k, c) => `<path data-k="${k}-f" d="${p[0]}" fill="${c[0]}"/><path data-k="${k}-l" d="${p[2]}" fill="${c[1]}"/>`;
 /** Fades a drawing out toward one side */
 export const fade = (id, x1, y1, x2, y2, box) =>
   `<linearGradient id="${id}-g" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
@@ -64,6 +75,18 @@ export const along = (path) => {
 export const draw = (path, v) => {
   path.style.strokeDasharray = '1';
   path.style.strokeDashoffset = String(1 - v);
+};
+
+/** A fading line behind a moving point: markup, then its shape from now (first) to the past (last) */
+export const tail = (k, c, n = 16, w = 7) =>
+  `<g fill="none" stroke="${c}">${Array.from({ length: n }, (_, i) => `<path data-k="${k}${i}" stroke-width="${f1(w * (1 - i / n) ** 0.8 + 0.6)}" stroke-opacity="${f1(100 * 0.75 * (1 - i / n) ** 1.5)}%"/>`).join('')}</g>`;
+export const drawTail = (o, k, pts, v = 1) => {
+  for (let i = 0; o[k + i]; i++) {
+    const [a, b] = [pts[i], pts[i + 1]];
+    const still = !b || v <= 0 || Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.05;
+    o[k + i].setAttribute('d', still ? '' : poly([a, b]));
+    show(o[k + i], v);
+  }
 };
 
 /* ── Planar four-bar: P–E is driven, Q–F follows, E–F is the coupler ───── */

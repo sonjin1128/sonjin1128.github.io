@@ -2711,7 +2711,7 @@ body.is-machine-mode .reach-layer { display: none; }
 .gap-list.is-held::after {
   content: '';
   display: block;
-  height: 150vh;
+  height: 120vh;
 }
 .gap-view {
   display: grid;
@@ -2785,7 +2785,7 @@ body.is-machine-mode .reach-layer { display: none; }
 
 /* Movement loop */
 .bl-phone .bl-svg {
-  aspect-ratio: 342 / 330;
+  aspect-ratio: 342 / 296;
 }
 .bl-tag.is-on .bl-name,
 text.bl-tag.is-on {
@@ -2817,5 +2817,169 @@ text.bl-tag.is-on {
   .fig-track.is-pinned::after,
   .gap-list.is-held::after {
     height: 0;
+  }
+}
+
+/* Vision: letters that open up, and the dot that ends as the full stop */
+.vision-statement {
+  font-size: clamp(36px, 5.4vw, 72px);
+  line-height: 1.16;
+  cursor: default;
+}
+.vs-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.vs b {
+  position: relative;
+  display: inline-block;
+  font-weight: inherit;
+  transform-origin: 0 84%;
+}
+.vs {
+  position: relative;
+  display: block;
+}
+.vs b > i,
+.vs-ball {
+  position: absolute;
+  width: 0.17em;
+  height: 0.17em;
+  border-radius: 50%;
+  background: currentColor;
+}
+.vs-i > i {
+  left: 50%;
+  top: 0.175em;
+  margin-left: -0.085em;
+}
+.vs b.vs-stop {
+  width: 0.27em;
+}
+.vs-stop > i {
+  left: 0.05em;
+  top: 0.775em;
+}
+.vs-stop::before {
+  content: '\200b';
+}
+.vs-ball {
+  left: -0.085em;
+  top: -0.085em;
+  opacity: 0;
+  box-shadow: 0 0 0 0.035em var(--surface-muted);
+}
+.vs.is-moving b {
+  will-change: transform;
+}
+.vs.is-moving b > i,
+.vs:not(.is-moving) .vs-ball {
+  visibility: hidden;
+}
+.vs.is-moving .vs-i.has-dot > i {
+  visibility: visible;
+}
+
+.footer-credit {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  opacity: 0.8;
+}
+.footer-credit a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Rail in the left margin: where you are and how much is left */
+.rail {
+  position: fixed;
+  z-index: 40;
+  left: max(16px, calc((100vw - 1100px) / 4 - 14px));
+  top: 100px;
+  bottom: 48px;
+  display: none;
+  width: 28px;
+  cursor: pointer;
+  touch-action: none;
+}
+.rail-line {
+  position: absolute;
+  inset: 0 auto 0 13px;
+  width: 2px;
+  border-radius: 2px;
+  background: rgba(123, 132, 148, 0.3);
+}
+.rail-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: 0 0;
+}
+.rail-ticks i {
+  position: absolute;
+  left: -3px;
+  width: 8px;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 1px;
+  background: #b9c1ce;
+  transition: background-color 0.3s ease;
+}
+.rail-ticks i.is-past {
+  background: var(--accent);
+}
+.rail-dot {
+  position: absolute;
+  left: -5px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--bg, #fff);
+}
+.rail-dot span {
+  position: absolute;
+  left: 22px;
+  top: 50%;
+  display: none;
+  color: var(--ink-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+.rail.on-dark .rail-dot {
+  background: #7fb0f5;
+  box-shadow: 0 0 0 3px var(--dark-bg);
+}
+.rail.on-dark .rail-dot span {
+  color: #c9d3e3;
+}
+body.is-machine-mode .rail {
+  display: none;
+}
+@media (min-width: 1160px) and (min-height: 480px) {
+  .rail {
+    display: block;
+  }
+  .scroll-progress {
+    display: none;
+  }
+}
+@media (min-width: 1280px) {
+  .rail-dot span {
+    display: block;
+  }
+}
+@media print {
+  .rail {
+    display: none;
   }
 }

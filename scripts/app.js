@@ -1,14 +1,14 @@
-import { PROFILE } from '../data/profile.js?v=20261222g';
-import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261222g';
-import { FIG_INFO } from './figures-info.js?v=20261222g';
-import { initFX } from './fx.js?v=20261222g';
+import { PROFILE } from '../data/profile.js?v=20261222h';
+import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261222h';
+import { FIG_INFO } from './figures-info.js?v=20261222h';
+import { initFX } from './fx.js?v=20261222h';
 import {
   reducedMotion,
   initLoop,
   toast,
   revealOnEnter,
   initTimelines,
-} from './motion.js?v=20261222g';
+} from './motion.js?v=20261222h';
 
 function escapeHtml(str) {
   return String(str)
@@ -147,7 +147,7 @@ function boot() {
   document.getElementById('body-loop').innerHTML = `
     <p class="body-loop-line">${escapeHtml(PROFILE.loopLine)}</p>
     <div class="fig-track is-pinned bl-wide" style="--pin:120vh"><div class="fig-hold">${sceneSvg('loopWide', 1080, 640, '', 'bl-svg')}</div></div>
-    <div class="fig-track is-pinned bl-phone" style="--pin:100vh"><div class="fig-hold">${sceneSvg('loopPhone', 342, 330, '', 'bl-svg')}</div></div>
+    <div class="fig-track is-pinned bl-phone" style="--pin:100vh"><div class="fig-hold">${sceneSvg('loopPhone', 342, 296, '', 'bl-svg')}</div></div>
     <p class="visually-hidden">${escapeHtml(loopLabel)}</p>
     <ul class="bl-list">${PROFILE.bodyLoop
       .map((n) => {
@@ -197,8 +197,8 @@ function boot() {
   // ── 4b. Journey & Vision ────────────────────────────────────────────────────
   const mapLabel = `Places on a map: ${PROFILE.journey.map((j) => `${j.place}, ${j.where}, ${j.years}`).join('; ')}.`;
   document.getElementById('journey-map').innerHTML = `
-    <div class="fig-track is-pinned map-wide" style="--pin:70vh"><div class="fig-hold">${sceneSvg('mapWide', 1080, 306, mapLabel, 'map-svg')}</div></div>
-    <div class="fig-track is-pinned map-phone" style="--pin:60vh"><div class="fig-hold">${sceneSvg('mapPhone', 342, 396, mapLabel, 'map-svg')}</div></div>`;
+    <div class="fig-track is-pinned map-wide" style="--pin:70vh"><div class="fig-hold">${sceneSvg('mapWide', 1080, 392, mapLabel, 'map-svg')}</div></div>
+    <div class="fig-track is-pinned map-phone" style="--pin:60vh"><div class="fig-hold">${sceneSvg('mapPhone', 342, 446, mapLabel, 'map-svg')}</div></div>`;
   document.getElementById('journey-list').innerHTML = PROFILE.journey
     .map(
       (j) => `

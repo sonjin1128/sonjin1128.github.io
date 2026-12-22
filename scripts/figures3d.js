@@ -7,22 +7,22 @@
  * Each scene takes the empty <svg>, puts a canvas behind it, and returns
  * { scroll(p), live(time, dt) }.
  */
-import { ART } from '../data/art.js?v=20261222g';
-import { MODELS } from '../data/models.js?v=20261222g';
-import { studio, solids, skin, unpack, camera, look, mul, shift, turnXY, turnZY, UNIT } from './ink3d.js?v=20261222g';
+import { ART } from '../data/art.js?v=20261222h';
+import { MODELS } from '../data/models.js?v=20261222h';
+import { studio, solids, skin, unpack, camera, look, mul, shift, turnXY, turnZY, UNIT } from './ink3d.js?v=20261222h';
 import {
-  INK, SEC, MUTED, GRID, BLUE, RED, GREEN, BRAIN,
-  clamp, seg, lin, lerp, rad, f1, set, show, poly, parts, t, art, ang, wrap180, fourBar, rot,
-} from './draw.js?v=20261222g';
+  INK, SEC, MUTED, GRID, BLUE, RED, GREEN,
+  clamp, seg, lin, lerp, rad, f1, set, show, poly, parts, t, brain, scale, tail, drawTail, ang, wrap180, fourBar, rot,
+} from './draw.js?v=20261222h';
 
-const SKINLINE = '#7a5f53';
-/* metal, dark metal, black, belt, padding, strap, iris, accent, skin, shirt, hair, eye */
+const BODYLINE = '#7f93b0'; // the person: one pale tone, thin line
+/* metal, dark metal, black, belt, padding, strap, -, accent, person, hand */
 const MATERIALS = [
   ['#ffffff', '#e2e8f1', '#c4cedc'], ['#dfe6ef', '#c0cbda', '#9fadc1'], ['#414b5c', '#2b3341', '#1b212b'], ['#6b7686', '#515b6a', '#3d4552'],
   ['#dbe6f6', '#bccde6', '#9db3d3'], ['#5b6b84', '#46546a', '#364254'], ['#141a26', '#141a26', '#141a26'], ['#8fb4ea', '#6f9cdd', '#4c7cc4'],
-  ['#f3e2d8', '#e4cdbf', '#d3b7a7'], ['#ffffff', '#e6ecf5', '#d3dcea'], ['#3b4352', '#2c3340', '#222833'], ['#ffffff', '#ffffff', '#eef1f5'],
+  ['#edf2f9', '#edf2f9', '#e6edf6'], ['#eef3fa', '#e6edf7', '#dae4f1'], ['#ffffff', '#ffffff', '#ffffff'], ['#ffffff', '#ffffff', '#ffffff'],
 ];
-const LINES = [INK, INK, INK, INK, INK, INK, '#141a26', INK, SKINLINE, '#6d7b92', '#1b212b', SKINLINE];
+const LINES = [INK, INK, INK, INK, INK, INK, INK, INK, BODYLINE, '#5f7698', INK, INK];
 const PALE = { blue: [0.62, 0.76, 0.95], red: [0.95, 0.66, 0.64], green: [0.56, 0.8, 0.66] };
 const DEEP = { blue: [0.36, 0.56, 0.86], red: [0.82, 0.38, 0.36], green: [0.3, 0.62, 0.44] };
 
@@ -183,7 +183,7 @@ function handModel() {
   };
   HAND = {
     robot: kitMesh('handRobot'),
-    hand: mesh('hand', () => skin(m, { mat: 8, id: 900, bones: 17, smooth: true })),
+    hand: mesh('hand', () => skin(m, { mat: 9, id: 900, bones: 17, smooth: true })),
     /** uF, uT: how far the finger and thumb drives have moved; pin: thumb tip toward the index finger */
     pose({ uF = 0, uT = 0, pin = 0, inF = 0, inT = 0, whole = null }) {
       const dF = lerp(m.dF[0], m.dF[1], uF);
@@ -243,22 +243,42 @@ export function hand(svg) {
   const side = { az: 17, el: 8, scale: 0.385, at: [520, 300, 250], to: [276, 338] };
   const front = { az: 72, el: 9, scale: 0.37, at: [440, 262, 220], to: [262, 338] };
   const tips = { az: 13, el: 3, scale: 0.5, at: [520, 470, 250], to: [276, 332] };
+  let p = 0;
+  let ph = null; // where each repeating motion is: fingers, thumb, pinch
+  const bend = (i) => (ph ? (1 - Math.cos(ph[i])) / 2 : 1);
+  const on = () => [
+    seg(p, 0.1, 0.17) * (1 - seg(p, 0.34, 0.4)),
+    seg(p, 0.48, 0.54) * (1 - seg(p, 0.7, 0.76)),
+    seg(p, 0.82, 0.88),
+  ];
+  function pose() {
+    const inF = Math.max(seg(p, 0.05, 0.11) * (1 - seg(p, 0.38, 0.43)), seg(p, 0.76, 0.81));
+    const inT = seg(p, 0.44, 0.5);
+    const [f, h, both] = on().map((v, i) => v * bend(i));
+    const uF = Math.max(f, both);
+    const uT = Math.max(h * 0.95, both * 0.6);
+    let v = mixView(whole, side, seg(p, 0.03, 0.13));
+    v = mixView(v, front, seg(p, 0.38, 0.5));
+    v = mixView(v, tips, seg(p, 0.76, 0.86));
+    st.frame([{ items: M.items(M.pose({ uF, uT, pin: seg(p, 0.77, 0.86), inF, inT })) }], v);
+    setDrive(k, { l: inF, r: inT, turn: 250 * Math.max(uF, uT / 0.95), cl: BLUE, cr: RED });
+  }
   return {
-    scroll(p) {
-      const once = (a, b) => Math.sin(Math.PI * lin(p, a, b)) ** 2;
-      const inF = Math.max(seg(p, 0.05, 0.11) * (1 - seg(p, 0.38, 0.43)), seg(p, 0.76, 0.81));
-      const inT = seg(p, 0.44, 0.5);
-      const close = seg(p, 0.82, 0.97);
-      const pose = M.pose({ uF: Math.max(once(0.13, 0.38), close), uT: Math.max(once(0.52, 0.76) * 0.95, close * 0.6), pin: close, inF, inT });
-      let v = mixView(whole, side, seg(p, 0.03, 0.13));
-      v = mixView(v, front, seg(p, 0.38, 0.5));
-      v = mixView(v, tips, seg(p, 0.76, 0.86));
-      st.frame([{ items: M.items(pose) }], v);
-      setDrive(k, { l: inF, r: inT, turn: p * 1260, cl: BLUE, cr: RED });
+    scroll(v) {
+      p = v;
       const mode = p < 0.05 ? -1 : p < 0.41 ? 0 : p < 0.76 ? 1 : 2;
       k.view.textContent = mode === 1 ? 'Front view' : mode < 0 ? '' : 'Side view';
       k.mode.textContent = ['Bends four fingers', 'Moves the thumb', 'Both: a pinch'][mode] || '';
       k.mode.setAttribute('fill', [BLUE, RED, INK][mode] || INK);
+      pose();
+    },
+    live(time, dt) {
+      const w = on();
+      const was = ph || [0, 0, 0];
+      ph = was.map((x, i) => (w[i] > 0 ? x + dt * [2.7, 2.7, 2.3][i] : 0));
+      if (!w.some(Boolean) && !was.some(Boolean)) return;
+      beat();
+      pose();
     },
   };
 }
@@ -276,28 +296,35 @@ function shoulderPose(d, c) {
   const link = shoulderBar(d);
   const M = turnXY(link.r, SA, link.E);
   const crank = [SO[0] + CRANK * Math.sin(rad(c)), SO[1] - CRANK * Math.cos(rad(c))];
-  const back = rot([crank[0] - link.E[0] + SA[0], crank[1] - link.E[1] + SA[1]], SA, -link.r);
-  const x = back[0] - Math.sqrt(ROD * ROD - (468 - back[1]) ** 2);
+  const pin = rot([crank[0] - link.E[0] + SA[0], crank[1] - link.E[1] + SA[1]], SA, -link.r);
+  const x = pin[0] - Math.sqrt(ROD * ROD - (468 - pin[1]) ** 2);
   return { link, M, crank, x, pin: put(M, [x, 468]), grip: put(M, [x - 243, 468]) };
 }
 const S0 = shoulderPose(0, 0);
-const REACH = Math.hypot(S0.grip[0] - SO[0], S0.grip[1] - SO[1]);
+/** Undo a rigid move */
+const back = (m) => {
+  const r = [m[0], m[4], m[8], 0, m[1], m[5], m[9], 0, m[2], m[6], m[10], 0];
+  [0, 1, 2].forEach((i) => (r[i * 4 + 3] = -(r[i * 4] * m[3] + r[i * 4 + 1] * m[7] + r[i * 4 + 2] * m[11])));
+  return r;
+};
+const HELD = back(mul(S0.M, shift(S0.x, 0, 0)));
+/** Turn about an upright axis through c */
+const turnAbout = (d, c) => {
+  const [k, s] = [Math.cos(rad(d)), Math.sin(rad(d))];
+  return [k, 0, s, c[0] - k * c[0] - s * c[2], 0, 1, 0, 0, -s, 0, k, c[2] + s * c[0] - k * c[2]];
+};
 export function shoulder(svg) {
   const st = stage(svg);
   const g = groupsOf('shoulderRobot');
   const robot = kitMesh('shoulderRobot');
-  const body = [['skin', 8], ['shirt', 9], ['eyes', 11], ['hair', 10], ['brows', 10], ['iris', 6]].map(([n, mat], i) => ({
-    mesh: mesh(`p-${n}`, () => skin(MODELS.person[n], { mat, id: 900 + i, bones: 8, smooth: n === 'hair' })),
-  }));
+  const person = mesh('p-mann', () => skin(MODELS.person.mann, { mat: 8, id: 900, bones: 8, smooth: true }));
   const armAt = table(MODELS.arm.table, 9, 7);
   const [a0, a1] = MODELS.arm.ang;
-  const LOW = -60;
-  const HIGH = 46;
+  const REST = Array.from(unpack(MODELS.arm.rest, Float32Array)); // arm and hand, holding the grip
+  const [MID, AMP] = [-7, 53]; // degrees up and down
   svg.innerHTML = `${drive('ds', 'Linkage', 'Crank')}
-    <path data-k="arc" fill="none" stroke="${BLUE}" stroke-width="3.500" stroke-linecap="round" stroke-dasharray="1 9"/>
-    <path data-k="ring" fill="none" stroke="${GREEN}" stroke-width="2.500" stroke-linecap="round" stroke-dasharray="1 7"/>
-    <path data-k="rail" fill="none" stroke="${GREEN}" stroke-width="3.500" stroke-linecap="round" stroke-dasharray="1 9"/>
-    <circle data-k="pin" r="6" fill="${GREEN}" stroke="#fff" stroke-width="2"/><circle data-k="mark" r="9" stroke="#fff" stroke-width="2.500"/>
+    ${tail('a', BLUE)}${tail('b', GREEN)}${tail('c', GREEN, 14, 4.5)}
+    <circle data-k="pin" r="5.500" fill="${GREEN}" stroke="#fff" stroke-width="2"/><circle data-k="mark" r="9" stroke="#fff" stroke-width="2.500"/>
     <g data-k="tags">${[['t0', 'Grip'], ['t1', 'Forearm cuff'], ['t2', 'Upper-arm cuff'], ['t3', 'Motor']]
       .map(([n, s]) => `<path data-k="${n}l" stroke="#8a93a3" stroke-width="1.500"/><circle data-k="${n}c" r="3" fill="#5b6470"/>${t(0, 0, s, { k: n, c: INK, halo: true })}`)
       .join('')}</g>
@@ -306,13 +333,14 @@ export function shoulder(svg) {
   const k = parts(svg);
   let p = 0;
   let phase = 0;
-  let spin = 0;
+  let spin = 0; // crank angle
+  let turned = 0; // the same, not wrapped
   function pose() {
     const run = seg(p, 0.12, 0.2);
     const level = seg(p, 0.46, 0.56);
     const second = seg(p, 0.56, 0.62);
-    const swing = lerp(0, (LOW + HIGH) / 2 + ((HIGH - LOW) / 2) * Math.sin(phase + Math.asin(-(LOW + HIGH) / (HIGH - LOW))), run);
-    const d = lerp(swing, 0, level);
+    const swing = (x) => lerp(lerp(0, MID + AMP * Math.sin(Math.max(0, x) + Math.asin(-MID / AMP)), run), 0, level);
+    const d = swing(phase);
     const c = second > 0 ? spin : d;
     const s = shoulderPose(d, c);
     const G = MODELS.shoulderRobot.g.map(() => null);
@@ -331,24 +359,29 @@ export function shoulder(svg) {
     ['crank', 'rod'].forEach((n) => (T[g[n]] = [...DEEP.green, 0.9 * second]));
     T[g.slider] = [...PALE.green, 0.5 * second];
     T[g.clutch] = [...(second > 0.5 ? DEEP.green : DEEP.blue), 0.9 * Math.max(lift, second)];
-    // the arm follows the grip: turn about the shoulder, then slide
-    const dir = [s.grip[0] - SO[0], s.grip[1] - SO[1]];
-    const len = Math.hypot(...dir);
-    const off = len - REACH;
+    // grip and cuffs carry the arm, so hand and handle never move against each other;
+    // the shoulder girdle takes up what is left
+    const D = mul(mul(s.M, shift(s.x, 0, 0)), HELD);
+    const joint = put(D, SO);
+    const slip = [joint[0] - SO[0], joint[1] - SO[1]];
     const rows = armAt((wrap180(ang(SO, s.grip) - 180) - a0) / (a1 - a0));
     const B = new Float32Array(54 * 4);
-    B.set(UNIT);
+    const lean = turnAbout((-slip[0] / 85) * 3.2, [SO[0] + 60, 0, 640]);
+    B.set(lean);
     for (let i = 0; i < 7; i++) {
-      const m = rows.slice(i * 12, i * 12 + 12);
-      const w = i < 1 ? 0.35 : i < 2 ? 0.6 : 1;
-      m[3] += (dir[0] / len) * off * w;
-      m[7] += (dir[1] / len) * off * w;
+      let m;
+      if (i < 2) {
+        m = rows.slice(i * 12, i * 12 + 12);
+        const w = i ? 0.75 : 0.45;
+        m[3] += slip[0] * w;
+        m[7] += slip[1] * w;
+      } else m = mul(D, REST.slice((i - 2) * 12, (i - 1) * 12));
       B.set(m, (i + 1) * 12);
     }
     const fade = [0, -1 / 150, 0, 1090 / 150];
     const machine = { mesh: robot, groups: G, tints: T, fade: [0, -1 / 200, 0, 1330 / 200] };
-    const all = [machine, ...body.map((b) => ({ ...b, bones: B, fade }))];
-    const ghost = lerp(1, 0.42, second);
+    const all = [machine, { mesh: person, bones: B, fade }];
+    const ghost = lerp(1, 0.52, second);
     const at = st.frame(ghost < 1 ? [{ items: [machine] }, { items: all, mix: ghost }] : [{ items: all }], {
       az: lerp(47, 34, second),
       el: lerp(14, 9, second),
@@ -357,22 +390,17 @@ export function shoulder(svg) {
       to: [290, lerp(336, 350, second)],
     });
 
-    // paths and markers
-    const arc = [];
-    for (let v = LOW; v <= HIGH; v += 4) arc.push(at([...shoulderPose(v, v).grip, 262]));
-    k.arc.setAttribute('d', poly(arc));
-    show(k.arc, lift);
-    const ring = [];
-    for (let v = 0; v <= 360; v += 10) ring.push(at([SO[0] + CRANK * Math.sin(rad(v)), SO[1] - CRANK * Math.cos(rad(v)), 128]));
-    k.ring.setAttribute('d', poly(ring));
-    show(k.ring, second);
-    const ends = [90, 270].map((v) => shoulderPose(0, v).grip);
-    const under = (q) => { const e = at([...q, 262]); return [e[0], e[1] + 34 * second]; }; // the track lies just below the hand
-    k.rail.setAttribute('d', poly(ends.map(under)));
-    show(k.rail, second);
-    const m = under(s.grip);
+    // the end of the grip leaves a fading trail
+    const end = (q) => { const e = at([...q, 262]); return [e[0], e[1] + 36 * second]; }; // forward and back: just below the hand
+    const lit = Math.max(lift * run, second);
+    const steps = Array.from({ length: 17 }, (_, i) => i);
+    const spinAt = (i, by) => Math.max(0, turned - i * by);
+    drawTail(k, 'a', steps.map((i) => { const u = swing(phase - i * 0.05); return end(shoulderPose(u, u).grip); }), second > 0 ? 0 : lift);
+    drawTail(k, 'b', steps.map((i) => end(shoulderPose(0, spinAt(i, 7)).grip)), second);
+    drawTail(k, 'c', steps.slice(0, 15).map((i) => at([SO[0] + CRANK * Math.sin(rad(spinAt(i, 9))), SO[1] - CRANK * Math.cos(rad(spinAt(i, 9))), 128])), second);
+    const m = end(s.grip);
     set(k.mark, { cx: f1(m[0]), cy: f1(m[1]), fill: second > 0.5 ? GREEN : BLUE });
-    show(k.mark, Math.max(lift, second));
+    show(k.mark, lit);
     const q = at([...s.crank, 128]);
     set(k.pin, { cx: f1(q[0]), cy: f1(q[1]) });
     show(k.pin, second);
@@ -403,7 +431,7 @@ export function shoulder(svg) {
   return {
     scroll(v) {
       p = v;
-      if (p < 0.54) spin = 0;
+      if (p < 0.54) spin = turned = 0;
       if (p < 0.12) phase = 0;
       pose();
     },
@@ -411,44 +439,54 @@ export function shoulder(svg) {
       beat();
       if (p < 0.12) return;
       if (p < 0.56) phase += dt * 1.25;
-      else spin = (spin + dt * 120) % 360;
+      else {
+        turned += dt * 105;
+        spin = turned % 360;
+      }
       pose();
     },
   };
 }
 
 /* ══ Wrist robot and movement speed ══════════════════════════════════════
-   The wrist moves through its range (80° flexion to 75° extension) at the real
-   0.25, 0.5 and 0.75 Hz. Glow and bars: oxy-hemoglobin in the left
-   sensorimotor cortex, mean and standard error. */
+   The wrist moves at the real 0.25, 0.5 and 0.75 Hz. Bars: oxy-hemoglobin in
+   the left sensorimotor cortex, mean and standard error; the map over each
+   brain has the same strength as its bar. */
 const SPEEDS = [
   [0.25, 0.0001, 0.0003],
   [0.5, 0.0037, 0.0023],
   [0.75, 0.0004, 0.00075],
 ];
 const PACE = ['One cycle in 4 s', 'One cycle in 2 s', 'One cycle in 1.3 s'];
-const wristAt = (hz, s) => 2.5 + 77.5 * Math.sin(2 * Math.PI * hz * s);
-const GEARS = [[872, 474, 55], [961.9, 454.3, 41], [1047.4, 421.2, 55], [1135.6, 345.8, 66], [1243.6, 339.8, 46]];
+/* About the range in the paper's photographs: hand 50° down, 38° up; the parts keep clear of each other */
+const DOWN = 50;
+const UP = 38;
+const wristAt = (hz, s) => (DOWN - UP) / 2 + ((DOWN + UP) / 2) * Math.sin(2 * Math.PI * hz * s);
+const GEARS = [[872, 474, 48], [960, 476, 46], [1070, 474, 70], [1076, 338, 72], [1170, 334, 28]];
 export function speed(svg) {
   const st = stage(svg);
   const M = handModel();
   const g = groupsOf('wristRobot');
+  const hg = groupsOf('handRobot');
   const rig = kitMesh('wristRobot');
-  const ZERO = 634;
-  const KB = 17500;
-  svg.innerHTML = `<defs><radialGradient id="sg"><stop offset="0" stop-color="#e2231a"/><stop offset="0.45" stop-color="#f58220" stop-opacity="0.85"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient></defs>
+  const ZERO = 636; // foot of the bars
+  const KB = 22000;
+  const cols = [96, 280, 464];
+  svg.innerHTML = `
     ${t(8, 34, '', { a: 'start', size: 30, w: 700, c: INK, k: 'hz' })}${t(8, 60, '', { a: 'start', k: 'pace' })}
+    ${t(24, 398, 'Brain response', { a: 'start', c: INK, w: 600 })}
+    ${scale(536, 398, 98, 'cb3')}
     ${SPEEDS.map(([hz, v, se], i) => {
-      const x = 96 + i * 184;
+      const x = cols[i];
       const best = hz === 0.5;
       const c = best ? BLUE : SEC;
       return `<g data-k="col${i}"><path data-k="wave${i}" fill="none" stroke="${c}" stroke-width="2.500" stroke-linejoin="round"/><circle data-k="dot${i}" r="5" fill="${c}"/>
-        <g transform="translate(${x} 466) scale(0.8)">${art(ART.brainL, { c: BRAIN })}<circle data-k="glow${i}" cx="9" cy="-42" r="40" fill="url(#sg)"/></g>
-        <rect data-k="bar${i}" x="${x - 28}" width="56" fill="${c}" fill-opacity="${best ? 1 : 0.6}"/>
-        <line data-k="se${i}" x1="${x}" y1="${f1(ZERO - (v + se) * KB)}" x2="${x}" y2="${f1(ZERO - (v - se) * KB)}" stroke="${INK}" stroke-width="1.500"/>
-        ${t(x, 660, `${hz} Hz`, { c: best ? BLUE : INK, w: best ? 700 : 600 })}</g>`;
+        <g data-k="brain${i}">${brain(ART.brainL, '', `<image data-k="glow${i}" href="assets/figures/map-wrist.webp" x="-100" y="-75" width="200" height="150"/>`)}</g>
+        <rect data-k="bar${i}" x="${x - 30}" width="60" fill="${c}" fill-opacity="${best ? 1 : 0.6}"/>
+        <path data-k="se${i}" d="M${x} ${f1(ZERO - (v + se) * KB)}V${f1(ZERO - (v - se) * KB)}M${x - 7} ${f1(ZERO - (v + se) * KB)}h14M${x - 7} ${f1(ZERO - (v - se) * KB)}h14" stroke="${INK}" stroke-width="1.500"/>
+        ${t(x, 662, `${hz} Hz`, { c: best ? BLUE : INK, w: best ? 700 : 600 })}</g>`;
     }).join('')}
-    <path d="M20 ${ZERO}H540" stroke="${INK}" stroke-width="1.500"/>${t(20, 562, 'Brain response', { a: 'start' })}`;
+    <path d="M20 ${ZERO}H540" stroke="${INK}" stroke-width="1.500"/>`;
   const k = parts(svg);
   let time = 4.35;
   let p = 0;
@@ -460,6 +498,7 @@ export function speed(svg) {
     const now = show3[Math.round(x)];
     const W = turnXY(-a, GEARS[0]);
     const pose3 = M.pose({ uF: 0.12, uT: 0, whole: W });
+    pose3.G[hg.aft] = shift(0, 0, 1e6); // the hand robot's own forearm rest is not used here
     const G = MODELS.wristRobot.g.map(() => null);
     G[g.joint] = W;
     G[g.g0] = W;
@@ -468,14 +507,14 @@ export function speed(svg) {
       r *= -GEARS[n - 1][2] / GEARS[n][2];
       G[g[`g${n}`]] = turnXY(r, GEARS[n]);
     }
-    st.frame([{ items: [...M.items(pose3, 1400), { mesh: rig, groups: G, id: 300 }] }], { az: 9, el: 7, scale: 0.206, at: [872, 474, 0], to: [300, 182], ink: 0.8 });
+    st.frame([{ items: [...M.items(pose3, 1400), { mesh: rig, groups: G, id: 300 }] }], { az: 9, el: 7, scale: 0.232, at: [872, 474, 0], to: [330, 191], ink: 0.85 });
     k.hz.textContent = `${SPEEDS[now][0]} Hz`;
     k.hz.setAttribute('fill', now === 1 ? BLUE : INK);
     k.pace.textContent = PACE[now];
     SPEEDS.forEach(([hz], n) => {
-      const cx = 96 + n * 184;
+      const cx = cols[n];
       const pts = [];
-      for (let m = 0; m <= 60; m++) pts.push([cx - 72 + m * 2.4, 372 + (wristAt(hz, time - ((60 - m) / 60) * 4) / 80) * 17]);
+      for (let m = 0; m <= 60; m++) pts.push([cx - 72 + m * 2.4, 346 + (wristAt(hz, time - ((60 - m) / 60) * 4) / DOWN) * 17]);
       k[`wave${n}`].setAttribute('d', poly(pts));
       const e = pts[60];
       set(k[`dot${n}`], { cx: f1(e[0]), cy: f1(e[1]) });
@@ -497,6 +536,8 @@ export function speed(svg) {
         set(k[`bar${i}`], { y: f1(ZERO - h), height: f1(h) });
         show(k[`se${i}`], clamp((q - 0.8) * 5));
         show(k[`glow${i}`], q * Math.min(1, val / 0.0037));
+        // the brain stands on its bar
+        k[`brain${i}`].setAttribute('transform', `translate(${cols[i]} ${f1(ZERO - 50 - (val + SPEEDS[i][2]) * KB * q)}) scale(0.74)`);
       });
       pose();
     },
