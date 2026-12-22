@@ -262,7 +262,8 @@ function initFigures(loopNodes) {
     items.forEach((it) => {
       const gap = it.goal - it.now;
       if (!gap) return;
-      if (Math.abs(gap) < 0.0004) {
+      // far from the screen there is nobody to be smooth for
+      if (!it.near || Math.abs(gap) < 0.0004) {
         apply(it, it.goal);
         return;
       }
@@ -307,6 +308,8 @@ function initFigures(loopNodes) {
   function update() {
     items.forEach((it) => {
       if (!it.box.offsetHeight) return;
+      const { top, bottom } = it.track.getBoundingClientRect();
+      it.near = top < screenH * 1.4 && bottom > screenH * -0.4;
       if (it.track.classList.contains('is-free')) {
         const r = it.box.getBoundingClientRect();
         it.goal = clamp((screenH * 0.85 - r.top) / Math.max(1, r.height - 40));
