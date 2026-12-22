@@ -1,14 +1,14 @@
-import { PROFILE } from '../data/profile.js?v=20261222a';
-import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261222a';
-import { FIGURES } from './figures.js?v=20261222a';
-import { initFX } from './fx.js?v=20261222a';
+import { PROFILE } from '../data/profile.js?v=20261222b';
+import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261222b';
+import { FIGURES } from './figures.js?v=20261222b';
+import { initFX } from './fx.js?v=20261222b';
 import {
   reducedMotion,
   initLoop,
   toast,
   revealOnEnter,
   initTimelines,
-} from './motion.js?v=20261222a';
+} from './motion.js?v=20261222b';
 
 function escapeHtml(str) {
   return String(str)
@@ -26,6 +26,49 @@ function formatAuthorsHtml(authors) {
       return /^Bae\s+S/i.test(part.trim()) ? `<strong>${safe}</strong>` : safe;
     })
     .join(', ');
+}
+
+/**
+ * The movement loop: Brain → Spinal cord → Muscle → Movement → Senses → Brain,
+ * with the stretch-reflex shortcut from muscle back to the spinal cord.
+ */
+function bodyLoopSvg(nodes, phone) {
+  const act = (a, x, y, anchor) =>
+    `<a href="#${a.id}" data-jump="${a.id}"><text x="${x}" y="${y}" text-anchor="${anchor}" class="bl-act"><tspan class="bl-verb">${escapeHtml(
+      a.verb
+    )}</tspan> ${escapeHtml(a.what)}</text></a>`;
+  if (phone) {
+    const ys = [30, 124, 256, 350, 444];
+    const path = 'M48 30V424A20 20 0 0 1 28 444A20 20 0 0 1 8 424V50A20 20 0 0 1 28 30H48';
+    return `<svg class="bl-svg bl-phone" viewBox="0 0 342 480" role="group" aria-label="The movement loop: brain, spinal cord, muscle, movement, senses, and back to the brain">
+      <path class="bl-track" d="${path}"/><path class="bl-draw" pathLength="1" d="${path}"/>
+      <path class="bl-reflex" d="M48 256C82 236 82 144 48 124"/><path class="bl-reflex-head" d="M60 126L49 124L54 135"/>
+      <text x="86" y="209" class="bl-note">Stretch reflex</text>
+      ${nodes
+        .map((n, i) => {
+          const y = ys[i];
+          return `<circle cx="48" cy="${y}" r="9" class="bl-node"/><text x="86" y="${y + 8}" class="bl-name">${escapeHtml(n.name)}</text>
+          ${n.acts.map((a, k) => act(a, 86, y + 33 + k * 24, 'start')).join('')}`;
+        })
+        .join('')}
+      <circle r="7" class="bl-dot"/></svg>`;
+  }
+  const xs = [150, 410, 670, 930];
+  const path =
+    'M150 112H1016A40 40 0 0 1 1056 152V376A40 40 0 0 1 1016 416H64A40 40 0 0 1 24 376V152A40 40 0 0 1 64 112H150';
+  const node = (n, x, y, up) => {
+    const top = up ? y - 34 - n.acts.length * 28 : y + 50;
+    return `<circle cx="${x}" cy="${y}" r="11" class="bl-node"/>
+      <text x="${x}" y="${up ? top + 4 : top}" text-anchor="middle" class="bl-name">${escapeHtml(n.name)}</text>
+      ${n.acts.map((a, k) => act(a, x, top + 32 + k * 28, 'middle')).join('')}`;
+  };
+  return `<svg class="bl-svg bl-wide" viewBox="0 0 1080 440" role="group" aria-label="The movement loop: brain, spinal cord, muscle, movement, senses, and back to the brain">
+    <path class="bl-track" d="${path}"/><path class="bl-draw" pathLength="1" d="${path}"/>
+    <path class="bl-reflex" d="M670 112C640 40 440 40 410 112"/><path class="bl-reflex-head" d="M410 98L410 112L423 106"/>
+    <text x="540" y="40" text-anchor="middle" class="bl-note">Stretch reflex</text>
+    ${nodes.slice(0, 4).map((n, i) => node(n, xs[i], 112, false)).join('')}
+    ${node(nodes[4], 540, 416, true)}
+    <circle r="9" class="bl-dot"/></svg>`;
 }
 
 function boot() {
@@ -74,19 +117,18 @@ function boot() {
     .map(
       (gap) => `
       <article class="gap reveal-gap">
-        <h3 class="gap-pair">
+        <h3 class="gap-pair" data-fail="${escapeHtml(gap.fail)}">
           <span class="gap-from">${escapeHtml(gap.from)}</span>
-          <a href="#prog-${escapeHtml(gap.program)}" class="gap-bridge" data-jump="prog-${escapeHtml(gap.program)}">${escapeHtml(
-          PROFILE.programs.find((pg) => pg.id === gap.program).name
-        )}</a>
+          <span class="gap-space"><span class="visually-hidden"> to </span></span>
           <span class="gap-to">${escapeHtml(gap.to)}</span>
+          <svg class="gap-arrow" aria-hidden="true"><path class="gap-shaft"/><path class="gap-head"/></svg>
         </h3>
         <p class="gap-text">${escapeHtml(gap.text)}</p>
       </article>`
     )
     .join('');
 
-  // ── 4. Research: Measure → Adapt → Recover ─────────────────────────────────
+  // ── 4. Research: Measure / Build / Test ─────────────────────────────────
   const allProjects = [...PROFILE.researchPillars, ...PROFILE.recoverProjects];
   const projectById = new Map(allProjects.map((p) => [p.id, p]));
   const programs = PROFILE.programs;
@@ -97,17 +139,22 @@ function boot() {
           .map(([k, v]) => `<div><dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd></div>`)
           .join('')}</dl>`
       : '';
-    const fig = FIGURES[pr.id];
-    const figHtml = fig
-      ? `<figure class="paper-figure">${fig.svg()}<figcaption>${escapeHtml(fig.caption)} <a href="${escapeHtml(
-          fig.url
-        )}" target="_blank" rel="noopener noreferrer">${escapeHtml(fig.source)}</a></figcaption></figure>`
-      : '';
+    const figs = FIGURES[pr.id] || [];
+    const figHtml = figs
+      .map(
+        (fig, i) => `<div class="fig-track${fig.pin ? ' is-pinned' : ''}" data-fig="${escapeHtml(pr.id)}:${i}">
+          <figure class="paper-figure">${fig.svg()}<figcaption>${escapeHtml(fig.caption)}
+            <span class="fig-meta"><a href="${escapeHtml(fig.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
+          fig.source
+        )}</a>${pr.id === 'res-cortical' && !reducedMotion ? '<button type="button" class="fig-pause" aria-pressed="false">Pause</button>' : ''}</span>
+          </figcaption></figure></div>`
+      )
+      .join('');
     const firstSentence = String(pr.summary).split(/(?<=\.)\s/)[0];
     const rest = String(pr.summary).slice(firstSentence.length).trim();
     return `
-      <div class="project" id="${escapeHtml(pr.id)}">
-        ${figHtml}
+      <div class="project${figs.length ? '' : ' no-fig'}" id="${escapeHtml(pr.id)}">
+        ${figHtml ? `<div class="project-figs">${figHtml}</div>` : ''}
         <div class="project-body">
           <h4 class="project-title">${escapeHtml(pr.title)}</h4>
           <p class="project-summary">${escapeHtml(firstSentence)}</p>
@@ -124,46 +171,19 @@ function boot() {
       </div>`;
   };
 
-  const box = (i, x) => `
-    <g class="loop-node" data-i="${i}" role="button" tabindex="0" aria-label="${escapeHtml(programs[i].name)}">
-      <rect x="${x}" y="22" width="220" height="78" rx="16"/>
-      <text x="${x + 110}" y="56" text-anchor="middle" class="loop-name">${escapeHtml(programs[i].name)}</text>
-      <text x="${x + 110}" y="79" text-anchor="middle" class="loop-verb">${escapeHtml(programs[i].verb)}</text>
-    </g>`;
-  const arrowLabel = (x, y, text) => `
-    <g class="loop-label"><rect x="${x - 54}" y="${y - 13}" width="108" height="26" rx="13"/>
-    <text x="${x}" y="${y + 4.5}" text-anchor="middle">${escapeHtml(text)}</text></g>`;
+  document.getElementById('body-loop').innerHTML = `
+    <p class="body-loop-line">${escapeHtml(PROFILE.loopLine)}</p>${bodyLoopSvg(PROFILE.bodyLoop, false)}${bodyLoopSvg(
+    PROFILE.bodyLoop,
+    true
+  )}`;
 
   document.getElementById('research-loop').innerHTML = `
     <div class="loop-stage">
-      <svg class="loop-svg" viewBox="0 0 920 200" aria-hidden="true">
-        <g class="loop-arrow" data-i="0">
-          <path class="track" d="M 232 61 L 348 61"/>
-          <path class="draw" pathLength="1" d="M 232 61 L 348 61"/>
-          <path class="head" d="M 341 55 L 349 61 L 341 67"/>
-          ${arrowLabel(290, 61, programs[0].arrow)}
-        </g>
-        <g class="loop-arrow" data-i="1">
-          <path class="track" d="M 572 61 L 688 61"/>
-          <path class="draw" pathLength="1" d="M 572 61 L 688 61"/>
-          <path class="head" d="M 681 55 L 689 61 L 681 67"/>
-          ${arrowLabel(630, 61, programs[1].arrow)}
-        </g>
-        <g class="loop-arrow" data-i="2">
-          <path class="track" d="M 800 100 L 800 160 Q 800 172 788 172 L 132 172 Q 120 172 120 160 L 120 106"/>
-          <path class="draw" pathLength="1" d="M 800 100 L 800 160 Q 800 172 788 172 L 132 172 Q 120 172 120 160 L 120 106"/>
-          <path class="head" d="M 114 113 L 120 105 L 126 113"/>
-          ${arrowLabel(460, 172, programs[2].arrow)}
-        </g>
-        ${box(0, 10)}${box(1, 350)}${box(2, 690)}
-      </svg>
       <div class="loop-pills" role="group" aria-label="Research programs">
         ${programs
           .map(
             (pg, i) =>
-              `<button type="button" class="loop-pill" data-i="${i}">${escapeHtml(pg.name)}</button>${
-                i < programs.length - 1 ? '<span class="loop-sep" aria-hidden="true">→</span>' : ''
-              }`
+              `<button type="button" class="loop-pill" data-i="${i}">${escapeHtml(pg.name)}</button>`
           )
           .join('')}
       </div>
@@ -194,8 +214,13 @@ function boot() {
       (j) => `
       <li class="journey-row">
         <span class="journey-years">${escapeHtml(j.years)}</span>
-        <h3 class="journey-place">${escapeHtml(j.place)}</h3>
-        <p class="journey-field">${escapeHtml(j.field)}</p>
+        <div class="journey-main">
+          <h3 class="journey-place">${escapeHtml(j.place)}</h3>
+          <p class="journey-role">${escapeHtml(j.role)}</p>
+          ${j.extra ? `<p class="journey-extra">${escapeHtml(j.extra)}</p>` : ''}
+          ${j.honor ? `<p class="journey-honor">${escapeHtml(j.honor)}</p>` : ''}
+          <p class="journey-where">${escapeHtml(j.where)}</p>
+        </div>
         <p class="journey-added">${escapeHtml(j.added)}</p>
       </li>`
     )
@@ -318,52 +343,10 @@ function boot() {
     })
     .join('');
 
-  // ── 7. CV Timeline ─────────────────────────────────────────────────────────
-  document.getElementById('cv-appointments').innerHTML = PROFILE.appointments
-    .map(
-      (item) => `
-      <div class="cv-row">
-        <div class="cv-when">${escapeHtml(item.period)}</div>
-        <div class="cv-what">${escapeHtml(item.role)}</div>
-        <div class="cv-where">${escapeHtml(item.institution)} · ${escapeHtml(
-        item.department
-      )} (${escapeHtml(item.location)})</div>
-      </div>`
-    )
-    .join('');
-
-  document.getElementById('cv-education').innerHTML = PROFILE.education
-    .map(
-      (item) => `
-      <div class="cv-row">
-        <div class="cv-when">${escapeHtml(item.year)}</div>
-        <div class="cv-what">${escapeHtml(item.degree)}</div>
-        <div class="cv-where">${escapeHtml(item.institution)}, ${escapeHtml(item.location)}</div>
-      </div>`
-    )
-    .join('');
-
-  document.getElementById('cv-honors').innerHTML = PROFILE.honors
-    .map(
-      (item) => `
-      <div class="cv-row">
-        <div class="cv-when">${escapeHtml(item.period)}</div>
-        <div class="cv-what">${escapeHtml(item.title)}</div>
-        <div class="cv-where">${escapeHtml(item.organization)}${
-        item.note ? ` · ${escapeHtml(item.note)}` : ''
-      }</div>
-      </div>`
-    )
-    .join('');
-
   // ── 7b. Timelines, reveals, phone action bar ───────────────────────────────
-  const updateCvTimeline = initTimelines([...document.querySelectorAll('#cv .cv-group')]);
   const updateJourney = initTimelines([document.getElementById('journey-list')], '.journey-row');
-  const updateTimelines = () => {
-    updateCvTimeline();
-    updateJourney();
-  };
-  const updateFX = initFX();
+  const updateTimelines = updateJourney;
+  const updateFX = initFX(FIGURES);
   revealOnEnter('.story-line', { stagger: 70, rootMargin: '0px 0px 20% 0px' });
 
   // Email: tap to reveal the address with a Copy button; tap elsewhere to close
@@ -473,8 +456,8 @@ function boot() {
   });
 
   // ── 9. Scroll Choreography (Progress + Story Lines + Module Reveal + Spy) ──
-  const sectionIds = ['about', 'gaps', 'research', 'journey', 'vision', 'publications', 'support', 'cv', 'contact'];
-  const navAlias = { gaps: 'about', contact: 'cv' };
+  const sectionIds = ['about', 'gaps', 'research', 'journey', 'vision', 'publications', 'support', 'contact'];
+  const navAlias = { gaps: 'about', contact: 'support' };
 
   function onScroll() {
     if (currentMode !== 'human') return;

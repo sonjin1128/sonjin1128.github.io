@@ -74,57 +74,68 @@ export const PROFILE = {
     { label: 'How', text: 'Engineering × Neuroscience × Medicine' },
   ],
 
+  // fail: how the arrow goes wrong before it is fixed — 'veers' | 'breaks' | 'short'
   gaps: [
     {
       from: 'Intention',
-      program: 'measure',
       to: 'Movement',
+      fail: 'veers',
       text: 'A person wants to reach forward, but unintended muscle activity, misdirected force, spasticity or weakness get in the way.',
-      linked: 'Motor control · Spasticity',
     },
     {
       from: 'Training',
-      program: 'adapt',
       to: 'Engagement',
+      fail: 'breaks',
       text: 'Hours of therapy do not guarantee that the patient is actively taking part.',
-      linked: 'Immersive VR rehabilitation',
     },
     {
       from: 'Laboratory',
-      program: 'measure',
       to: 'Real life',
+      fail: 'short',
       text: 'Precise laboratory measurements are hard to use in everyday clinical care.',
-      linked: 'Tendon tapping · Ultrasound',
     },
+  ],
+
+  // ── Research picture: the movement loop, and where each project acts ───
+  loopLine: 'Movement is a loop. Stroke breaks it.',
+  bodyLoop: [
+    { name: 'Brain', acts: [{ verb: 'Test', what: 'cortical response', id: 'res-cortical' }] },
+    {
+      name: 'Spinal cord',
+      acts: [
+        { verb: 'Measure', what: 'spasticity', id: 'res-spasticity' },
+        { verb: 'Test', what: 'intermittent hypoxia', id: 'res-aih' },
+      ],
+    },
+    { name: 'Muscle', acts: [{ verb: 'Measure', what: 'force control', id: 'res-directional-emg' }] },
+    { name: 'Movement', acts: [{ verb: 'Build', what: 'rehabilitation robots', id: 'res-exoskeleton' }] },
+    { name: 'Senses', acts: [{ verb: 'Build', what: 'virtual reality with touch', id: 'res-vr-rehab' }] },
   ],
 
   programs: [
     {
       id: 'measure',
       name: 'Measure',
-      verb: 'Understand the person',
+      verb: 'Find what limits movement',
       line: 'Quantifying human movement and its underlying mechanisms.',
       topics: ['Motor control', 'Spasticity', 'Neuromuscular coordination', 'Quantitative assessment'],
       projects: ['res-spasticity', 'res-directional-emg'],
-      arrow: 'Individual state',
     },
     {
-      id: 'adapt',
-      name: 'Adapt',
-      verb: 'Fit the environment to the person',
-      line: 'Engineering physical and virtual environments that adapt to the individual.',
+      id: 'build',
+      name: 'Build',
+      verb: 'Make what helps people move',
+      line: 'Engineering robots and virtual environments for the arm and hand.',
       topics: ['Rehabilitation robotics', 'Immersive virtual reality', 'Haptic feedback', 'Human–robot interaction'],
       projects: ['res-exoskeleton', 'res-vr-rehab'],
-      arrow: 'Tailored training',
     },
     {
-      id: 'recover',
-      name: 'Recover',
-      verb: 'Find out how change happens',
-      line: 'Investigating how active participation and therapeutic interventions shape motor recovery.',
+      id: 'test',
+      name: 'Test',
+      verb: 'Find out what changes',
+      line: 'Investigating how therapy and movement change the brain and the arm.',
       topics: ['Therapeutic interventions', 'Engagement', 'Neuroplasticity', 'Functional recovery'],
       projects: ['res-aih', 'res-cortical'],
-      arrow: 'Re-evaluation',
     },
   ],
 
@@ -149,12 +160,46 @@ export const PROFILE = {
     },
   ],
 
+  // Journey is also the web CV: position or degree, what it added, honors
   journey: [
-    { years: 'B.S. 2011', place: 'Ritsumeikan University', field: 'Robotics', added: 'Designing machines and physical environments' },
-    { years: 'M.S. 2013', place: 'Osaka University', field: 'EMG research', added: 'Measuring and interpreting muscle activity' },
-    { years: 'Ph.D. 2020', place: 'DGIST', field: 'Rehabilitation robots based on brain mapping', added: 'Connecting assistive robots with brain function (fNIRS)' },
-    { years: '2021 — 2023', place: 'KAIST', field: 'VR-based rehabilitation', added: 'Designing environments that invite active, immersive participation' },
-    { years: '2023 — now', place: 'Northwestern University · Shirley Ryan AbilityLab', field: 'Motor control, spasticity, neurophysiology', added: 'Understanding the mechanisms of movement impairment and measuring change with treatment' },
+    {
+      years: '2011',
+      place: 'Ritsumeikan University',
+      where: 'Japan',
+      role: 'B.S., Robotics Engineering',
+      added: 'Designing machines and physical environments',
+    },
+    {
+      years: '2013',
+      place: 'Osaka University',
+      where: 'Japan',
+      role: 'M.S., Engineering Science and Bioengineering',
+      added: 'Measuring and interpreting muscle activity (EMG)',
+      honor: 'MEXT Scholarship, 2010–2013',
+    },
+    {
+      years: '2015 — 2021',
+      place: 'DGIST',
+      where: 'South Korea',
+      role: 'Ph.D., Robotics Engineering, 2020',
+      extra: 'Research Assistant, then Postdoctoral Researcher',
+      added: 'Connecting rehabilitation robots with brain function (fNIRS)',
+    },
+    {
+      years: '2021 — 2023',
+      place: 'KAIST',
+      where: 'South Korea',
+      role: 'Postdoctoral Researcher, Mechanical Engineering',
+      added: 'Designing virtual environments that invite active participation',
+      honor: 'Best Paper Award, KSME Bioengineering Division, 2022',
+    },
+    {
+      years: '2023 — now',
+      place: 'Northwestern University · Shirley Ryan AbilityLab',
+      where: 'Chicago, USA',
+      role: 'Postdoctoral Scholar, Physical Medicine and Rehabilitation',
+      added: 'Understanding how movement is impaired, and measuring change with treatment',
+    },
   ],
 
   vision: {

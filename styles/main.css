@@ -3399,3 +3399,290 @@ body.is-machine-mode .reach-layer { display: none; }
   text-decoration: underline;
   text-decoration-color: var(--line-strong);
 }
+
+/* ============================================================================
+   v8 — moving figures, movement loop, arrows in Gaps, Journey as the web CV
+   ============================================================================ */
+/* Gaps */
+.gap-pair {
+  gap: 0;
+}
+.gap-pair {
+  font-size: clamp(22px, 6.9vw, 60px);
+}
+.gap-space {
+  flex: 0 0 2.1em;
+}
+.gap-arrow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.gap-arrow path {
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.35s ease;
+}
+.gap-arrow.is-there path {
+  stroke: var(--accent);
+}
+
+/* The movement loop */
+.body-loop {
+  margin-bottom: 72px;
+}
+.body-loop-line {
+  margin-bottom: 40px;
+  font-size: clamp(26px, 3.6vw, 44px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.bl-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: var(--font-body);
+}
+.bl-phone {
+  display: none;
+}
+.bl-track,
+.bl-draw {
+  fill: none;
+  stroke-width: 4;
+}
+.bl-track {
+  stroke: var(--line);
+}
+.bl-draw {
+  stroke: var(--accent);
+  stroke-linecap: round;
+}
+.bl-reflex {
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-width: 2.5;
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+}
+.bl-reflex-head {
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bl-node {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 4;
+}
+.bl-dot {
+  fill: var(--accent);
+  stroke: #fff;
+  stroke-width: 3;
+}
+.bl-name {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  fill: var(--ink);
+}
+.bl-act {
+  font-size: 18px;
+  fill: var(--ink-secondary);
+}
+.bl-verb {
+  font-weight: 700;
+  fill: var(--accent);
+}
+.bl-note {
+  font-size: 16px;
+  fill: var(--ink-muted);
+}
+.bl-svg a:hover .bl-act,
+.bl-svg a:focus-visible .bl-act {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Section switch: slim, on every screen */
+.loop-stage {
+  padding: 10px 24px;
+}
+.loop-pills {
+  display: flex;
+  gap: 8px;
+  max-width: 420px;
+}
+.loop-pill {
+  flex: 1;
+  min-height: 44px;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+.loop-pill.is-active {
+  background: var(--accent-soft);
+  border-color: transparent;
+  color: var(--accent);
+}
+
+/* Projects: one per row, large figure beside its text */
+.projects {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 96px;
+  margin-top: 56px;
+}
+.project {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 72px;
+  align-items: start;
+  align-content: normal;
+}
+.project.no-fig {
+  grid-template-columns: minmax(0, 760px);
+}
+.project-body {
+  position: sticky;
+  top: 148px;
+}
+.project-title {
+  font-size: 24px;
+}
+.project-summary {
+  margin-top: 10px;
+  font-size: 17px;
+}
+.project-figs {
+  display: grid;
+  gap: 72px;
+}
+.fig-track.is-pinned::after {
+  content: '';
+  display: block;
+  height: 60vh;
+}
+.fig-track.is-pinned .paper-figure {
+  position: sticky;
+  top: 132px;
+}
+.fig-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 4px;
+}
+.fig-meta a {
+  margin-top: 0;
+}
+.fig-pause {
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: #fff;
+  color: var(--ink-secondary);
+  font: 600 14px var(--font-body);
+  cursor: pointer;
+}
+
+/* Journey: also the web CV */
+.journey {
+  max-width: none;
+}
+.journey-row {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 0 40px;
+  align-items: baseline;
+}
+.journey-years {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.journey-place {
+  margin-top: 0;
+}
+.journey-role {
+  margin-top: 6px;
+  font-size: 17px;
+  color: var(--ink);
+}
+.journey-extra,
+.journey-where,
+.journey-honor {
+  margin-top: 2px;
+  font-size: 15px;
+  color: var(--ink-secondary);
+}
+.journey-honor {
+  color: var(--accent);
+  font-weight: 600;
+}
+.journey-added {
+  margin-top: 0;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+@media (max-width: 920px) {
+  .project {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .project-body {
+    position: static;
+  }
+  .project-figs {
+    order: 2;
+  }
+  .projects {
+    gap: 72px;
+  }
+  .journey-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .journey-added {
+    margin-top: 6px;
+    font-size: 16px;
+  }
+}
+@media (max-width: 680px) {
+  .bl-wide {
+    display: none;
+  }
+  .bl-phone {
+    display: block;
+  }
+  .bl-name {
+    font-size: 24px;
+  }
+  .bl-act {
+    font-size: 17px;
+  }
+  .loop-pills {
+    max-width: none;
+  }
+  .gap-space {
+    flex-basis: 1.9em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fig-track.is-pinned::after {
+    height: 0;
+  }
+}

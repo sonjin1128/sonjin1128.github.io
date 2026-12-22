@@ -33,7 +33,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles/main.css?v=20261222a" />
+  <link rel="stylesheet" href="styles/main.css?v=20261222b" />
 
   <!-- Structured Academic JSON-LD (Schema.org Person + Selected Publications) -->
   <script type="application/ld+json">
@@ -102,7 +102,7 @@
           <li><a href="#vision" data-jump="vision">Vision</a></li>
           <li><a href="#publications" data-jump="publications">Publications</a></li>
           <li><a href="#support" data-jump="support">Projects</a></li>
-          <li><a href="#cv" data-jump="cv">CV</a></li>
+          <li><a href="assets/Sungjin-Bae-CV.pdf" target="_blank" rel="noopener">CV</a></li>
         </ul>
       </nav>
 
@@ -170,12 +170,13 @@
       </div>
     </section>
 
-    <!-- 4. RESEARCH: MEASURE → ADAPT → RECOVER -->
+    <!-- 4. RESEARCH: the movement loop, then Measure / Build / Test -->
     <section id="research" class="page-section">
       <div class="container">
         <div class="section-header">
           <h2 class="section-title">Research</h2>
         </div>
+        <div id="body-loop" class="body-loop"></div>
         <div id="research-loop" class="loop"></div>
       </div>
     </section>
@@ -185,6 +186,7 @@
       <div class="container">
         <div class="section-header">
           <h2 class="section-title">Journey</h2>
+          <a href="assets/Sungjin-Bae-CV.pdf" download class="btn-primary">CV (PDF)</a>
         </div>
         <ol id="journey-list" class="journey"></ol>
       </div>
@@ -236,38 +238,6 @@
         </div>
 
         <div id="grant-grid" class="grant-grid"></div>
-      </div>
-    </section>
-
-    <!-- 7. CURRICULUM VITAE -->
-    <section id="cv" class="page-section">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <h2 class="section-title">CV</h2>
-          </div>
-          <a href="assets/Sungjin-Bae-CV.pdf" download class="btn-primary">Download CV (PDF)</a>
-        </div>
-
-        <div class="cv-columns">
-          <div>
-            <div class="cv-group">
-              <h3 class="cv-group-title">Appointments</h3>
-              <div id="cv-appointments"></div>
-            </div>
-          </div>
-
-          <div>
-            <div class="cv-group">
-              <h3 class="cv-group-title">Education</h3>
-              <div id="cv-education"></div>
-            </div>
-            <div class="cv-group">
-              <h3 class="cv-group-title">Honors &amp; Scholarships</h3>
-              <div id="cv-honors"></div>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -335,6 +305,6 @@
     </div>
   </main>
 
-  <script type="module" src="scripts/app.js?v=20261222a"></script>
+  <script type="module" src="scripts/app.js?v=20261222b"></script>
 </body>
 </html>
