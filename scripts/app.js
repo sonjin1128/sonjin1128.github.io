@@ -1,14 +1,14 @@
-import { PROFILE } from '../data/profile.js?v=20261222f';
-import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261222f';
-import { FIG_INFO } from './figures-info.js?v=20261222f';
-import { initFX } from './fx.js?v=20261222f';
+import { PROFILE } from '../data/profile.js?v=20261222g';
+import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261222g';
+import { FIG_INFO } from './figures-info.js?v=20261222g';
+import { initFX } from './fx.js?v=20261222g';
 import {
   reducedMotion,
   initLoop,
   toast,
   revealOnEnter,
   initTimelines,
-} from './motion.js?v=20261222f';
+} from './motion.js?v=20261222g';
 
 function escapeHtml(str) {
   return String(str)

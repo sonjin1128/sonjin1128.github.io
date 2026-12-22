@@ -371,7 +371,7 @@ export function studio({ materials, lines }) {
    * view: { cam, at, scale, w, h } in drawing units; px: canvas pixels per unit
    */
   function draw(ctx, layers, view, px, weights) {
-    if (lost) return;
+    if (lost || gl.isContextLost()) return; // keep the last picture
     const [w, h] = [Math.round(view.w * px), Math.round(view.h * px)];
     room(w, h);
     gl.viewport(0, 0, w, h);
@@ -425,6 +425,7 @@ export function studio({ materials, lines }) {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.activeTexture(gl.TEXTURE0);
     });
+    if (gl.isContextLost()) return;
     const out = ctx.canvas;
     if (out.width !== w || out.height !== h) {
       out.width = w;

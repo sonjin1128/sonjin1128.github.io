@@ -7,13 +7,13 @@
  * Each scene takes the empty <svg>, puts a canvas behind it, and returns
  * { scroll(p), live(time, dt) }.
  */
-import { ART } from '../data/art.js?v=20261222f';
-import { MODELS } from '../data/models.js?v=20261222f';
-import { studio, solids, skin, unpack, camera, look, mul, shift, turnXY, turnZY, UNIT } from './ink3d.js?v=20261222f';
+import { ART } from '../data/art.js?v=20261222g';
+import { MODELS } from '../data/models.js?v=20261222g';
+import { studio, solids, skin, unpack, camera, look, mul, shift, turnXY, turnZY, UNIT } from './ink3d.js?v=20261222g';
 import {
   INK, SEC, MUTED, GRID, BLUE, RED, GREEN, BRAIN,
   clamp, seg, lin, lerp, rad, f1, set, show, poly, parts, t, art, ang, wrap180, fourBar, rot,
-} from './draw.js?v=20261222f';
+} from './draw.js?v=20261222g';
 
 const SKINLINE = '#7a5f53';
 /* metal, dark metal, black, belt, padding, strap, iris, accent, skin, shirt, hair, eye */
@@ -32,19 +32,41 @@ const mesh = (name, make) => meshes[name] || (meshes[name] = S.mesh(make()));
 const kitMesh = (name) => mesh(name, () => solids(MODELS[name]));
 const groupsOf = (name) => Object.fromEntries(MODELS[name].g.map((n, i) => [n, i]));
 
-/* Slow graphics: fewer pixels first, then fewer pictures, so scrolling stays smooth */
-const pace = { quality: 1, cost: 0, gap: 0 };
-function lighten(slow) {
-  if (!slow || pace.quality <= 0.5) return;
-  pace.quality = Math.max(0.5, pace.quality * 0.8);
+/* Slow graphics: fewer pixels first, then fewer pictures, so scrolling stays
+   smooth. One hiccup does not count, nor does a window left in the background. */
+const FLOOR = 0.64;
+const pace = { quality: 1, cost: 0, slow: 0, lag: 0, good: 0, tries: 2, last: 0 };
+function lighten() {
+  pace.quality = Math.max(FLOOR, pace.quality * 0.8);
   pace.cost *= 0.64;
-  pace.gap = 0;
+  pace.slow = pace.lag = pace.good = 0;
 }
-/** Called with the time between two pictures while a scene runs by itself */
-function beat(dt) {
-  if (!dt) return;
-  pace.gap = pace.gap ? pace.gap * 0.9 + dt * 0.1 : 0.02;
-  lighten(pace.gap > 0.045);
+/** ms: how long one picture took */
+function spent(ms) {
+  pace.cost = pace.cost ? pace.cost * 0.7 + ms * 0.3 : ms;
+  if (ms <= 24) pace.slow = Math.max(0, pace.slow - 1);
+  else {
+    pace.slow += ms > 150 ? 4 : ms > 60 ? 2 : 1;
+    pace.good = 0;
+  }
+  if (pace.slow >= 8 && pace.quality > FLOOR) lighten();
+}
+/** Called for every picture while a scene runs by itself */
+function beat() {
+  const now = performance.now();
+  const gap = now - pace.last;
+  pace.last = now;
+  if (gap < 8 || gap > 400) return;
+  const late = gap > 45;
+  pace.lag = late ? pace.lag + 1 : Math.max(0, pace.lag - 1);
+  pace.good = late ? 0 : pace.good + 1;
+  if (pace.lag >= 12 && pace.quality > FLOOR) lighten();
+  else if (pace.good > 240 && pace.quality < 1 && pace.tries > 0) {
+    // smooth for a while: try full sharpness again
+    pace.tries -= 1;
+    pace.good = 0;
+    pace.quality = 1;
+  }
 }
 
 /** Canvas behind the svg, both in the same drawing units */
@@ -69,7 +91,7 @@ function stage(svg) {
   const paint = () => {
     if (!css || !last) return;
     const start = performance.now();
-    if (pace.cost > 45 && start - shown < pace.cost * 2) {
+    if (pace.quality <= FLOOR && pace.cost > 45 && start - shown < pace.cost * 2) {
       later = later || setTimeout(() => {
         later = 0;
         paint();
@@ -83,8 +105,7 @@ function stage(svg) {
     shown = performance.now();
     drawn += 1;
     if (drawn < 4) return; // the first ones also send the model to the graphics card
-    pace.cost = pace.cost ? pace.cost * 0.7 + (shown - start) * 0.3 : shown - start;
-    lighten(pace.cost > 24);
+    spent(shown - start);
   };
   new ResizeObserver(() => {
     css = wrap.clientWidth;
@@ -387,7 +408,7 @@ export function shoulder(svg) {
       pose();
     },
     live(time, dt) {
-      beat(dt);
+      beat();
       if (p < 0.12) return;
       if (p < 0.56) phase += dt * 1.25;
       else spin = (spin + dt * 120) % 360;
@@ -463,7 +484,7 @@ export function speed(svg) {
   }
   return {
     live(s, dt) {
-      beat(dt);
+      beat();
       time += dt;
       pose();
     },

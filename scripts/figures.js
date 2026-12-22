@@ -7,11 +7,11 @@
  * - Colour separates movements. Red, blue and green are the colours the VR
  *   game itself uses for its three gestures.
  */
-import { ART } from '../data/art.js?v=20261222f';
+import { ART } from '../data/art.js?v=20261222g';
 import {
   INK, SEC, MUTED, GRID, BLUE, RED, GREEN, SKIN, XRAY, BRAIN, VIVID,
   clamp, smooth, seg, lin, lerp, rad, f1, esc, set, show, poly, parts, t, mixer, art, flat, fade, along, draw,
-} from './draw.js?v=20261222f';
+} from './draw.js?v=20261222g';
 
 const setArt = (k, name, p, last) => {
   if (last[name] === p) return;
@@ -631,7 +631,7 @@ const solid = (name, live) => ({
     let api = null;
     let p = 0;
     const load = () =>
-      import('./figures3d.js?v=20261222f')
+      import('./figures3d.js?v=20261222g')
         .then((m) => {
           api = m[name](svg);
           api.scroll(p);

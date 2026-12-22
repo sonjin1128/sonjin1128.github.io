@@ -3,7 +3,7 @@
  * remove it. Native scrolling only; scrolling back reverses each effect;
  * reduced-motion users see the finished state.
  */
-import { reducedMotion } from './motion.js?v=20261222f';
+import { reducedMotion } from './motion.js?v=20261222g';
 
 export const FX = {
   reachLine: false, // one line through the page: wobbly → measured → guided → straight → future
@@ -321,7 +321,7 @@ function initFigures(loopNodes) {
     }
   }
 
-  import('./figures.js?v=20261222f').then(({ SCENES }) => {
+  import('./figures.js?v=20261222g').then(({ SCENES }) => {
     items = [...document.querySelectorAll('.fig-track')].map((track) => {
       const svg = track.querySelector('[data-scene]');
       const scene = SCENES[svg.dataset.scene];
