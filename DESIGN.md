@@ -1,20 +1,25 @@
-# DESIGN.md — sonjin1128.github.io (v2)
+# DESIGN.md — sonjin1128.github.io
 
-> Design blueprint for **Sungjin Bae, Ph.D.** — Rehabilitation Robotics & Neurorehabilitation.
-> Aesthetic direction: **Minimal Company × reMarkable × Analogue Pocket × basement.studio** — matte grayscale + Signal Orange (`#FF4F17`) single accent + Human/Machine dual interface.
+> How the site looks and why. Audience: faculty search committees, collaborators and curious readers.
 
-## 1. Color Tokens (`styles/main.css`)
+## 1. Look
 
-- `--bg`: `#F4F3EF` (matte warm stone paper)
-- `--bg-elevated`: `#ECEAE4` (interactive quick-index rail)
-- `--surface`: `#FAF9F6` (research modules, cards, pills)
-- `--line`: `#DDDAD2` (crisp 1px architectural hairlines)
-- `--ink`: `#151514` (carbon primary ink)
-- `--accent`: `#FF4F17` (Signal Orange — single accent for active cues, PI roles, interactive highlights)
-- `--dark-bg`: `#121211` (tactile outro & Machine Mode carbon surface)
+- White page, black type, one blue. All colours sit at the top of `styles/main.css`.
+- Large words step through three depths of that blue (`--tone-1`, `--tone-2`, `--tone-3`): the four lines of the Philosophy, the second words in Gaps, and Measure, Build, Test.
+- Red and green appear only inside figures, where they mean something: red = reflex or off target, green = sense or on target.
+- One typeface (Inter). One word per section title. Short sentences.
+- People are plain, pale mannequins without faces. The small traveller in Journey is the exception.
 
-Theme presets (`warm-editorial`, `precision-dark`) are pre-wired via `[data-theme="..."]` in `styles/main.css`.
+## 2. Motion
 
-## 2. Single Source of Truth (`data/profile.js`)
+- Every movement explains something: the headline grows out of a muscle signal, one dot carries the four lines of the Philosophy, the missing words in Gaps arrive together, and each research figure plays while the page holds it still.
+- With "reduce motion" switched on, everything is shown finished and nothing moves.
+- Without scripts the headline and the main text are still there.
 
-All academic content (bio, 4 Contributions to Science, 11 verified Publications & Patents with BibTeX, 6 Reconciled Research Grants, Education, Appointments, Honors, Methods) lives in **`data/profile.js`** and renders both **Human Mode** and **Machine Mode** with zero build step required.
+## 3. Buttons and links
+
+- Filled blue: the one main action (CV). Outlined: a second action (Email). Underlined text: leads to another site.
+
+## 4. Content
+
+- All academic content lives in `data/profile.js` and feeds both the page and the machine-readable version. No build step.

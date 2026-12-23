@@ -1,43 +1,48 @@
 /* ============================================================================
-   DESIGN SYSTEM — Sungjin Bae, Ph.D. (sonjin1128.github.io)
-   Aesthetic: Minimal Company × reMarkable × Analogue Pocket × basement.studio
-   Palette: Matte Grayscale + Signal Orange (#FF4F17) single accent
+   Sungjin Bae, Ph.D. — sonjin1128.github.io
+   White page, black type, one blue in three depths. Change colours here.
+   Red and green are only used inside the figures, where they mean something:
+   red = reflex or off target, green = sense or on target.
    ============================================================================ */
 
 :root {
-  /* Core Surfaces (Minimal Signal — Default) */
-  --bg: #f4f3ef;
-  --bg-elevated: #eceae4;
-  --surface: #faf9f6;
-  --surface-muted: #efece5;
-  --line: #dddad2;
-  --line-strong: #c8c4b9;
+  /* Page */
+  --bg: #ffffff;
+  --bg-elevated: #f5f7fa;
+  --surface: #ffffff;
+  --surface-muted: #f3f6fa;
+  --line: #e4e8ee;
+  --line-strong: #c9d1dc;
 
-  /* Ink */
-  --ink: #151514;
-  --ink-secondary: #565550;
-  --ink-muted: #7c7a73;
-  --ink-faint: #c7c4ba;
+  /* Type */
+  --ink: #0b0d12;
+  --ink-secondary: #4a5160;
+  --ink-muted: #6b7280;
+  --ink-faint: #c9d1dc;
 
-  /* Single Signature Accent */
-  --accent: #ff4f17;
-  --accent-hover: #e04210;
-  --accent-soft: rgba(255, 79, 23, 0.1);
+  /* The blue: buttons, links and marks use --accent; large words step through the three tones */
+  --accent: #1f5fbf;
+  --accent-hover: #174c99;
+  --accent-ink: #1f5fbf;
+  --accent-soft: #e8f1fc;
+  --tone-1: #17386f;
+  --tone-2: #1f5fbf;
+  --tone-3: #3d85ea; /* large type only */
 
-  /* Dark Outro & Machine Mode Surfaces */
-  --dark-bg: #121211;
-  --dark-surface: #191917;
-  --dark-line: #2a2a27;
-  --dark-ink: #f0eee8;
-  --dark-muted: #939188;
+  /* Contact and the machine-readable view */
+  --dark-bg: #0b0d12;
+  --dark-surface: #12151c;
+  --dark-line: #232835;
+  --dark-ink: #f2f4f8;
+  --dark-muted: #9aa3b2;
 
   /* Typography */
-  --font-display: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: var(--font-body);
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Layout */
-  --max-w: 1100px;
+  --max-w: 1120px;
   --radius-sm: 6px;
   --radius-md: 14px;
   --radius-lg: 20px;
@@ -45,30 +50,6 @@
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Future-ready theme presets (set data-theme on <html> anytime to experiment) */
-[data-theme='warm-editorial'] {
-  --bg: #f4f0e8;
-  --bg-elevated: #eae2d3;
-  --surface: #fffbf5;
-  --accent: #c86d44;
-  --accent-hover: #ad5933;
-}
-
-[data-theme='precision-dark'] {
-  --bg: #0e1013;
-  --bg-elevated: #15181d;
-  --surface: #181b21;
-  --surface-muted: #1e222a;
-  --line: #282d36;
-  --line-strong: #3a404d;
-  --ink: #f1f3f6;
-  --ink-secondary: #a7aeb9;
-  --ink-muted: #7b8391;
-  --ink-faint: #353b47;
-  --accent: #ff5b26;
-  --accent-hover: #ff7142;
 }
 
 *,
@@ -458,8 +439,9 @@ button {
 }
 
 .pub-year {
-  font-family: var(--font-mono);
-  font-size: 13px;
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
   font-weight: 600;
   color: var(--ink);
 }
@@ -807,10 +789,6 @@ button {
    v3 CLEANUP (2026-12) — calmer type, fewer labels, readable on phones.
    Overrides earlier rules; delete this block to return to v2.
    ============================================================================ */
-:root {
-  --accent-ink: #c2390b; /* darker orange for small text (meets 4.5:1) */
-}
-
 /* Normal-case sans text instead of uppercase mono labels */
 .brand-mark,
 .btn-primary,
@@ -1474,28 +1452,6 @@ article[id] {
    v5 REDESIGN (2026-12) — white + one blue, taken from Jin's own diagrams.
    Large type, generous space, Measure → Adapt → Recover at the centre.
    ============================================================================ */
-:root {
-  --bg: #ffffff;
-  --bg-elevated: #f5f7fa;
-  --surface: #ffffff;
-  --surface-muted: #f3f6fa;
-  --line: #e4e8ee;
-  --line-strong: #c9d1dc;
-  --ink: #0b0d12;
-  --ink-secondary: #4a5160;
-  --ink-muted: #6b7280;
-  --ink-faint: #c9d1dc;
-  --accent: #1f5fbf;
-  --accent-hover: #174c99;
-  --accent-ink: #1f5fbf;
-  --accent-soft: #e8f1fc;
-  --dark-bg: #0b0d12;
-  --dark-surface: #12151c;
-  --dark-line: #232835;
-  --dark-ink: #f2f4f8;
-  --dark-muted: #9aa3b2;
-  --max-w: 1120px;
-}
 body {
   background: var(--bg);
   color: var(--ink);
@@ -2673,13 +2629,6 @@ body.is-machine-mode .rail {
    together, a key for the movement loop, three papers with a picture
    ============================================================================ */
 
-/* Words use one blue in three depths. Red and green stay inside the figures,
-   where they mean something (reflex, sense). */
-:root {
-  --tone-1: #17386f;
-  --tone-2: #1f5fbf;
-  --tone-3: #3d85ea; /* large type only */
-}
 #prog-measure .program-name {
   color: var(--tone-1);
 }
@@ -3066,6 +3015,30 @@ text.bl-tag.is-on {
     display: grid;
     grid-template-columns: repeat(2, max-content);
     gap: 0 40px;
+  }
+}
+
+/* Publication filter: one row on every phone */
+.filter-n {
+  opacity: 0.62;
+}
+@media (max-width: 680px) {
+  .filter-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    gap: 0;
+    width: 100%;
+  }
+  .filter-btn,
+  .filter-btn:hover {
+    min-height: 44px;
+    padding: 0 2px;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 345px) {
+  .filter-btn {
+    font-size: 12.5px;
   }
 }
 

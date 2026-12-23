@@ -1,13 +1,13 @@
-import { PROFILE } from '../data/profile.js?v=20261223b';
-import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261223b';
-import { FIG_INFO } from './figures-info.js?v=20261223b';
-import { initFX } from './fx.js?v=20261223b';
+import { PROFILE } from '../data/profile.js?v=20261223c';
+import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261223c';
+import { FIG_INFO } from './figures-info.js?v=20261223c';
+import { initFX } from './fx.js?v=20261223c';
 import {
   reducedMotion,
   initLoop,
   toast,
   initTimelines,
-} from './motion.js?v=20261223b';
+} from './motion.js?v=20261223c';
 
 function escapeHtml(str) {
   return String(str)
@@ -225,10 +225,10 @@ function boot() {
   const filterTabs = document.getElementById('pub-filter-tabs');
   const pubList = document.getElementById('pub-list');
   const filterDefs = [
-    { key: 'all', label: `All (${pubCounts.all})` },
-    { key: 'journal', label: `Journal (${pubCounts.journal})` },
-    { key: 'conference', label: `Conference (${pubCounts.conference})` },
-    { key: 'patent', label: `Patent (${pubCounts.patent})` },
+    { key: 'all', label: 'All', n: pubCounts.all },
+    { key: 'journal', label: 'Journal', n: pubCounts.journal },
+    { key: 'conference', label: 'Conference', n: pubCounts.conference },
+    { key: 'patent', label: 'Patent', n: pubCounts.patent },
   ];
 
   filterTabs.innerHTML =
@@ -236,7 +236,7 @@ function boot() {
     filterDefs
       .map(
         (t) =>
-          `<button type="button" class="filter-btn" aria-pressed="${t.key === 'all'}" data-filter="${t.key}">${t.label}</button>`
+          `<button type="button" class="filter-btn" aria-pressed="${t.key === 'all'}" data-filter="${t.key}">${t.label} <span class="filter-n">${t.n}</span></button>`
       )
       .join('');
 

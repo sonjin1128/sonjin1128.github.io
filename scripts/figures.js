@@ -8,11 +8,11 @@
  * - Colour separates movements. Red, blue and green are the colours the VR
  *   game itself uses for its three gestures.
  */
-import { ART } from '../data/art.js?v=20261223b';
+import { ART } from '../data/art.js?v=20261223c';
 import {
   INK, SEC, MUTED, GRID, BLUE, RED, GREEN, BRAIN, VIVID, TONE,
   clamp, seg, lin, lerp, rad, f1, esc, set, show, poly, parts, t, TYPE, wrap180, mixer, line, layers, brain, scale, fade, along, draw, player,
-} from './draw.js?v=20261223b';
+} from './draw.js?v=20261223c';
 
 /* ══ The movement loop on a person ═══════════════════════════════════════
    The command leaves the left side of the brain, crosses in the brainstem and
@@ -941,7 +941,7 @@ const solid = (name, live) => ({
     let api = null;
     let p = 0;
     const load = () =>
-      import('./figures3d.js?v=20261223b')
+      import('./figures3d.js?v=20261223c')
         .then((m) => {
           api = m[name](svg);
           api.scroll(p);

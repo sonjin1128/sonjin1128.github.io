@@ -21,13 +21,13 @@ Personal academic & rehabilitation robotics website for **Sungjin Bae, Ph.D.** �
    - 움직이는 그림은 `scripts/figures.js`(동작), `scripts/figures3d.js`(로봇 세 개의 동작), `scripts/figures-info.js`(설명글, 출처, 멈춰 있는 길이 `pin`), `data/art.js`(사람, 손, 뇌, 지도 그림), `data/models.js`(로봇 입체 모델)에 있습니다.
    - `assets/figures/`의 `hand`, `shoulder`, `speed`는 입체 그래픽을 못 쓰는 브라우저에서 로봇 대신 보이는 정지 화면이고, `map-*` 4장은 뇌 위에 겹치는 활성 지도입니다.
    - 화면 효과(첫 화면 신호, Philosophy 점, 왼쪽 진행 막대, Vision 글자)는 `scripts/fx.js` 맨 위 `FX` 스위치에서 하나씩 끌 수 있습니다.
-   - 글자색은 파란색 하나를 세 가지 농도로 씁니다: `styles/main.css`의 `--tone-1`, `--tone-2`, `--tone-3`. 빨강과 초록은 그림 안에서만 뜻(반사, 감각)을 가지고 씁니다.
    - 맨 앞에 그림과 함께 나오는 논문 3편은 `data/profile.js`의 `featured`에서 바꿉니다. 그림은 `scripts/figures.js` 맨 아래 `THUMBS`에 있습니다.
-4. **테마 색감 테스트**:
-   - `styles/main.css`에 `warm-editorial`, `precision-dark` 프리셋 토큰이 미리 준비되어 있어 `index.html`의 `<html>` 태그에 `data-theme="warm-editorial"` 등을 넣어 언제든 실험할 수 있습니다.
+4. **색 바꾸기**:
+   - `styles/main.css` 맨 위에 모든 색이 모여 있습니다. 파랑을 바꾸려면 `--accent`(버튼, 링크)와 `--tone-1`, `--tone-2`, `--tone-3`(큰 글자의 진한 파랑, 파랑, 밝은 파랑)을 함께 바꾸세요.
+   - 빨강과 초록은 그림 안에서만 뜻(반사, 감각)을 가지고 쓰며 `scripts/draw.js`에 있습니다.
 
 5. **CSS/JS를 고친 뒤 (캐시 갱신)**:
-   - `index.html`, `scripts/app.js`, `scripts/fx.js`, `scripts/figures.js`, `scripts/figures3d.js`에 있는 `?v=20261223b` 값을 새 날짜로 모두 바꿔 주세요. 휴대폰이 예전 파일을 계속 쓰는 것을 막아 줍니다. (`data/profile.js` 내용만 바꿀 때도 바꿔 주면 즉시 반영됩니다.)
+   - `index.html`, `scripts/app.js`, `scripts/fx.js`, `scripts/figures.js`, `scripts/figures3d.js`에 있는 `?v=20261223c` 값을 새 날짜로 모두 바꿔 주세요. 휴대폰이 예전 파일을 계속 쓰는 것을 막아 줍니다. (`data/profile.js` 내용만 바꿀 때도 바꿔 주면 즉시 반영됩니다.)
 
 ---
 
@@ -35,8 +35,9 @@ Personal academic & rehabilitation robotics website for **Sungjin Bae, Ph.D.** �
 
 - Numbers and mechanisms: the papers and patents linked under each figure.
 - Robots: solid models built for this site from the drawings in patents KR 10-1866253 and KR 10-2084168 and from Bae et al. 2017, Fig. 1. They show how the mechanisms work; they are not the original CAD.
-- Anatomy (body outlines, muscles, bones, spinal cord, nerves): posed and redrawn from [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy) (CC BY-SA 4.0), which builds on BodyParts3D, © The Database Center for Life Science, licensed under CC Attribution 4.0 International. The drawings made from them (`loop`, `tap`, `dir`, `exam` and `vrp` in `data/art.js`) are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-- Hands in the games and robots, and the person in the shoulder robot: posed from the MakeHuman base mesh (CC0).
+- Anatomy (body outlines, muscles, bones, spinal cord, nerves): posed and redrawn from [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy) (CC BY-SA 4.0), which builds on BodyParts3D, © The Database Center for Life Science, licensed under CC Attribution 4.0 International. The drawings made from them (`loop`, `tap` and `exam` in `data/art.js`) are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- Other people and hands (the therapist's hands, the front view with the fist, the player, the hands in the game and in the robots, the person in the shoulder robot): posed from the MakeHuman base mesh (CC0).
+- Tendon tapper: modeled after the device in Bae et al. 2025, Fig. 1, with the outside sizes of a LinMot P01-37x120F linear motor.
 - Brain activity maps: redrawn by eye after Bae & Park 2023, Fig. 4a, and scaled to the values in Bae et al. 2017, Fig. 3. Illustrations, not data.
 - Brain: line drawing of the fsaverage cortical surface (FreeSurfer), as packaged with Nilearn.
 - Map: Natural Earth (public domain).
