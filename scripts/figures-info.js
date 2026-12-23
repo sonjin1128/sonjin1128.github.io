@@ -39,6 +39,16 @@ export const FIG_INFO = {
       caption: 'Rings are the targets. Fans show how far off the pushes were, on average, in eight stroke survivors. Arrows are examples.',
       refs: [['Bae 2026, Fig. 4', 'https://doi.org/10.1186/s12984-026-02165-6']],
     },
+    {
+      scene: 'teams',
+      box: [560, 500],
+      pin: 120,
+      label:
+        'One body, the left half seen from the front, the right half from behind, with eight muscles of the right arm: front, side and rear shoulder, chest, biceps, forearm and two parts of the triceps. Lines join muscles that rise and fall together. Pushing up, averaged over eight stroke survivors: 8 pairs. Pushing outward: 4 pairs. In one person with a mild stroke: 9 pairs in two separate teams, biceps, forearm and front shoulder in front, triceps, side and rear shoulder behind. In one person with a severe stroke: 3 pairs.',
+      caption:
+        'Muscles work in teams. A line joins two that rise and fall together. The team changes with the direction; after a severe stroke few lines are left.',
+      refs: [['Bae 2026, Figs. 7, 8', 'https://doi.org/10.1186/s12984-026-02165-6']],
+    },
   ],
   'res-exoskeleton': [
     {
@@ -80,12 +90,12 @@ export const FIG_INFO = {
   'res-aih': [
     {
       scene: 'aih',
-      box: [560, 648],
+      box: [560, 474],
       pin: 130,
-      live: true,
       label:
-        'A person breathes through a mask. Air with 9 percent oxygen alternates with room air, 15 short bouts in about 30 minutes. Below, how it may work: signals from the brain reach a motor neuron in the spinal cord, and after the bouts more of them may get through to the muscle. A timeline shows that elbow strength and the stretch reflex are measured before, and 30 and 90 minutes after.',
-      caption: 'The protocol of a pilot study in people with chronic stroke, and the idea behind it. Drawn as a sketch; no results shown.',
+        'Four steps. Breathe: a person with a mask breathes air with 9 percent oxygen and room air with 21 percent in turn, 15 short dips in about 30 minutes. Why: low oxygen releases serotonin in the spinal cord, and nerve cells there may fire more easily. Measure: in one person the reflex depth is measured before, and 30 and 90 minutes after; the reflex starts 3.6 millimeters sooner. Result: 90 minutes later 6 of 7 people were more spastic and 4 of 7 were stronger; 3 were both.',
+      caption:
+        'A pilot study in seven people with chronic stroke. Breathing low-oxygen air made some of them stronger and most of them more spastic, so both have to be measured.',
       refs: [],
     },
   ],

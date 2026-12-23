@@ -10,6 +10,8 @@
  */
 import { ART } from '../data/art.js?v=20261223d';
 import { BODY } from '../data/bodies.js?v=20261223d';
+import { teams } from './figures-teams.js?v=20261223d';
+import { air } from './figures-air.js?v=20261223d';
 import { loopWide, loopPhone } from './figures-loop.js?v=20261223d';
 import {
   INK, SEC, MUTED, GRID, BLUE, RED, GREEN, VIVID, TONE,
@@ -420,7 +422,8 @@ const depth = {
 
 /* ══ Measure 3. Force direction — Bae 2026 (JNER), Fig. 4 ════════════════ */
 const ERR = [8.8, 7.6, 17.8, 24.5, 46.6, 21.8, 24.3, 11.8];
-const [CX, CY, CR] = [203, 362, 110]; // around the hand
+const S_ = BODY.seated;
+const [CX, CY, CR] = [...S_.hand, 110]; // around the hand
 // Example pushes; their mean distance from the target equals the measured error
 const TRIES = { 0: [-12, 10.5, -7, 8, -9, 6.3], 4: [-61, 52, -34, 58, -45, 40, -49, 33.8] };
 const pol = (deg, r) => [CX + r * Math.cos(rad(deg)), CY - r * Math.sin(rad(deg))];
@@ -450,8 +453,8 @@ const direction = {
       return t(f1(x), f1(y + (i === 6 ? 2 : 6)), `${e.toFixed(0)}°`, { k: `val${i}`, halo: true, w: 600, size: 16 });
     }).join('');
     const near = (x, y, s, o) => t(x, y, s, { c: INK, halo: true, w: 600, size: 16, ...o });
-    return `${pic('seated', 0, 0, 560, 455)}<circle cx="${CX}" cy="${CY}" r="${CR}" fill="#fff" fill-opacity="0.62" stroke="#b9c3d1" stroke-width="1.500"/>
-      ${fans}${goals}<g data-k="tries0" opacity="0.5"/><g data-k="tries4" opacity="0.5"/>${pic('seated-hand', 164, 309, 73, 93)}<g data-k="now"/>${vals}
+    return `${pic('seated', 0, 0, 560, 460)}<circle cx="${CX}" cy="${CY}" r="${CR}" fill="#fff" fill-opacity="0.62" stroke="#b9c3d1" stroke-width="1.500"/>
+      ${fans}${goals}<g data-k="tries0" opacity="0.5"/><g data-k="tries4" opacity="0.5"/>${pic('seated-hand', S_.box[0], S_.box[1], S_.box[2] - S_.box[0], S_.box[3] - S_.box[1])}<g data-k="now"/>${vals}
       ${near(CX - CR - 11, CY + 6, 'Outward', { a: 'end', k: 'lo' })}${near(CX + CR + 11, CY + 6, 'Inward', { a: 'start' })}
       ${near(CX, CY - CR - 36, 'Up', { w: 500 })}${near(CX, CY + CR + 46, 'Down', { w: 500 })}
       ${t(0, 24, '', { a: 'start', size: 19, w: 600, c: INK, k: 'ask', halo: true })}${t(0, 70, '', { a: 'start', size: 44, w: 700, k: 'got', halo: true })}
@@ -759,111 +762,6 @@ const gestures = {
   },
 };
 
-/* ══ Test 1. Acute intermittent hypoxia ══════════════════════════════════
-   The protocol of the pilot study: 15 short bouts of air with 9 % oxygen,
-   room air in between, breathed through a mask. Then how it may work, and
-   what is measured, and when. No results are shown. */
-const BOUTS = 15;
-const SEG = 48; // length of one stretch of air in the hose
-const HOSE = [214, 100, 346, 30]; // x, y, width, height
-const NEURON = [
-  ['M356 296C338 284 324 272 304 266M318 270C312 278 302 280 294 280', 8],
-  ['M356 296C334 296 318 297 298 294M320 296C312 304 302 306 294 308', 8],
-  ['M356 296C338 310 326 322 306 328', 7],
-  ['M356 296C352 278 348 264 354 250M351 266C344 260 340 254 338 248', 7],
-  ['M356 296C354 314 350 326 356 342M353 326C346 332 342 338 340 344', 7],
-];
-const WHEN = [
-  [70, 'Before', ''],
-  [350, '30 min', 'after'],
-  [500, '90 min', 'after'],
-];
-const aih = {
-  body() {
-    const [hx, hy, hw, hh] = HOSE;
-    const air = Array.from({ length: BOUTS * 2 + 9 }, (_, i) => {
-      const low = i % 2 === 1 && i < BOUTS * 2;
-      return `<g><rect x="${hx + i * SEG}" y="${hy}" width="${SEG + 0.5}" height="${hh}" fill="${low ? '#efa8a2' : '#dbe8fa'}"/>${t(hx + (i + 0.5) * SEG, hy + 20, low ? '9%' : '21%', { size: 14, c: low ? '#8c2222' : '#3b5f97', w: 700, fixed: true })}</g>`;
-    }).join('');
-    const nerve = (w, c) => NEURON.map(([d, k]) => `<path d="${d}" stroke-width="${k + w}" stroke="${c}"/>`).join('');
-    const gauge = (c) => `<path d="M-13 7A15 15 0 0 1 13 7" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/><path d="M0 7L7 -5" stroke="${c}" stroke-width="3" stroke-linecap="round"/><circle cy="7" r="2.500" fill="${c}"/>`;
-    const tapMark = (c) => `<path d="M-14 6H-5L-1 -9L4 11L7 2H14" fill="none" stroke="${c}" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round"/>`;
-    const badge = (x, k, c, icon) => `<g data-k="${k}" transform="translate(${x} 470)"><circle r="21" fill="#fff" stroke="${c}" stroke-width="2.500"/>${icon(c)}</g>`;
-    return `<defs><clipPath id="hc"><rect x="${hx}" y="${hy}" width="${hw}" height="${hh}" rx="6"/></clipPath></defs>
-      <g transform="translate(-28 -8)">${pic('aih', 0, 0, 250, 400)}<path data-k="glow" d="${BODY.aih.cns}" fill="${BLUE}" stroke="${BLUE}" stroke-width="3" stroke-linejoin="round"/></g>
-      <g fill="none" stroke="#5b6b84" stroke-width="4" stroke-linecap="round"><path d="M154 92C118 82 74 80 34 92"/><path d="M146 138C116 134 78 126 44 122"/></g>
-      <path d="M160 82C172 80 182 88 190 98C198 104 202 112 201 122C200 136 186 146 160 151C150 150 144 142 145 132C147 116 150 96 160 82Z" fill="#dff1ed" fill-opacity="0.94" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M163 92C158 106 154 122 154 138" fill="none" stroke="#8fbfb5" stroke-width="2" stroke-linecap="round"/><circle cx="176" cy="130" r="6.500" fill="#fff" stroke="${INK}" stroke-width="1.800"/>
-      <g clip-path="url(#hc)"><rect x="${hx}" y="${hy}" width="${hw}" height="${hh}" fill="#fff"/><g data-k="air">${air}</g></g>
-      <rect x="${hx}" y="${hy}" width="${hw}" height="${hh}" rx="6" fill="none" stroke="${INK}" stroke-width="2"/><rect x="196" y="103" width="20" height="24" rx="4" fill="#414b5c" stroke="${INK}" stroke-width="1.500"/>
-      ${t(556, 34, '', { a: 'end', size: 27, w: 700, k: 'now' })}${t(556, 62, '', { a: 'end', size: 16, k: 'kind' })}<path d="M205 74V95" stroke="#8a93a3" stroke-width="1.500"/>${t(214, 84, 'Breathing in', { a: 'start', size: 15 })}
-      ${Array.from({ length: BOUTS }, (_, i) => `<circle data-k="b${i}" cx="${f1(222 + i * 23.2)}" cy="156" r="6.500" stroke="#c98a86" stroke-width="1.800"/>`).join('')}
-      ${t(214, 186, '15 short bouts, about 30 minutes', { a: 'start', size: 16, c: INK, w: 600 })}
-      <path d="M214 296H288" stroke="${TONE.nerve}" stroke-width="3" stroke-linecap="round"/><path d="M376 296H498" stroke="${TONE.nerve}" stroke-width="3" stroke-linecap="round"/>
-      <g fill="none" stroke-linecap="round" stroke-linejoin="round">${nerve(0, TONE.cordL)}</g><circle cx="356" cy="296" r="20" fill="${TONE.cordL}"/><g data-k="cell" fill="none" stroke-linecap="round">${nerve(-3.6, 'currentColor')}<circle cx="356" cy="296" r="18" fill="currentColor"/></g>
-      <circle cx="356" cy="296" r="6" fill="#fff" fill-opacity="0.75" stroke="${TONE.cordL}" stroke-width="1.300"/><circle data-k="halo" cx="356" cy="296" r="44" fill="${BLUE}"/>
-      <g transform="translate(524 296)"><g data-k="mus"><path d="M-28 0C-18 -15 14 -17 32 -2C34 0 34 2 32 3C14 17 -18 15 -28 0Z" fill="${TONE.bi}" stroke="${TONE.biL}" stroke-width="1.800"/><path d="M-18 -4C-4 -9 12 -9 24 -3M-18 4C-4 9 12 9 24 4M-20 0H26" fill="none" stroke="${TONE.biL}" stroke-width="1" stroke-opacity="0.6"/></g></g>
-      ${[0, 1, 2].map((i) => `<circle data-k="in${i}" cy="296" r="5" fill="${BLUE}" stroke="#fff" stroke-width="1.500"/><circle data-k="out${i}" cy="296" r="5" fill="${BLUE}" stroke="#fff" stroke-width="1.500"/>`).join('')}
-      ${t(214, 218, 'How it may work', { a: 'start', size: 15 })}${t(214, 241, '', { a: 'start', size: 18, w: 700, c: INK, k: 'say' })}${t(214, 285, 'From', { a: 'start', size: 14 })}${t(214, 318, 'the brain', { a: 'start', size: 14 })}${t(356, 368, 'Motor neuron', { size: 15 })}${t(524, 334, 'Muscle', { size: 15 })}
-      <path d="M0 390H556" stroke="${GRID}" stroke-width="1.500"/>
-      ${t(0, 420, 'Measured before and after', { a: 'start', c: INK, w: 700, size: 18 })}
-      <path d="M36 518H530" stroke="${GRID}" stroke-width="3" stroke-linecap="round"/>
-      <g>${Array.from({ length: BOUTS }, (_, i) => `<rect x="${f1(150 + i * 8)}" y="502" width="4.600" height="32" rx="1.500" fill="#e58b84"/>`).join('')}</g>${t(209, 558, 'Low oxygen', { size: 15 })}
-      ${WHEN.map(([x, a, b], i) => `<circle data-k="p${i}" cx="${x}" cy="518" r="7" stroke="${INK}" stroke-width="2.500"/>${badge(x - 24, `s${i}`, BLUE, gauge)}${badge(x + 24, `r${i}`, RED, tapMark)}${t(x, 554, a, { c: INK, w: 600, size: 16 })}${b ? t(x, 574, b, { size: 15 }) : ''}`).join('')}
-      <g transform="translate(14 606) scale(0.85)">${gauge(BLUE)}</g>${t(36, 612, 'Elbow strength: does it grow?', { a: 'start', size: 16, c: BLUE, w: 600 })}<g transform="translate(14 634) scale(0.85)">${tapMark(RED)}</g>${t(36, 639, 'Stretch reflex: does it change?', { a: 'start', size: 16, c: RED, w: 600 })}`;
-  },
-  init(svg) {
-    const k = parts(svg);
-    const tint = mixer(TONE.cord, '#8db4ee');
-    let p = 0;
-    let clock = 1.1;
-    const pose = () => {
-      const b = lin(p, 0.04, 0.6) * BOUTS; // bouts breathed so far
-      k.air.setAttribute('transform', `translate(${f1(-b * 2 * SEG)} 0)`);
-      const low = b % 1 >= 0.5 && b % 1 < 0.96; // what reaches the mask
-      k.now.textContent = low ? '9% oxygen' : '21% oxygen';
-      k.now.setAttribute('fill', low ? RED : INK);
-      k.kind.textContent = low ? 'low-oxygen air' : 'room air';
-      for (let i = 0; i < BOUTS; i++) k[`b${i}`].setAttribute('fill', b >= i + 0.98 ? '#e58b84' : '#fff');
-      // how it may work: the same signals from the brain, more of them passed on
-      const wake = b / BOUTS;
-      k.glow.style.opacity = f1(0.55 * wake);
-      k.cell.setAttribute('color', tint(wake));
-      show(k.halo, (0.16 * wake).toFixed(3));
-      const passed = 1 + Math.round(wake * 2);
-      let twitch = 0;
-      for (let i = 0; i < 3; i++) {
-        const u = (((clock / 2.4 + i / 3) % 1) + 1) % 1;
-        const inn = lin(u, 0, 0.34);
-        const out = lin(u, 0.4, 0.86);
-        const on = [0, 2, 1][i] < passed; // the first always gets through
-        k[`in${i}`].setAttribute('cx', f1(lerp(216, 336, inn)));
-        show(k[`in${i}`], inn > 0 && inn < 1 ? 1 : 0);
-        k[`out${i}`].setAttribute('cx', f1(lerp(376, 496, out)));
-        show(k[`out${i}`], on && out > 0 && out < 1 ? 1 : 0);
-        if (on) twitch = Math.max(twitch, Math.sin(Math.PI * lin(u, 0.84, 0.99)));
-      }
-      k.mus.setAttribute('transform', `scale(${(1 - 0.1 * twitch).toFixed(3)} ${(1 + 0.26 * twitch).toFixed(3)})`);
-      k.say.textContent = wake < 0.3 ? 'Few signals get through' : wake < 1 ? 'The spinal cord may wake up' : 'More may get through afterwards';
-      WHEN.forEach((_, i) => {
-        const v = i ? seg(p, 0.62 + i * 0.12, 0.7 + i * 0.12) : 1;
-        [`s${i}`, `r${i}`].forEach((n) => show(k[n], 0.22 + 0.78 * v));
-        k[`p${i}`].setAttribute('fill', v > 0.5 ? INK : '#fff');
-      });
-    };
-    return {
-      scroll(v) {
-        p = v;
-        pose();
-      },
-      live(time, dt) {
-        clock += dt;
-        pose();
-      },
-    };
-  },
-};
-
 /* ══ Journey: a small walker crosses the map ═════════════════════════════
    On foot within a country, by plane over the sea. */
 const STOPS = [
@@ -1086,10 +984,11 @@ export const SCENES = {
   tap,
   depth,
   direction,
+  teams,
   hand: solid('hand', true),
   shoulder: solid('shoulder', true),
   gestures,
-  aih,
+  aih: air,
   speed: solid('speed', true),
   mapWide: mapScene('wide'),
   mapPhone: mapScene('phone'),
