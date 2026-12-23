@@ -15,7 +15,7 @@ layout(location=2) in vec4 a;                 // material, group, part, 1 = skin
 layout(location=3) in vec4 bi; layout(location=4) in vec4 bw;
 uniform mat3 uR; uniform vec4 uS; uniform vec4 uG[72]; uniform vec4 uB[54];
 uniform bool uSkin; uniform vec4 uFade; uniform float uId;
-out vec3 vN; flat out vec4 vA; out float vF;
+out vec3 vN; flat out vec4 vA; out float vF,vO;
 vec3 mul(vec4 r0, vec4 r1, vec4 r2, vec4 q){ return vec3(dot(r0,q),dot(r1,q),dot(r2,q)); }
 void main(){
   vec4 q=vec4(p,1.), m=vec4(n,0.);
@@ -27,18 +27,24 @@ void main(){
   int g=int(a.y+.5)*3;
   vec3 w=mul(uG[g],uG[g+1],uG[g+2],q), v=uR*w;
   vN=uR*mul(uG[g],uG[g+1],uG[g+2],m);
-  vA=vec4(a.x,a.y,a.z+uId,a.w);
+  vO=length(n); vA=vec4(a.x,a.y,a.z+uId,a.w);
   vF=dot(uFade.xyz,uFade.xyz)==0.?1.:clamp(dot(w,uFade.xyz)+uFade.w,0.,1.);
   gl_Position=vec4((v.x-uS.x)*uS.z,-(v.y-uS.y)*uS.w,-v.z/4000.,1.);
 }`;
 const SOLID_FS = `#version 300 es
 precision highp float;
-in vec3 vN; flat in vec4 vA; in float vF;
+in vec3 vN; flat in vec4 vA; in float vF,vO;
 uniform vec3 uMat[36]; uniform vec4 uTint[24]; uniform vec3 uL;
 layout(location=0) out vec4 c0; layout(location=1) out vec4 c1; layout(location=2) out vec4 c2;
 void main(){
   vec3 N=normalize(vN); int m=int(vA.x+.5)*3; float l=dot(N,uL), lit=smoothstep(.2,.26,l);
   vec3 c=mix(mix(uMat[m+2],uMat[m+1],smoothstep(-.42,-.36,l)),uMat[m],lit);
+  if(vA.w>.5){                                 // a person: soft studio light, darker where the form turns away
+    vec3 U=vec3(N.x,-N.y,N.z), K=normalize(vec3(-.5,.62,.6)); float o=clamp(vO,0.,1.);
+    float d=clamp((dot(U,K)+.42)/1.42,0.,1.), x=(.26+.1*U.y)*o+.58*d*(.35+.65*o)+.1*max(dot(U,normalize(vec3(.75,.1,.45))),0.)*o;
+    x+=.09*pow(max(dot(U,normalize(K+vec3(0.,0.,1.))),0.),28.)*o; x*=1.-.42*pow(1.-clamp(U.z,0.,1.),3.2); x=clamp(x*1.08,0.,1.);
+    c=mix(uMat[m+2]*.62,uMat[m+2],smoothstep(0.,.5,x)); c=mix(c,uMat[m+1],smoothstep(.42,.72,x)); c=mix(c,uMat[m],smoothstep(.66,.98,x));
+  }
   vec4 t=uTint[int(vA.y+.5)]; c=mix(c,t.rgb*mix(.74,1.,lit),t.a);
   c0=vec4(c,vF);
   c1=vec4(N.xy*.5+.5,mod(vA.z,256.)/255.,floor(vA.z/256.)/255.);
@@ -191,11 +197,13 @@ export function skin(m, { mat, id, bones, smooth = false }) {
   const bi = unpack(m.bi, Uint8Array);
   const bw = unpack(m.bw, Uint8Array);
   let n = v.length / 3;
-  const K = 3 + bones;
+  const ao = m.ao ? unpack(m.ao, Uint8Array) : null;
+  const K = 4 + bones; // position, bones, how open the place is
   let D = new Float32Array(n * K);
   for (let i = 0; i < n; i++) {
     for (let c = 0; c < 3; c++) D[i * K + c] = v[3 * i + c];
     for (let c = 0; c < 4; c++) D[i * K + 3 + bi[4 * i + c]] += bw[4 * i + c] / 255;
+    D[i * K + K - 1] = ao ? ao[i] / 255 : 1;
   }
   if (smooth) {
     const E = new Map();
@@ -255,7 +263,7 @@ export function skin(m, { mat, id, bones, smooth = false }) {
   for (let i = 0; i < n; i++) {
     p.set(D.subarray(i * K, i * K + 3), i * 3);
     a.set([mat, 0, id, 1], i * 4);
-    const w = Array.from(D.subarray(i * K + 3, i * K + K), (x, j) => [x, j]).sort((x, y) => y[0] - x[0]).slice(0, 4);
+    const w = Array.from(D.subarray(i * K + 3, i * K + K - 1), (x, j) => [x, j]).sort((x, y) => y[0] - x[0]).slice(0, 4);
     const s = w.reduce((x, y) => x + y[0], 0) || 1;
     w.forEach(([x, j], c) => {
       B[i * 4 + c] = j;
@@ -275,6 +283,11 @@ export function skin(m, { mat, id, bones, smooth = false }) {
         N[g + 2] += c[2];
       });
     }
+  }
+  // the length of a normal carries how open the place is
+  for (let i = 0; i < n; i++) {
+    const s = Math.max(0.02, D[i * K + K - 1]) / (Math.hypot(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]) || 1);
+    for (let c = 0; c < 3; c++) N[i * 3 + c] *= s;
   }
   return { p, n: N, a, i: new Uint32Array(T), bi: B, bw: W };
 }

@@ -7,22 +7,22 @@
  * Each scene takes the empty <svg>, puts a canvas behind it, and returns
  * { scroll(p), live(time, dt) }.
  */
-import { ART } from '../data/art.js?v=20261223c';
-import { MODELS } from '../data/models.js?v=20261223c';
-import { studio, solids, skin, unpack, camera, look, mul, shift, turnXY, turnZY, UNIT } from './ink3d.js?v=20261223c';
+import { ART } from '../data/art.js?v=20261223d';
+import { MODELS } from '../data/models.js?v=20261223d';
+import { studio, solids, skin, unpack, camera, look, mul, shift, turnXY, turnZY, UNIT } from './ink3d.js?v=20261223d';
 import {
   INK, SEC, MUTED, GRID, BLUE, RED, GREEN,
   clamp, seg, lin, lerp, rad, f1, set, show, poly, parts, t, brain, scale, tail, drawTail, ang, wrap180, fourBar, rot,
-} from './draw.js?v=20261223c';
+} from './draw.js?v=20261223d';
 
-const BODYLINE = '#7f93b0'; // the person: one pale tone, thin line
+const BODYLINE = '#5b6b85'; // the person: pale, softly lit, thin line
 /* metal, dark metal, black, belt, padding, strap, -, accent, person, hand */
 const MATERIALS = [
   ['#ffffff', '#e2e8f1', '#c4cedc'], ['#dfe6ef', '#c0cbda', '#9fadc1'], ['#414b5c', '#2b3341', '#1b212b'], ['#6b7686', '#515b6a', '#3d4552'],
   ['#dbe6f6', '#bccde6', '#9db3d3'], ['#5b6b84', '#46546a', '#364254'], ['#141a26', '#141a26', '#141a26'], ['#8fb4ea', '#6f9cdd', '#4c7cc4'],
-  ['#edf2f9', '#edf2f9', '#e6edf6'], ['#eef3fa', '#e6edf7', '#dae4f1'], ['#ffffff', '#ffffff', '#ffffff'], ['#ffffff', '#ffffff', '#ffffff'],
+  ['#ffffff', '#e6ecf5', '#a9b7cb'], ['#ffffff', '#e6ecf5', '#a9b7cb'], ['#ffffff', '#ffffff', '#ffffff'], ['#ffffff', '#ffffff', '#ffffff'],
 ];
-const LINES = [INK, INK, INK, INK, INK, INK, INK, INK, BODYLINE, '#5f7698', INK, INK];
+const LINES = [INK, INK, INK, INK, INK, INK, INK, INK, BODYLINE, BODYLINE, INK, INK];
 const PALE = { blue: [0.62, 0.76, 0.95], red: [0.95, 0.66, 0.64], green: [0.56, 0.8, 0.66] };
 const DEEP = { blue: [0.36, 0.56, 0.86], red: [0.82, 0.38, 0.36], green: [0.3, 0.62, 0.44] };
 
@@ -451,7 +451,14 @@ const SPEEDS = [
   [0.5, 0.0037, 0.0023],
   [0.75, 0.0004, 0.00075],
 ];
-const PACE = ['One cycle in 4 s', 'One cycle in 2 s', 'One cycle in 1.3 s'];
+const PACE = ['0.25 Hz: one cycle in 4 s', '0.5 Hz: one cycle in 2 s', '0.75 Hz: one cycle in 1.3 s'];
+const VERDICT = [['Too slow', '#6b7686'], ['Just right', BLUE], ['Too fast', RED]];
+/* a speedometer: slow on the left, fast on the right, the good zone in the middle */
+const DIAL = [478, 84, 60];
+const onDial = (deg, r) => `${f1(DIAL[0] + r * Math.cos(rad(deg)))} ${f1(DIAL[1] - r * Math.sin(rad(deg)))}`;
+const arc = (a, b, c, w) => `<path d="M${onDial(a, DIAL[2])}A${DIAL[2]} ${DIAL[2]} 0 0 1 ${onDial(b, DIAL[2])}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+const NEEDLE = [152, 90, 28];
+const dial = `${arc(180, 121, '#c3cddb', 13)}${arc(117, 63, BLUE, 13)}${arc(59, 0, '#eab0ab', 13)}<path data-k="needle" d="M-5 0L0 -52L5 0A5 5 0 0 1 -5 0Z" fill="${INK}"/>${t(DIAL[0] - 60, DIAL[1] + 19, 'slow', { size: 14 })}${t(DIAL[0] + 60, DIAL[1] + 19, 'fast', { size: 14 })}`;
 /* About the range in the paper's photographs: hand 50° down, 38° up; the parts keep clear of each other */
 const DOWN = 50;
 const UP = 38;
@@ -467,7 +474,9 @@ export function speed(svg) {
   const KB = 22000;
   const cols = [96, 280, 464];
   svg.innerHTML = `
-    ${t(8, 34, '', { a: 'start', size: 30, w: 700, c: INK, k: 'hz' })}${t(8, 60, '', { a: 'start', k: 'pace' })}
+    ${VERDICT.map(([say, c], i) => `<g data-k="say${i}">${i === 2 ? `<g opacity="0.22">${t(1, 40, say, { a: 'start', size: 40, w: 700, c })}${t(15, 40, say, { a: 'start', size: 40, w: 700, c })}</g>` : ''}${t(8, 40, say, { a: 'start', size: 40, w: 700, c })}</g>`).join('')}
+    ${t(8, 70, '', { a: 'start', k: 'pace' })}
+    ${dial}
     ${t(24, 398, 'Brain response', { a: 'start', c: INK, w: 600 })}
     ${scale(536, 398, 98, 'cb3')}
     ${SPEEDS.map(([hz, v, se], i) => {
@@ -475,10 +484,10 @@ export function speed(svg) {
       const best = hz === 0.5;
       const c = best ? BLUE : SEC;
       return `<g data-k="col${i}"><path data-k="wave${i}" fill="none" stroke="${c}" stroke-width="2.500" stroke-linejoin="round"/><circle data-k="dot${i}" r="5" fill="${c}"/>
-        <g data-k="brain${i}">${brain(ART.brainL, '', `<image data-k="glow${i}" href="assets/figures/map-wrist.webp" x="-100" y="-75" width="200" height="150"/>`)}</g>
+        <g data-k="brain${i}">${brain(ART.brainL, '', `<image data-k="glow${i}" href="assets/figures/map-wrist.webp" x="-100" y="-75" width="200" height="150"/>`)}${best ? [0, 1].map((n) => `<circle data-k="ring${n}" cx="5" cy="-38" fill="none" stroke="#d8432b" stroke-width="3" opacity="0"/>`).join('') : ''}</g>
         <rect data-k="bar${i}" x="${x - 30}" width="60" fill="${c}" fill-opacity="${best ? 1 : 0.6}"/>
         <path data-k="se${i}" d="M${x} ${f1(ZERO - (v + se) * KB)}V${f1(ZERO - (v - se) * KB)}M${x - 7} ${f1(ZERO - (v + se) * KB)}h14M${x - 7} ${f1(ZERO - (v - se) * KB)}h14" stroke="${INK}" stroke-width="1.500"/>
-        ${t(x, 662, `${hz} Hz`, { c: best ? BLUE : INK, w: best ? 700 : 600 })}</g>`;
+        ${t(x, 662, VERDICT[i][0], { c: best ? BLUE : INK, w: 700, size: 18 })}${t(x, 685, `${hz} Hz`, {})}</g>`;
     }).join('')}
     <path d="M20 ${ZERO}H540" stroke="${INK}" stroke-width="1.500"/>`;
   const k = parts(svg);
@@ -502,9 +511,19 @@ export function speed(svg) {
       G[g[`g${n}`]] = turnXY(r, GEARS[n]);
     }
     st.frame([{ items: [...M.items(pose3, 1400), { mesh: rig, groups: G, id: 300 }] }], { az: 9, el: 7, scale: 0.226, at: [872, 474, 0], to: [330, 190], ink: 0.85 });
-    k.hz.textContent = `${SPEEDS[now][0]} Hz`;
-    k.hz.setAttribute('fill', now === 1 ? BLUE : INK);
     k.pace.textContent = PACE[now];
+    // the words move the way the wrist does: dragging, steady, rattling
+    VERDICT.forEach((_, n) => show(k[`say${n}`], n === now ? 1 : 0));
+    k.say0.setAttribute('transform', `translate(${f1(4 + 4 * Math.sin(time * 0.9))} ${f1(3 + 3 * Math.sin(time * 0.7))}) skewX(${f1(-7 + 6 * Math.sin(time * 0.9 - 0.6))})`);
+    k.say2.setAttribute('transform', `translate(${f1(8 + 3.2 * Math.sin(time * 41))} ${f1(1.6 * Math.sin(time * 53))})`);
+    const tremble = now === 2 ? 3 * Math.sin(time * 43) : now === 0 ? 2.5 * Math.sin(time * 0.8) : 0;
+    k.needle.setAttribute('transform', `translate(${DIAL[0]} ${DIAL[1]}) rotate(${f1(90 - lerp(NEEDLE[show3[i]], NEEDLE[show3[i + 1]], x - i) + tremble)})`);
+    // at the right speed the brain answers every cycle
+    const answer = seg(p, 0.84, 0.92);
+    [0, 1].forEach((n) => {
+      const u = (time * 0.5 + n * 0.5) % 1;
+      set(k[`ring${n}`], { r: f1(14 + 62 * u), opacity: (answer * 0.75 * (1 - u) ** 1.5).toFixed(2) });
+    });
     SPEEDS.forEach(([hz], n) => {
       const cx = cols[n];
       const pts = [];

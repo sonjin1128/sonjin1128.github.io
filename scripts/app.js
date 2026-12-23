@@ -1,13 +1,13 @@
-import { PROFILE } from '../data/profile.js?v=20261223c';
-import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261223c';
-import { FIG_INFO } from './figures-info.js?v=20261223c';
-import { initFX } from './fx.js?v=20261223c';
+import { PROFILE } from '../data/profile.js?v=20261223d';
+import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261223d';
+import { FIG_INFO } from './figures-info.js?v=20261223d';
+import { initFX } from './fx.js?v=20261223d';
 import {
   reducedMotion,
   initLoop,
   toast,
   initTimelines,
-} from './motion.js?v=20261223c';
+} from './motion.js?v=20261223d';
 
 function escapeHtml(str) {
   return String(str)
@@ -28,8 +28,8 @@ function formatAuthorsHtml(authors) {
 }
 
 /** Empty frame for a moving figure; fx.js fills it once the drawings load */
-const sceneSvg = (scene, w, h, label, cls = 'paper-fig') =>
-  `<svg class="${cls}" data-scene="${scene}" viewBox="0 0 ${w} ${h}" ${
+const sceneSvg = (scene, w, h, label, cls = 'paper-fig', at = '0 0') =>
+  `<svg class="${cls}" data-scene="${scene}" viewBox="${at} ${w} ${h}" ${
     label ? `role="img" aria-label="${escapeHtml(label)}"` : 'aria-hidden="true"'
   }></svg>`;
 
@@ -117,7 +117,7 @@ function boot() {
           <figure class="paper-figure">${sceneSvg(fig.scene, ...fig.box, fig.label)}<figcaption>${escapeHtml(fig.caption)}
             <span class="fig-meta">${fig.refs
               .map(([name, url]) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(name)}</a>`)
-              .join('')}${fig.live && !reducedMotion ? '<button type="button" class="fig-pause" aria-pressed="false">Pause</button>' : ''}</span>
+              .join('')}${fig.live && !reducedMotion ? '<button type="button" class="fig-pause" aria-pressed="false">Pause</button>' : ''}${fig.sound && !reducedMotion ? '<button type="button" class="fig-pause fig-sound" aria-pressed="false">Play with sound</button>' : ''}</span>
           </figcaption></figure></div>`
       )
       .join('');
@@ -143,18 +143,15 @@ function boot() {
   };
 
   const loopLabel =
-    'The movement loop on a person: a command leaves the left side of the brain, crosses over, runs down the spinal cord and out through the nerves to the muscles of the right arm, the arm moves, and sensation travels back to the brain. A shortcut between muscle and spinal cord is the stretch reflex.';
-  const LINE = { out: ['#1f5fbf', ''], back: ['#17804a', ''], reflex: ['#c43d3d', ' stroke-dasharray="1 8.500"'] };
-  const loopKey = `<ul class="loop-key">${PROFILE.loopKey
-    .map(
-      (k) =>
-        `<li data-line="${k.line}" style="--c:${LINE[k.line][0]}"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M3 12H37" stroke="${LINE[k.line][0]}" stroke-width="5" stroke-linecap="round"${LINE[k.line][1]}/></svg><span><strong>${escapeHtml(k.name)}</strong> ${escapeHtml(k.text)}</span></li>`
-    )
-    .join('')}</ul>`;
+    'The movement loop on a person who lifts a cup. First a command leaves the left side of the brain, crosses over, runs down the spinal cord and out through the nerves to the right arm; the hand closes and the arm lifts the cup. Then touch and muscle sense travel from the fingers back to the brain. Last, a weight drops into the cup and the arm dips; the spinal cord makes the muscle pull it back up, and the brain hears about it only afterwards. That shortcut is the stretch reflex.';
+  const LINE = { out: '#5aa8ff', back: '#3fe0a0', reflex: '#ff7466' };
+  const loopKey = `<ol class="loop-key">${PROFILE.loopKey
+    .map((k) => `<li data-line="${k.line}" style="--c:${LINE[k.line]}"><strong>${escapeHtml(k.name)}</strong> ${escapeHtml(k.text)}</li>`)
+    .join('')}</ol>`;
   document.getElementById('body-loop').innerHTML = `
     <p class="body-loop-line">${escapeHtml(PROFILE.loopLine)}</p>
-    <div class="fig-track is-pinned bl-wide" style="--pin:120vh"><div class="fig-hold">${sceneSvg('loopWide', 1080, 640, '', 'bl-svg')}${loopKey}</div></div>
-    <div class="fig-track is-pinned bl-phone" style="--pin:110vh"><div class="fig-hold">${sceneSvg('loopPhone', 342, 296, '', 'bl-svg')}${loopKey}</div></div>
+    <div class="fig-track is-pinned bl-wide" style="--pin:150vh"><div class="fig-hold">${sceneSvg('loopWide', 1150, 640, '', 'bl-svg')}${loopKey}</div></div>
+    <div class="fig-track is-pinned bl-phone" style="--pin:140vh"><div class="fig-hold">${sceneSvg('loopPhone', 780, 640, '', 'bl-svg', '14 0')}${loopKey}</div></div>
     <p class="visually-hidden">${escapeHtml(loopLabel)}</p>`;
 
   document.getElementById('research-loop').innerHTML = `
@@ -189,10 +186,10 @@ function boot() {
   const updateStory = initLoop(document.getElementById('research-loop'));
 
   // ── 4b. Journey & Vision ────────────────────────────────────────────────────
-  const mapLabel = `Places on a map: ${PROFILE.journey.map((j) => `${j.place}, ${j.where}, ${j.years}`).join('; ')}.`;
+  const mapLabel = `Places on a map, each with a landmark, and what was picked up on the way: robots, muscle signals, brain imaging, virtual reality, stroke rehabilitation. ${PROFILE.journey.map((j) => `${j.place}, ${j.where}, ${j.years}`).join('; ')}.`;
   document.getElementById('journey-map').innerHTML = `
-    <div class="fig-track is-pinned map-wide" style="--pin:70vh"><div class="fig-hold">${sceneSvg('mapWide', 1080, 392, mapLabel, 'map-svg')}</div></div>
-    <div class="fig-track is-pinned map-phone" style="--pin:60vh"><div class="fig-hold">${sceneSvg('mapPhone', 342, 446, mapLabel, 'map-svg')}</div></div>`;
+    <div class="fig-track is-pinned map-wide" style="--pin:105vh"><div class="fig-hold">${sceneSvg('mapWide', 1080, 498, mapLabel, 'map-svg')}</div></div>
+    <div class="fig-track is-pinned map-phone" style="--pin:95vh"><div class="fig-hold">${sceneSvg('mapPhone', 342, 562, mapLabel, 'map-svg')}</div></div>`;
   document.getElementById('journey-list').innerHTML = PROFILE.journey
     .map(
       (j) => `
@@ -221,7 +218,7 @@ function boot() {
     )
     .join('');
 
-  // ── 5. Publications: forgiving search, gliding filter, collapse, cite ──────
+  // ── 5. Publications: every paper and patent with a sketch and one plain line ──
   const filterTabs = document.getElementById('pub-filter-tabs');
   const pubList = document.getElementById('pub-list');
   const filterDefs = [
@@ -274,32 +271,43 @@ function boot() {
         );
       return `
         <article class="pub-row" data-type="${escapeHtml(pub.type)}" data-id="${id}">
-          <div class="pub-row-inner">
-            <div class="pub-year-col">
-              <span class="pub-year">${escapeHtml(pub.year)}</span>
-              <span class="pub-type-tag">${escapeHtml(pub.type)}</span>
-            </div>
-            <div>
-              <h3 class="pub-title">${escapeHtml(pub.title)}</h3>
-              <p class="pub-authors">${formatAuthorsHtml(pub.authors)}</p>
-              <p class="pub-venue"><em>${escapeHtml(pub.venue)}</em>${pub.details ? ` · ${escapeHtml(pub.details)}` : ''}</p>
-              <div class="pub-actions">${links.join('')}</div>
-            </div>
+          <svg class="pub-art" data-thumb="${escapeHtml(pub.picture)}" viewBox="0 0 320 180" aria-hidden="true"></svg>
+          <p class="pub-when"><span class="pub-year">${escapeHtml(pub.year)}</span> <span class="pub-type-tag">${escapeHtml(pub.type)}</span></p>
+          <div class="pub-text">
+            <p class="pub-line">${escapeHtml(pub.line)}</p>
+            <h3 class="pub-title">${escapeHtml(pub.title)}</h3>
+            <p class="pub-authors">${formatAuthorsHtml(pub.authors)}</p>
+            <p class="pub-venue"><em>${escapeHtml(pub.venue)}</em>${pub.details ? ` · ${escapeHtml(pub.details)}` : ''}</p>
+            <div class="pub-actions">${links.join('')}</div>
           </div>
         </article>`;
     })
     .join('');
 
-  // Three papers first, each with a picture and one line
-  const pubById = new Map(PROFILE.publications.map((x) => [x.id, x]));
-  document.getElementById('pub-picks').innerHTML = PROFILE.featured
-    .map((f) => {
-      const pub = pubById.get(f.id);
-      return `<li class="pub-pick"><a href="https://doi.org/${encodeURIComponent(pub.doi)}" target="_blank" rel="noopener noreferrer">
-        <svg class="pub-pick-art" data-thumb="${escapeHtml(f.picture)}" viewBox="0 0 320 180" aria-hidden="true"></svg>
-        <div><p class="pub-pick-line">${escapeHtml(f.line)}</p><p class="pub-pick-where">${escapeHtml(pub.venue)}, ${escapeHtml(pub.year)}</p></div></a></li>`;
+  // Pictures or a plain list; on a phone the pictures are swiped through, and a counter tells where one is
+  const viewTabs = document.getElementById('pub-view');
+  const counter = document.getElementById('pub-count');
+  const shownRows = () => [...pubList.querySelectorAll('.pub-row:not(.is-filtered)')];
+  const countPubs = () => {
+    const rows = shownRows();
+    const step = rows.length > 1 ? rows[1].offsetLeft - rows[0].offsetLeft : 1;
+    counter.textContent = `${Math.min(rows.length, Math.round(pubList.scrollLeft / Math.max(1, step)) + 1)} / ${rows.length}`;
+  };
+  pubList.addEventListener('scroll', () => requestAnimationFrame(countPubs), { passive: true });
+  viewTabs.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-view]');
+    if (!btn) return;
+    viewTabs.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    pubList.classList.toggle('is-cards', btn.dataset.view === 'cards');
+    counter.parentElement.hidden = btn.dataset.view !== 'cards';
+    window.dispatchEvent(new Event('resize'));
+  });
+  document.querySelectorAll('[data-swipe]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const rows = shownRows();
+      if (rows.length > 1) pubList.scrollBy({ left: (rows[1].offsetLeft - rows[0].offsetLeft) * +b.dataset.swipe, behavior: reducedMotion ? 'auto' : 'smooth' });
     })
-    .join('');
+  );
 
   function applyPubFilter() {
     pubList.querySelectorAll('.pub-row').forEach((row) => {
@@ -307,6 +315,8 @@ function boot() {
       row.classList.toggle('is-filtered', !show);
       row.toggleAttribute('inert', !show);
     });
+    pubList.scrollTo({ left: 0, behavior: 'instant' });
+    countPubs();
   }
 
   filterTabs.addEventListener('click', (e) => {
@@ -345,8 +355,22 @@ function boot() {
 
   // Email: tap to reveal the address with a Copy button; tap elsewhere to close
   const emailWidgets = [...document.querySelectorAll('.email-reveal')];
+  /** Lets the pill grow or shrink from the width it has to the width it needs */
+  function resizeEmail(w, change) {
+    const from = w.offsetWidth;
+    w.style.width = '';
+    change();
+    const to = w.offsetWidth;
+    if (reducedMotion || from === to) return;
+    w.style.transition = 'none';
+    w.style.width = `${from}px`;
+    w.getBoundingClientRect();
+    w.style.transition = '';
+    w.style.width = `${to}px`;
+  }
   function closeEmail(w) {
-    w.classList.remove('is-open');
+    if (!w.classList.contains('is-open')) return;
+    resizeEmail(w, () => w.classList.remove('is-open'));
     w.querySelector('.email-label').setAttribute('aria-expanded', 'false');
     w.querySelector('.email-panel').setAttribute('inert', '');
   }
@@ -354,9 +378,10 @@ function boot() {
     const label = w.querySelector('.email-label');
     const panel = w.querySelector('.email-panel');
     const copy = w.querySelector('.email-copy');
+    w.addEventListener('transitionend', (e) => e.target === w && e.propertyName === 'width' && (w.style.width = ''));
     label.addEventListener('click', () => {
       emailWidgets.forEach((o) => o !== w && closeEmail(o));
-      w.classList.add('is-open');
+      resizeEmail(w, () => w.classList.add('is-open'));
       label.setAttribute('aria-expanded', 'true');
       panel.removeAttribute('inert');
       copy.focus({ preventScroll: true });

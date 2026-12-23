@@ -3,7 +3,8 @@
  * remove it. Native scrolling only; scrolling back reverses each effect;
  * reduced-motion users see the finished state.
  */
-import { reducedMotion } from './motion.js?v=20261223c';
+import { reducedMotion } from './motion.js?v=20261223d';
+import { whenNear } from './draw.js?v=20261223d';
 
 export const FX = {
   signal: true, // opening: the headline grows out of a muscle signal
@@ -449,7 +450,7 @@ function hold(track, box, bar) {
 /** As large as the screen has room for: below the bars, caption included */
 function fit({ track, box, bar }) {
   const pic = box.querySelector('.fig-stage, svg');
-  const { width, height } = box.querySelector('svg').viewBox.baseVal;
+  const { width, height } = box.querySelector('[data-scene]').viewBox.baseVal;
   const target = box.classList.contains('fig-hold') ? pic : box;
   const room = screenH - bar - 16;
   target.style.maxWidth = '';
@@ -510,8 +511,18 @@ function initFigures(loopNodes) {
       const was = on;
       on = e.isIntersecting;
       if (on && !was) start();
+      if (!on && sound) hear(false); // nobody is looking any more
     }).observe(it.box);
-    const btn = it.track.querySelector('.fig-pause');
+    const loud = it.track.querySelector('.fig-sound');
+    let sound = false;
+    const hear = (v) => {
+      sound = v;
+      it.api.sound(v);
+      loud.textContent = v ? 'Sound off' : 'Play with sound';
+      loud.setAttribute('aria-pressed', String(v));
+    };
+    loud?.addEventListener('click', () => hear(!sound));
+    const btn = it.track.querySelector('.fig-pause:not(.fig-sound)');
     btn?.addEventListener('click', () => {
       paused = !paused;
       btn.textContent = paused ? 'Play' : 'Pause';
@@ -536,13 +547,19 @@ function initFigures(loopNodes) {
     }
   }
 
-  import('./figures.js?v=20261223c').then(({ SCENES, THUMBS }) => {
+  import('./figures.js?v=20261223d').then(({ SCENES, THUMBS }) => {
     document.querySelectorAll('[data-thumb]').forEach((svg) => (svg.innerHTML = THUMBS[svg.dataset.thumb]()));
+    const list = document.getElementById('pub-list');
+    const wait = list ? [...list.querySelectorAll('[data-src]')] : [];
+    if (wait.length) whenNear(list, () => wait.forEach((n) => n.setAttribute('href', n.dataset.src)));
     items = [...document.querySelectorAll('.fig-track')].map((track) => {
       const svg = track.querySelector('[data-scene]');
       const scene = SCENES[svg.dataset.scene];
       svg.innerHTML = scene.body(loopNodes);
       const box = track.querySelector('.paper-figure, .fig-hold');
+      // pictures come in only when the reader gets near
+      const late = [...svg.querySelectorAll('[data-src]')];
+      if (late.length) whenNear(track, () => late.forEach((n) => n.setAttribute('href', n.dataset.src)));
       // research figures sit below the Measure / Build / Test bar
       const it = { track, box, bar: box.classList.contains('paper-figure') ? 128 : 72, api: scene.init(svg), now: 0, goal: 1 };
       apply(it, reducedMotion ? 1 : 0);
@@ -744,53 +761,149 @@ function initVisionLetters() {
   start();
 }
 
-/* ── 8. Rail: a line down the left margin for the whole page ───────────── */
+/* ── 8. Rail: the page as a muscle recording down the left margin ───────── */
 function initRail() {
   const rail = document.createElement('div');
   rail.className = 'rail';
   rail.setAttribute('aria-hidden', 'true');
-  rail.innerHTML = '<div class="rail-line"><i class="rail-fill"></i><div class="rail-ticks"></div><b class="rail-dot"><span></span></b></div>';
+  rail.innerHTML = '<canvas></canvas><p class="rail-here"><b></b><span></span></p><span class="rail-name"></span>';
   document.body.append(rail);
-  const [line, fill, ticks, dot] = ['.rail-line', '.rail-fill', '.rail-ticks', '.rail-dot'].map((q) => rail.querySelector(q));
-  const label = dot.firstElementChild;
-  const parts = ['about', 'gaps', 'research', 'prog-measure', 'prog-adapt', 'prog-recover', 'journey', 'vision', 'publications', 'support', 'contact']
-    .map((id) => document.getElementById(id))
-    .filter(Boolean);
-  const outro = document.getElementById('contact');
-  let high = 0;
-  let long = 0;
+  const [canvas, here, name] = ['canvas', '.rail-here', '.rail-name'].map((q) => rail.querySelector(q));
+  const pen = canvas.getContext('2d');
+  const PARTS = [
+    ['top', 'Top', 0.75],
+    ['about', 'Philosophy', 0.8],
+    ['gaps', 'Gaps', 0.7],
+    ['research', 'Research', 1],
+    ['prog-measure', 'Measure', 0.85],
+    ['prog-adapt', 'Build', 0.95],
+    ['prog-recover', 'Test', 0.85],
+    ['journey', 'Journey', 0.75],
+    ['vision', 'Vision', 0.8],
+    ['publications', 'Publications', 0.95],
+    ['support', 'Projects', 0.7],
+    ['contact', 'Contact', 0.85],
+  ].filter(([id]) => document.getElementById(id));
+  const darks = ['contact', 'vision-panel'].map((id) => document.getElementById(id)).filter(Boolean);
+  const STEP = 1.6; // px between two samples of the recording
+  let [wide, high, long, ratio] = [0, 0, 0, 1];
   let marks = [];
+  let wave = []; // the recording itself, -1 … 1
+  let [shown, energy, raf, was] = [-1, 0, 0, 0];
 
   function measure() {
-    high = line.offsetHeight;
+    [wide, high] = [rail.offsetWidth, rail.offsetHeight];
+    if (!high) return;
+    ratio = Math.min(2, window.devicePixelRatio || 1);
+    [canvas.width, canvas.height] = [wide * ratio, high * ratio];
     long = document.documentElement.scrollHeight - window.innerHeight;
-    marks = parts.map((el) => clamp((pageTop(el) - 80) / Math.max(1, long)));
-    ticks.innerHTML = marks.map((v) => `<i style="top:${(v * 100).toFixed(2)}%"></i>`).join('');
+    marks = PARTS.map(([id]) => (id === 'top' ? 0 : clamp((pageTop(document.getElementById(id)) - 80) / Math.max(1, long))));
+    // a quiet hum, and a burst of spikes at the start of every part
+    let seed = 7;
+    const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    wave = Array.from({ length: Math.ceil(high / STEP) + 1 }, (_, i) => {
+      const y = i * STEP;
+      const burst = marks.reduce((most, v, n) => {
+        const d = y - (6 + v * (high - 12)) - 5;
+        return Math.max(most, PARTS[n][2] * Math.exp(-((d / (d < 0 ? 5 : 11)) ** 2)));
+      }, 0);
+      return (i % 2 ? 1 : -1) * (0.05 + 0.07 * rand() + burst * (0.35 + 0.65 * rand()));
+    });
+    shown = -1;
   }
-  const goTo = (y, behavior) => {
-    const r = line.getBoundingClientRect();
-    window.scrollTo({ top: clamp((y - r.top) / r.height) * long, behavior });
-  };
+  const placeOf = (p) => 6 + p * (high - 12);
+  function draw(p) {
+    const mid = wide / 2;
+    const amp = Math.min(24, wide / 2 - 4);
+    const at = placeOf(p);
+    const top = rail.getBoundingClientRect().top;
+    const dark = darks.map((d) => d.getBoundingClientRect()).filter((r) => r.left < mid && r.width);
+    const isDark = (y) => dark.some((r) => y + top > r.top && y + top < r.bottom);
+    pen.setTransform(ratio, 0, 0, ratio, 0, 0);
+    pen.clearRect(0, 0, wide, high);
+    pen.lineJoin = 'round';
+    pen.lineWidth = 1.5;
+    const x = (i) => {
+      const near = Math.exp(-(((i * STEP - at) / 16) ** 2)) * energy; // scrolling makes the muscle fire here
+      return mid + amp * clamp(wave[i] + (i % 2 ? 1 : -1) * near * (0.45 + 0.55 * Math.abs(Math.sin(i * 2.3 + was * 0.05))), -1, 1);
+    };
+    // one stroke for every run of the same colour
+    let tone = '';
+    wave.forEach((_, i) => {
+      const y = i * STEP;
+      const next = y <= at ? (isDark(y) ? '#7fb0f5' : '#1f5fbf') : isDark(y) ? '#4d5b72' : '#b4bdcb';
+      if (next === tone) return pen.lineTo(x(i), y);
+      if (tone) {
+        pen.lineTo(x(i), y);
+        pen.stroke();
+      }
+      tone = next;
+      pen.strokeStyle = next;
+      pen.beginPath();
+      pen.moveTo(x(i), y);
+      return undefined;
+    });
+    pen.stroke();
+    const night = isDark(at);
+    pen.beginPath();
+    pen.arc(mid, at, 9.5, 0, 7);
+    pen.fillStyle = night ? '#0f1524' : '#fff';
+    pen.fill();
+    pen.beginPath();
+    pen.arc(mid, at, 6 + 1.5 * Math.min(1, energy), 0, 7);
+    pen.fillStyle = night ? '#7fb0f5' : '#1f5fbf';
+    pen.fill();
+    rail.classList.toggle('on-dark', night);
+    const n = marks.reduce((k, v, i) => (v <= p + 0.002 ? i : k), 0);
+    const left = Math.round((1 - p) * 100);
+    here.firstElementChild.textContent = PARTS[n][1];
+    here.lastElementChild.textContent = left ? `${left}% left` : 'The end';
+    here.style.transform = `translateY(calc(${at.toFixed(1)}px - 50%))`;
+  }
+  function calmDown() {
+    energy *= 0.9;
+    if (energy < 0.02) energy = 0;
+    draw(shown);
+    raf = energy ? requestAnimationFrame(calmDown) : 0;
+  }
+
+  const nearest = (y) => marks.reduce((k, v, i) => (Math.abs(placeOf(v) - y) < Math.abs(placeOf(marks[k]) - y) ? i : k), 0);
+  const localY = (e) => e.clientY - rail.getBoundingClientRect().top;
   let held = false;
+  const goTo = (y, behavior) => {
+    const n = nearest(y);
+    const p = !held && Math.abs(placeOf(marks[n]) - y) < 14 ? marks[n] : clamp((y - 6) / (high - 12));
+    window.scrollTo({ top: p * long, behavior });
+  };
+  const point = (e) => {
+    const n = nearest(localY(e));
+    name.textContent = PARTS[n][1];
+    name.style.transform = `translateY(calc(${placeOf(marks[n]).toFixed(1)}px - 50%))`;
+    rail.classList.add('is-over');
+  };
   rail.addEventListener('pointerdown', (e) => {
-    held = true;
     rail.setPointerCapture(e.pointerId);
-    goTo(e.clientY, reducedMotion ? 'instant' : 'smooth');
+    goTo(localY(e), reducedMotion ? 'instant' : 'smooth');
+    held = true;
   });
-  rail.addEventListener('pointermove', (e) => held && goTo(e.clientY, 'instant'));
+  rail.addEventListener('pointermove', (e) => {
+    point(e);
+    if (held && e.buttons) goTo(localY(e), 'instant');
+  });
   ['pointerup', 'pointercancel'].forEach((n) => rail.addEventListener(n, () => (held = false)));
+  rail.addEventListener('pointerleave', () => rail.classList.remove('is-over'));
 
   reshaped.push(measure);
   return function update() {
     if (!rail.offsetHeight) return;
-    if (long !== document.documentElement.scrollHeight - window.innerHeight || high !== line.offsetHeight) measure();
+    if (long !== document.documentElement.scrollHeight - window.innerHeight || high !== rail.offsetHeight || wide !== rail.offsetWidth) measure();
     const p = clamp(window.scrollY / Math.max(1, long));
-    fill.style.transform = `scaleY(${p.toFixed(4)})`;
-    dot.style.transform = `translateY(${(p * high).toFixed(1)}px)`;
-    const left = Math.round((1 - p) * 100);
-    label.textContent = left ? `${left}% left` : 'End';
-    [...ticks.children].forEach((el, i) => el.classList.toggle('is-past', marks[i] <= p));
-    rail.classList.toggle('on-dark', outro.getBoundingClientRect().top < line.getBoundingClientRect().top + p * high);
+    if (p === shown) return;
+    if (!reducedMotion && shown >= 0) energy = Math.min(1, energy + Math.abs(window.scrollY - was) / 900);
+    was = window.scrollY;
+    shown = p;
+    draw(p);
+    if (energy && !raf) raf = requestAnimationFrame(calmDown);
   };
 }
 

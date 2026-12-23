@@ -116,6 +116,78 @@ export const drawTail = (o, k, pts, v = 1) => {
   }
 };
 
+/** A picture that is fetched only when the reader comes near (fx.js fills in the address) */
+export const pic = (name, x, y, w, h, more = '') => `<image data-src="assets/figures/people/${name}.webp" x="${x}" y="${y}" width="${w}" height="${h}" ${more}/>`;
+/** Calls back once, when an element is about to come on screen */
+export const whenNear = (el, fn) => {
+  const io = new IntersectionObserver(
+    ([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      fn();
+    },
+    { rootMargin: '1400px 0px' }
+  );
+  io.observe(el);
+};
+/** Loads pictures; ready(images) once every one of them can be drawn */
+export const pictures = (names, ready) =>
+  Promise.all(
+    names.map(
+      (n) =>
+        new Promise((done) => {
+          const im = new Image();
+          im.decoding = 'async';
+          im.onload = im.onerror = () => done(im);
+          im.src = `assets/figures/people/${n}.webp`;
+        })
+    )
+  ).then(ready);
+/** A canvas behind the svg in the same drawing units; paint(ctx, pixels per unit) runs when the size changes */
+export function backdrop(svg, paint) {
+  const { x, y, width: w, height: h } = svg.viewBox.baseVal;
+  const wrap = document.createElement('div');
+  wrap.className = 'fig-stage';
+  const canvas = document.createElement('canvas');
+  canvas.className = 'fig-solid';
+  canvas.setAttribute('aria-hidden', 'true');
+  svg.before(wrap);
+  wrap.append(canvas, svg);
+  const ctx = canvas.getContext('2d');
+  const again = () => {
+    const css = wrap.clientWidth;
+    if (!css) return;
+    const k = (css / w) * Math.min(2.5, window.devicePixelRatio || 1);
+    const [W, H] = [Math.round(w * k), Math.round(h * k)];
+    if (canvas.width !== W || canvas.height !== H) {
+      canvas.width = W;
+      canvas.height = H;
+    }
+    ctx.setTransform(k, 0, 0, k, -x * k, -y * k);
+    paint(ctx, k);
+  };
+  new ResizeObserver(again).observe(wrap);
+  return again;
+}
+/** A soft light in one colour, to be laid over a dark picture */
+const lamps = {};
+export const lamp = (ctx, x, y, r, c, a = 1) => {
+  if (a <= 0.004 || r <= 0) return;
+  let l = lamps[c];
+  if (!l) {
+    l = lamps[c] = document.createElement('canvas');
+    l.width = l.height = 128;
+    const g = l.getContext('2d');
+    const q = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    [[0, 'ff'], [0.12, 'e0'], [0.3, '78'], [0.6, '22'], [1, '00']].forEach(([at, o]) => q.addColorStop(at, c + o));
+    g.fillStyle = q;
+    g.fillRect(0, 0, 128, 128);
+  }
+  ctx.globalAlpha = Math.min(1, a);
+  ctx.drawImage(l, x - r, y - r, r * 2, r * 2);
+  ctx.globalAlpha = 1;
+};
+
 /* ── Planar four-bar: P–E is driven, Q–F follows, E–F is the coupler ───── */
 export const rot = ([x, y], [cx, cy], d) => {
   const [dx, dy, a] = [x - cx, y - cy, rad(d)];

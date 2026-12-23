@@ -8,148 +8,41 @@
  * - Colour separates movements. Red, blue and green are the colours the VR
  *   game itself uses for its three gestures.
  */
-import { ART } from '../data/art.js?v=20261223c';
+import { ART } from '../data/art.js?v=20261223d';
+import { BODY } from '../data/bodies.js?v=20261223d';
+import { loopWide, loopPhone } from './figures-loop.js?v=20261223d';
 import {
-  INK, SEC, MUTED, GRID, BLUE, RED, GREEN, BRAIN, VIVID, TONE,
-  clamp, seg, lin, lerp, rad, f1, esc, set, show, poly, parts, t, TYPE, wrap180, mixer, line, layers, brain, scale, fade, along, draw, player,
-} from './draw.js?v=20261223c';
+  INK, SEC, MUTED, GRID, BLUE, RED, GREEN, VIVID, TONE,
+  clamp, seg, lin, lerp, rad, f1, set, show, poly, parts, t, TYPE, wrap180, mixer, line, layers, brain, scale, fade, along, draw, player, pic, pictures, } from './draw.js?v=20261223d';
 
-/* ══ The movement loop on a person ═══════════════════════════════════════
-   The command leaves the left side of the brain, crosses in the brainstem and
-   runs down the cord and out through the real nerves to the biceps; the sense
-   of the movement comes back from the hand. */
-const L_ = ART.loop;
-const nervous = () => {
-  const [x0, y0, x1] = L_.brain;
-  const k = (x1 - x0) / 137;
-  return `${line(L_.trunk, TONE.nerveL, 0.9)}${line(L_.left, TONE.nerveL, 1.2)}${L_.muscles.map(([d, f]) => line(d, TONE.musL, 0.9, TONE.mus) + line(f, TONE.musL, 0.6)).join('')}${line(L_.fine, TONE.nerveL, 0.8)}
-    <g data-k="bi">${line(L_.tend, TONE.tenL, 1, TONE.ten)}${line(L_.belly, TONE.biL, 1.5, TONE.bi)}${line(L_.bfib, TONE.biL, 0.9, 'none', 'stroke-opacity="0.7"')}</g>
-    ${line(L_.main, TONE.nerve, 1.9)}${line(L_.roots, '#c79d38', 0.9)}${line(L_.ganglia, TONE.cordL, 0.9, '#ecd08a')}
-    ${line(L_.cereb, '#93a5c0', 1, '#e9eff7')}${line(L_.cns, TONE.cordL, 1.2, TONE.cord)}${line(L_.fissure, '#cba550', 0.9)}
-    ${brain(ART.brainF, `translate(${f1((x0 + L_.brain[2]) / 2)} ${f1(y0 + 57 * k)}) scale(${k.toFixed(3)})`)}`;
-};
-const loopArt = (id) => `<defs>${fade(`lf${id}`, 0, 560, 0, 640, [-10, -10, 1100, 660])}${fade(`lr${id}`, id === 'w' ? 680 : 770, 0, id === 'w' ? 800 : 905, 0, [-10, -10, 1100, 660])}</defs>
-  <g mask="url(#lf${id})"><g mask="url(#lr${id})">${line(L_.body, TONE.line, 1.8, TONE.body)}${line(L_.jaw, TONE.line, 1.3)}${line(L_.spine, TONE.boneL, 1, TONE.bone)}${nervous()}</g></g>
-  <path data-k="back" pathLength="1" d="${L_.sense}" fill="none" stroke="${GREEN}" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/>
-  <path data-k="out" pathLength="1" d="${L_.motor}" fill="none" stroke="${BLUE}" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/>
-  <path data-k="reflex" d="${L_.reflex}" fill="none" stroke="${RED}" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 10"/>
-  <circle data-k="spark" cx="${L_.pts.mot0[0]}" cy="${L_.pts.mot0[1]}" r="9" fill="${BLUE}" stroke="#fff" stroke-width="2.500"/>
-  <circle data-k="cord" cx="${L_.pts.cord[0]}" cy="${L_.pts.cord[1]}" r="13" fill="none" stroke="${RED}" stroke-width="3.500"/>
-  <g data-k="wave" fill="none" stroke="${INK}" stroke-width="3.500" stroke-linecap="round"><path d="M228 96Q240 112 238 134"/><path d="M244 82Q262 108 257 140"/></g>
-  <circle data-k="dot" r="8.500" stroke="#fff" stroke-width="3"/>`;
 /** The belly shortens toward the shoulder and thickens */
 const contract = ([[ax, ay], [bx, by]], f, thick = 0.16, short = 0.045) => {
   const a = Math.atan2(by - ay, bx - ax);
   const d = (a * 180) / Math.PI;
   return `translate(${f1(bx)} ${f1(by)}) rotate(${d.toFixed(2)}) scale(${(1 - short * f).toFixed(3)} ${(1 + thick * f).toFixed(3)}) rotate(${(-d).toFixed(2)}) translate(${f1(-bx)} ${f1(-by)})`;
 };
-function initLoopArt(svg) {
-  const k = parts(svg);
-  const keys = Object.fromEntries([...(svg.parentElement?.querySelectorAll('.loop-key li') || [])].map((li) => [li.dataset.line, li]));
-  const outAt = along(k.out);
-  const backAt = along(k.back);
-  return {
-    scroll(p) {
-      const go = seg(p, 0.03, 0.36);
-      const flex = seg(p, 0.34, 0.46);
-      const ret = seg(p, 0.48, 0.8);
-      const reflex = seg(p, 0.85, 0.94);
-      draw(k.out, go);
-      draw(k.back, ret);
-      const calm = 1 - 0.75 * reflex;
-      k.out.setAttribute('stroke-opacity', calm.toFixed(2));
-      k.back.setAttribute('stroke-opacity', calm.toFixed(2));
-      show(k.wave, flex);
-      show(k.spark, p > 0.01 ? 1 : 0.35);
-      show(k.reflex, reflex);
-      k.reflex.setAttribute('stroke-dashoffset', f1(-p * 420));
-      show(k.cord, reflex);
-      if (k.rl) show(k.rl, reflex);
-      k.bi.setAttribute('transform', contract(L_.bax, flex - 0.5 * seg(p, 0.6, 0.75) + 0.5 * reflex));
-      const q = ret > 0 ? backAt(ret) : outAt(go);
-      set(k.dot, { cx: f1(q.x), cy: f1(q.y), fill: ret > 0 ? GREEN : BLUE });
-      show(k.dot, p > 0.02 && ret < 1 ? 1 : 0);
-      // the key beside the picture lights up line by line
-      Object.entries({ out: go > 0.02, back: ret > 0.02, reflex: reflex > 0.1 }).forEach(([n, v]) => keys[n]?.classList.toggle('is-on', v));
-      // each place lights up as the signal gets there
-      const on = { brain: p > 0.01, cord: go > 0.42, nerve: go > 0.6, muscle: flex > 0.3, move: flex > 0.8, sense: ret > 0.05 };
-      Object.entries(on).forEach(([n, v]) => k[`n-${n}`]?.classList.toggle('is-on', v));
-    },
-  };
-}
-const loopWide = {
-  body(nodes) {
-    // name position, text side, leader line from the body to the label
-    const L = {
-      brain: [790, 54, 'start', [676, 66, 778, 48]],
-      cord: [790, 150, 'start', [628, 206, 778, 146]],
-      nerve: [388, 186, 'middle', [508, 316, 430, 228]],
-      muscle: [352, 566, 'middle', [322, 398, 346, 540]],
-      move: [282, 66, 'start', null],
-      sense: [4, 396, 'start', [160, 272, 74, 370]],
-    };
-    const label = (n) => {
-      const [x, y, a, l] = L[n.at];
-      return `<g data-k="n-${n.at}" class="bl-tag">${l ? `<path d="M${l[0]} ${l[1]}L${l[2]} ${l[3]}" stroke="#aeb8c7" stroke-width="1.500"/><circle cx="${l[0]}" cy="${l[1]}" r="3.500" fill="#6b7280"/>` : ''}
-        <text x="${x}" y="${y}" text-anchor="${a}" class="bl-name">${esc(n.name)}</text>${n.acts
-          .map(
-            (c, i) =>
-              `<a href="#${c.id}" data-jump="${c.id}"><text x="${x}" y="${y + 30 + i * 27}" text-anchor="${a}" class="bl-act"><tspan class="bl-verb">${esc(
-                c.verb
-              )}</tspan> ${esc(c.what)}</text></a>`
-          )
-          .join('')}</g>`;
-    };
-    return `${loopArt('w')}${t(486, 402, 'Stretch reflex', { c: RED, w: 600, halo: true, k: 'rl' })}${nodes.map(label).join('')}`;
-  },
-  init: initLoopArt,
-};
-const loopPhone = {
-  body(nodes) {
-    const L = {
-      brain: [284, 34, 'start'],
-      cord: [342, 112, 'end'],
-      nerve: [136, 104, 'middle'],
-      muscle: [150, 280, 'middle'],
-      move: [76, 34, 'start'],
-      sense: [0, 280, 'start'],
-    };
-    return `<g transform="translate(-43 8) scale(0.45)">${loopArt('p')}</g><path d="M150 112L186 148M148 264L104 190M26 264L30 134M286 38L262 38" stroke="#aeb8c7" stroke-width="1.200" fill="none"/>${nodes
-      .map(
-        (n) =>
-          `<text data-k="n-${n.at}" x="${L[n.at][0]}" y="${L[n.at][1]}" text-anchor="${L[n.at][2]}" class="bl-name bl-tag" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${esc(n.name)}</text>`
-      )
-      .join('')}`;
-  },
-  init: initLoopArt,
-};
-
 /* ══ Measure 1. Tendon tap ═══════════════════════════════════════════════
    Setup after Bae 2025, Fig. 1 and Yang 2026, Fig. 1: seated, forearm in a cast
    that begins just past the elbow crease; a linear motor on a stage presses its
-   tip on the biceps tendon in that crease, then taps. No reflex until 13.8 mm,
-   as in Bae 2025, Fig. 3. The signals are schematic. Scrolling picks the depth;
-   each depth then plays as one short clip. */
-const T_ = ART.tap;
+   tip on the biceps tendon in that crease, then taps. The order of events after
+   Bae 2025, Fig. 2: the tap (4 ms), the muscle's electrical answer about 20 ms
+   later, and only then the force that pushes the tip back. Signals are schematic.
+   Scrolling picks the depth; each depth then plays as one short clip. */
+const T_ = BODY.tap;
 const TAPS = [
   [0, 0],
   [4, 0],
   [8, 0],
-  [12, 0],
-  [16, 0.55],
+  [12, 0.3],
+  [16, 0.62],
   [20, 1],
 ];
-const START = 13.8;
-const TIP = [224, 327]; // the elbow crease
+const START = 12;
+const TIP = [231, 314]; // the elbow crease
 const TILT = 48; // degrees above the forearm
 const PUSH = [-Math.cos(rad(TILT)), Math.sin(rad(TILT))];
 const PX_MM = 0.64; // drawing px per mm in the large view
-const mannequin = (o, id, y0, y1) => {
-  const [a, b, c, d] = o.earbox;
-  const [w, h] = [c - a, d - b];
-  const e = (u, v) => `${f1(a + w * u)} ${f1(b + h * v)}`;
-  return `<g mask="url(#${id})">${line(o.torso, TONE.line, 1.6, TONE.body)}${line(`M${e(0.9, 0.42)}C${e(1.05, -0.05)} ${e(0.05, -0.12)} ${e(0, 0.38)}C${e(0, 0.66)} ${e(0.3, 1.02)} ${e(0.62, 1)}C${e(0.86, 0.97)} ${e(0.74, 0.72)} ${e(0.88, 0.6)}`, TONE.line, 1.3)}`;
-};
+const [EMGC, FORCEC] = ['#c26a00', '#7a4fc4']; // each sensor and its recording share a colour
 // inside the spinal cord, seen from above: back of the body to the left
 const C_IN = 'M80 172C80 158 78 150 66 146C50 142 38 134 38 122C38 112 46 108 54 106C66 103 80 104 90 108';
 const C_OUT = 'M94 110C104 114 108 124 104 134C100 144 90 148 86 156L86 172';
@@ -158,21 +51,23 @@ const METAL = ['#ffffff', '#e4eaf2', '#cbd5e2', INK];
 const STEEL = ['#eef2f8', '#d3dce8', '#b4c0d0', INK];
 const TAPPER = {
   fix: { stage: METAL, micro: STEEL },
-  rod: { neck: METAL, sensor: ['#a5ddd3', '#8ecfc3', '#6fb8aa', INK], head: ['#59667a', '#414b5c', '#2b3341', INK] },
+  rod: { neck: METAL, sensor: ['#a98bdc', '#8d68cd', FORCEC, INK], head: ['#59667a', '#414b5c', '#2b3341', INK] },
   mot: { carr: STEEL, flange: ['#cfdbee', '#afc0dc', '#8ea4c6', INK], stator: METAL },
 };
 const tapperPart = (g) => `<g data-k="${g}">${Object.entries(TAPPER[g]).map(([n, c]) => layers(ART.tapper[g][n], c)).join('')}</g>`;
-/* one clip, in seconds: press in, tap, up the nerve, through the cord, back, contract */
-const BEAT = { press: [0.05, 0.6], tap: [0.75, 0.87], up: [0.87, 1.3], in: [1.3, 1.62], out: [1.62, 1.82], down: [1.82, 2.1], pull: [2.1, 2.35], ease: [2.75, 3.3] };
-const CLIP = [2.3, 3.4]; // without and with a reflex
-const EMG = [10, 550, 538]; // left, right, baseline of the recording
-const EMG_TAP = 96;
-const EMG_REF = 372;
-const stepX = (i) => 40 + i * 94;
-const STEP_Y = 625; // the row of depths
+/* one clip, in seconds: press in, tap, up the nerve, through the cord, back, the muscle fires, then pulls */
+const BEAT = { press: [0.05, 0.6], tap: [0.75, 0.87], up: [0.87, 1.3], in: [1.3, 1.6], out: [1.6, 1.8], down: [1.8, 2.08], fire: [2.08, 2.75], pull: [2.32, 2.62], ease: [2.95, 3.6] };
+const CLIP = [2.3, 3.7]; // without and with a reflex
+const REC = { x0: 10, x1: 550, emg: 520, force: 604, tap: 96 }; // the two recordings
+/** where the pen is on the paper, s seconds in; slow motion, so the paper runs evenly after the tap */
+const penAt = (s) => (s < BEAT.tap[1] ? lerp(REC.x0, REC.tap + 10, lin(s, 0.05, BEAT.tap[1])) : lerp(REC.tap + 10, REC.x1, lin(s, BEAT.tap[1], 3.6)));
+const FIRE_X = penAt(BEAT.fire[0]);
+const PULL_X = penAt(BEAT.pull[0]);
+const stepX = (i) => 44 + i * 93;
+const STEP_Y = 690; // the row of depths
 const tap = {
   body() {
-    const cordBox = `<g transform="translate(206 8)"><clipPath id="cb"><rect x="1" y="1" width="164" height="168" rx="15"/></clipPath><rect width="166" height="170" rx="16" fill="#fff" stroke="${GRID}" stroke-width="2"/>
+    const cordBox = `<g transform="translate(212 8)"><clipPath id="cb"><rect x="1" y="1" width="164" height="168" rx="15"/></clipPath><rect width="166" height="170" rx="16" fill="#fff" stroke="${GRID}" stroke-width="2"/>
       <g clip-path="url(#cb)">
         <path d="M112 44C140 26 176 40 176 85C176 130 140 144 112 126C104 112 104 58 112 44Z" fill="#f1f4f9" stroke="#c3cddb" stroke-width="1.500"/>
         <path d="M112 44C92 26 66 26 52 40C40 52 20 66 -6 72V98C20 104 38 116 46 128M112 126C104 134 100 138 96 140" fill="none" stroke="#c3cddb" stroke-width="7" stroke-linejoin="round"/><path d="M112 44C92 26 66 26 52 40C40 52 20 66 -6 72V98C20 104 38 116 46 128" fill="none" stroke="#f1f4f9" stroke-width="4"/>
@@ -185,61 +80,69 @@ const tap = {
         <circle data-k="csig" r="5.500" stroke="#fff" stroke-width="2"/>
       </g>${t(12, 24, 'Spinal cord', { a: 'start', size: 16, halo: true })}</g>`;
     // zoom window: skin, tendon and bone under the tip; 4.6 px per mm
-    const zoom = `<g transform="translate(384 8)"><clipPath id="zc"><rect x="1" y="1" width="168" height="168" rx="15"/></clipPath><rect width="170" height="170" rx="16" fill="#fff" stroke="${GRID}" stroke-width="2"/>
+    const zoom = `<g transform="translate(388 8)"><clipPath id="zc"><rect x="1" y="1" width="168" height="168" rx="15"/></clipPath><rect width="170" height="170" rx="16" fill="#fff" stroke="${GRID}" stroke-width="2"/>
       <g clip-path="url(#zc)">
         <path data-k="flesh" fill="#f7e9e2"/><path data-k="fat" fill="none" stroke="#f0dcbf" stroke-width="7"/><path data-k="skin" fill="none" stroke="#8a6a5c" stroke-width="2.500"/>
         <path data-k="cordz" fill="none" stroke="${TONE.tenL}" stroke-width="17"/><path data-k="tendz" fill="none" stroke="${TONE.ten}" stroke-width="13.500"/><path data-k="fib1" fill="none" stroke="#d6c3a5" stroke-width="1.200"/><path data-k="fib2" fill="none" stroke="#d6c3a5" stroke-width="1.200"/>
         <path d="M-4 158C30 148 104 146 174 156V180H-4Z" fill="#fff" stroke="#8fa0b8" stroke-width="2"/>
         <path data-k="headz" d="M65 -190V-12A12 12 0 0 0 89 -12V-190Z" fill="#414b5c" stroke="${INK}" stroke-width="2"/>
       </g>
-      <path d="M118 ${f1(44 + START * 4.6)}H168" stroke="${RED}" stroke-width="1.500" stroke-dasharray="3 3"/>
       ${TAPS.map(([m]) => `<path d="M134 ${f1(44 + m * 4.6)}H141" stroke="${SEC}" stroke-width="1.500"/>${t(145, f1(49 + m * 4.6), m, { a: 'start', size: 13.500, fixed: true })}`).join('')}
       <path data-k="ptr" d="M130 0L121 -5V5Z" fill="${INK}"/>
       ${t(12, 24, 'Skin', { a: 'start', size: 16 })}${t(12, 133, 'Tendon', { a: 'start', size: 16, halo: true })}${t(12, 166, 'Bone', { a: 'start', size: 16, halo: true })}${t(164, 24, 'mm', { a: 'end', size: 14 })}
     </g>`;
     const [cx, cy] = T_.cordpt;
-    const [x0, x1, y0] = EMG;
-    const key = (y, c, k, a, b) => `<g data-k="${k}"><path d="M8 ${y - 5}H34" stroke="${c}" stroke-width="4" stroke-linecap="round"/><text x="44" y="${y}" font-size="${f1(15.5 * TYPE)}" font-weight="500" fill="${SEC}"><tspan font-weight="700" fill="${c}">${a}</tspan> ${b}</text></g>`;
-    return `<defs>${fade('tf', 0, 372, 0, 424, [-10, -10, 580, 520])}</defs>
-      ${mannequin(T_, 'tf')}${line(T_.arm, 'none', 0, TONE.body)}${line(T_.spine, TONE.boneL, 1, TONE.bone)}${line(T_.cns, TONE.cordL, 1.1, TONE.cord)}</g>
-      <rect x="336" y="262" width="10" height="128" fill="#fff" stroke="${INK}" stroke-width="1.500"/><rect x="329" y="256" width="24" height="16" rx="4" fill="#414b5c" stroke="${INK}" stroke-width="1.500"/>
-      ${line(T_.armline, TONE.line, 1.6)}<path data-k="dent" fill="#fff"/><path data-k="dentl" fill="none" stroke="${TONE.line}" stroke-width="1.600" stroke-linecap="round"/>
-      ${line(T_.bones, TONE.boneL, 1, TONE.bone)}${T_.muscles.map(([d, f]) => line(d, TONE.musL, 0.9, TONE.mus) + line(f, TONE.musL, 0.6)).join('')}${line(T_.main, TONE.nerve, 1.5)}
-      ${line(T_.tprox, TONE.tenL, 1.1, TONE.ten)}<path data-k="tendA" fill="none" stroke="${TONE.tenL}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path data-k="tendB" fill="none" stroke="${TONE.ten}" stroke-width="4.800" stroke-linecap="round" stroke-linejoin="round"/>
-      <g data-k="bi">${line(T_.belly, TONE.biL, 1.5, TONE.bi)}${line(T_.bfib, TONE.biL, 0.9, 'none', 'stroke-opacity="0.7"')}</g>
-      <path data-k="up" pathLength="1" d="${T_.nerve}" fill="none" stroke="${GREEN}" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/><path data-k="down" pathLength="1" d="${T_.nerve2}" fill="none" stroke="${BLUE}" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>
-      <g fill="#dff3e6" stroke="${GREEN}" stroke-width="1.800"><rect x="-6" y="-4" width="12" height="7" rx="2.500" transform="translate(188 259) rotate(60)"/><rect x="-6" y="-4" width="12" height="7" rx="2.500" transform="translate(197 275) rotate(62)"/></g>
+    const { x0, x1, emg, force } = REC;
+    const [bx, by, bx1, by1] = T_.box;
+    const key = (y, c, k, a, b) => `<g data-k="${k}"><path d="M150 ${y - 5}H176" stroke="${c}" stroke-width="4" stroke-linecap="round"/><text x="186" y="${y}" font-size="${f1(15 * TYPE)}" font-weight="500" fill="${SEC}"><tspan font-weight="700" fill="${c}">${a}</tspan> ${b}</text></g>`;
+    const pad = `translate(${T_.emg[0] - 1} ${T_.emg[1] + 2}) rotate(${f1((Math.atan2(T_.emgdir[1], T_.emgdir[0]) * 180) / Math.PI)})`;
+    return `${pic('tap', 0, 0, 560, 470)}
+      <path data-k="tendA" fill="none" stroke="${TONE.tenL}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path data-k="tendB" fill="none" stroke="${TONE.ten}" stroke-width="4.800" stroke-linecap="round" stroke-linejoin="round"/>
+      <g data-k="bi">${pic('tap-bi', bx, by, bx1 - bx, by1 - by)}<path data-k="hot" d="M${T_.belly.slice(2, 8).map((q) => q.join(' ')).join('L')}" fill="none" stroke="${RED}" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" opacity="0"/></g>
+      <path data-k="up" pathLength="1" d="${T_.nerve}" fill="none" stroke="${GREEN}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path data-k="down" pathLength="1" d="${T_.nerve2}" fill="none" stroke="${BLUE}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle data-k="halo" cx="${T_.emg[0]}" cy="${T_.emg[1]}" r="26" fill="${EMGC}" opacity="0"/><path data-k="wireE" d="M${T_.emg[0] + 12} ${T_.emg[1] - 6}C236 226 262 232 268 246" fill="none" stroke="${EMGC}" stroke-width="2.200" stroke-linecap="round"/>
+      <g transform="${pad}"><rect x="-17" y="-6" width="34" height="12" rx="5" fill="#ffd9a6" stroke="${EMGC}" stroke-width="2.200"/><circle cx="-7.500" r="2.500" fill="${EMGC}"/><circle cx="7.500" r="2.500" fill="${EMGC}"/></g>${t(274, 243, 'EMG', { a: 'start', size: 15.500, c: EMGC, w: 700, halo: true })}
       <g transform="translate(${TIP[0]} ${TIP[1]})">${tapperPart('fix')}</g>
-      ${line(T_.cast, '#1f3f7a', 1.6, '#5f8bd8')}${line(T_.rims, '#8fa0b8', 1.3, '#fff')}
-      <g stroke="${INK}" stroke-width="1.500" stroke-linejoin="round"><rect x="222" y="386" width="262" height="8" rx="2" fill="#fff"/><rect x="376" y="312" width="17" height="75" rx="5" fill="#8ecfc3"/><rect x="378" y="303" width="13" height="10" rx="2.500" fill="#414b5c"/></g>
+      <circle data-k="halof" cx="${TIP[0] + 24}" cy="${TIP[1] - 27}" r="24" fill="${FORCEC}" opacity="0"/>
       <g transform="translate(${TIP[0]} ${TIP[1]})">${tapperPart('rod')}${tapperPart('mot')}</g>
-      <path d="M${f1(cx + 8)} ${f1(cy)}H206" fill="none" stroke="#8a93a3" stroke-width="1.500"/><circle cx="${f1(cx)}" cy="${f1(cy)}" r="8.500" fill="none" stroke="#5b6470" stroke-width="1.800"/>
-      <circle data-k="sig" r="6" stroke="#fff" stroke-width="2.500"/>
+      <path d="M${f1(cx + 8)} ${f1(cy)}H212" fill="none" stroke="#8a93a3" stroke-width="1.500"/><circle cx="${f1(cx)}" cy="${f1(cy)}" r="8.500" fill="none" stroke="#5b6470" stroke-width="1.800"/>
+      <circle data-k="sig" r="6.500" stroke="#fff" stroke-width="2.500"/>
       ${cordBox}${zoom}
-      ${t(330, 358, 'Cast', { c: '#fff', w: 600, size: 16 })}${t(392, 204, 'Linear motor', { a: 'start' })}
-      ${t(552, 258, '', { a: 'end', size: 26, w: 700, c: INK, k: 'mm' })}${t(552, 284, '', { a: 'end', size: 19, w: 700, k: 'say' })}
-      ${key(425, GREEN, 'kup', 'Stretch signal', 'from the muscle, up to the spinal cord')}${key(449, BLUE, 'kdown', 'Answer', 'from the spinal cord, back to the muscle')}
-      ${t(x0, 479, 'EMG, the electrical signal of the biceps', { a: 'start', size: 15.500 })}
-      <path d="M${x0} ${y0}H${x1}" stroke="${GRID}" stroke-width="1.500"/><g data-k="tapped"><path d="M${EMG_TAP} ${y0 - 36}V${y0 + 36}" stroke="${INK}" stroke-width="1.500" stroke-dasharray="3 4"/>${t(EMG_TAP + 7, y0 - 23, 'tap', { a: 'start', size: 15, c: INK, w: 600 })}</g>
-      <path data-k="emg" fill="none" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/><g data-k="burst">${t(EMG_REF + 56, y0 - 24, 'reflex', { a: 'start', size: 17, c: RED, w: 700 })}</g>
-      <path d="M${stepX(0)} ${STEP_Y}H${stepX(5)}" stroke="${GRID}" stroke-width="3"/><path d="M${f1(stepX(START / 4))} ${STEP_Y - 11}V${STEP_Y + 11}" stroke="${RED}" stroke-width="2" stroke-dasharray="3 3"/>${t(f1(stepX(START / 4)), STEP_Y - 18, 'the reflex starts here', { size: 14, c: RED, w: 600 })}
-      ${TAPS.map(([mm], i) => `<circle data-k="c${i}" cx="${stepX(i)}" cy="${STEP_Y}" r="8" stroke-width="2.500"/>${t(stepX(i), STEP_Y + 30, i === 5 ? `${mm} mm` : mm, { size: 16, k: `w${i}` })}`).join('')}`;
+      ${t(348, 354, 'Cast', { c: '#fff', w: 600, size: 16 })}${t(400, 204, 'Linear motor', { a: 'start' })}<path d="M${TIP[0] + 32} ${TIP[1] - 22}L302 296" stroke="${FORCEC}" stroke-width="2" stroke-linecap="round"/>${t(306, 302, 'Force sensor', { a: 'start', size: 15.500, c: FORCEC, w: 700, halo: true })}
+      ${t(556, 242, '', { a: 'end', size: 26, w: 700, c: INK, k: 'mm', halo: true })}${t(556, 268, '', { a: 'end', size: 18, w: 700, k: 'say', halo: true })}
+      ${key(414, GREEN, 'kup', 'Stretch signal', 'up to the spinal cord')}${key(437, BLUE, 'kdown', 'Answer', 'back to the muscle')}
+      ${t(x0, 478, 'EMG', { a: 'start', size: 16, c: EMGC, w: 700 })}${t(x0 + 48 * TYPE, 478, 'the muscle’s electrical signal', { a: 'start', size: 15 })}
+      ${t(x0, 566, 'Force', { a: 'start', size: 16, c: FORCEC, w: 700 })}${t(x0 + 54 * TYPE, 566, 'on the tip, felt by the sensor behind it', { a: 'start', size: 15 })}
+      <path d="M${x0} ${emg}H${x1}M${x0} ${force + 14}H${x1}" stroke="${GRID}" stroke-width="1.500"/>
+      <g data-k="tapped"><path d="M${REC.tap} ${emg - 30}V${force + 18}" stroke="${INK}" stroke-width="1.500" stroke-dasharray="3 4"/>${t(REC.tap + 7, emg - 18, 'tap', { a: 'start', size: 15, c: INK, w: 600 })}</g>
+      <path data-k="emg" fill="none" stroke="${EMGC}" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/><path data-k="frc" fill="none" stroke="${FORCEC}" stroke-width="2.800" stroke-linejoin="round" stroke-linecap="round"/>
+      <g data-k="first">${t(556, 478, '1. The muscle fires', { a: 'end', size: 15.500, c: EMGC, w: 700, halo: true })}</g><g data-k="then">${t(556, 566, '2. Then it pulls', { a: 'end', size: 15.500, c: FORCEC, w: 700, halo: true })}</g>
+      <path d="M${stepX(0)} ${STEP_Y}H${stepX(5)}" stroke="${GRID}" stroke-width="3"/>
+      ${TAPS.map(([mm], i) => `<rect data-k="be${i}" x="${stepX(i) - 13}" width="11" rx="2.500" fill="${EMGC}"/><rect data-k="bf${i}" x="${stepX(i) + 2}" width="11" rx="2.500" fill="${FORCEC}"/><circle data-k="c${i}" cx="${stepX(i)}" cy="${STEP_Y}" r="8" stroke-width="2.500"/>${t(stepX(i), STEP_Y + 29, i === 5 ? `${mm} mm` : mm, { size: 16, k: `w${i}` })}`).join('')}`;
   },
   init(svg) {
     const k = parts(svg);
     const [upAt, downAt, cinAt, coutAt] = [along(k.up), along(k.down), along(k.cin), along(k.cout)];
-    const [, low] = T_.bax; // lower end of the belly
-    const [x0, x1, y0] = EMG;
-    // the recording for each depth: quiet, a blip at the tap, and a burst if the reflex fires
-    const wave = TAPS.map(([, r], n) => {
-      const out = [];
+    const low = T_.belly[8]; // lower end of the muscle
+    const high = T_.belly[0];
+    const { x0, x1, emg, force } = REC;
+    /* the two recordings for each depth. EMG: quiet, a blip at the tap, a burst if the reflex fires.
+       Force: it rises while the tip presses in, jumps at the tap, and swells a moment after the burst */
+    const waves = TAPS.map(([mm, r], n) => {
+      const [e, f] = [[], []];
+      const from = n ? TAPS[n - 1][0] : 0;
       for (let x = x0; x <= x1; x += 2) {
         const hum = 1.1 * Math.sin(x * 1.7 + n) * Math.sin(x * 0.63 + 2 * n);
-        const blip = 8 * Math.exp(-(((x - EMG_TAP - 5) / 4) ** 2)) * Math.sin((x - EMG_TAP) * 0.9);
-        const env = 55 * r ** 0.7 * Math.exp(-(((x - EMG_REF) / 30) ** 2));
-        out.push([x, y0 + hum + blip + env * Math.sin(x * 0.92) * (0.72 + 0.28 * Math.sin(x * 0.37))]);
+        const blip = 7 * Math.exp(-(((x - REC.tap - 5) / 4) ** 2)) * Math.sin((x - REC.tap) * 0.9);
+        const u = (x - FIRE_X) / 26;
+        const burst = u > 0 ? 31 * r ** 0.75 * u * Math.exp(1 - u) : 0;
+        e.push([x, emg + hum + blip - burst * Math.sin(x * 1.05) * (0.74 + 0.26 * Math.sin(x * 0.37))]);
+        const v = (x - PULL_X) / 46;
+        const push = v > 0 ? 34 * r * (v * Math.exp(1 - v)) ** 1.5 : 0;
+        const hold = 0.62 * lerp(from, mm, lin(x, x0 + 4, REC.tap - 26));
+        f.push([x, force + 12 - hold - 17 * Math.exp(-(((x - REC.tap - 4) / 3.6) ** 2)) - push + 0.4 * Math.sin(x * 0.8 + n)]);
       }
-      return out;
+      return [e, f];
     });
     let level = -1; // which depth is shown
     let from = 0; // the depth the tip comes from
@@ -253,26 +156,23 @@ const tap = {
       const hit = Math.sin(Math.PI * q(BEAT.tap)) ** 2; // the quick tap
       const [up, cin] = [q(BEAT.up), q(BEAT.in)];
       const [cout, down] = r ? [q(BEAT.out), q(BEAT.down)] : [0, 0];
-      const pull = r ? Math.sin((Math.PI / 2) * q(BEAT.pull)) * (1 - 0.85 * seg(s, ...BEAT.ease)) * lerp(0.6, 1, r) : 0;
+      const fire = r ? Math.sin(Math.PI * q(BEAT.fire)) ** 0.7 * lerp(0.5, 1, r) : 0;
+      const pull = r ? Math.sin((Math.PI / 2) * q(BEAT.pull)) * (1 - 0.9 * seg(s, ...BEAT.ease)) * r ** 0.8 : 0;
       const wait = level < 0 ? 8 : 0; // before the first tap the tip waits above the skin
-      const d = depth * PX_MM + hit * 3.5 - pull * 5 - wait;
-      const push = depth * PX_MM - wait;
+      const d = depth * PX_MM + hit * 3.5 - pull * 7.5 - wait;
+      const push = depth * PX_MM - wait - pull * 1.2;
       k.mot.setAttribute('transform', `translate(${f1(PUSH[0] * push)} ${f1(PUSH[1] * push)})`);
       k.rod.setAttribute('transform', `translate(${f1(PUSH[0] * d)} ${f1(PUSH[1] * d)})`);
       const end = [TIP[0] + PUSH[0] * Math.max(0, d), TIP[1] + PUSH[1] * Math.max(0, d)]; // where the skin meets the tip
 
-      // the skin gives way under the tip
-      const dl = `M213 324Q${f1(lerp(214, end[0] - 4, 0.7))} ${f1(end[1] - 3)} ${f1(end[0])} ${f1(end[1])}Q${f1(end[0] + 7)} ${f1(end[1] - 1)} 241 325`;
-      k.dentl.setAttribute('d', dl);
-      k.dent.setAttribute('d', `${dl}L241 314L212 312Z`);
-
       // muscle to forearm: the tendon bends around the tip
-      k.bi.setAttribute('transform', contract([low, T_.bax[0]], pull, 0.15, 0.05));
-      const a = [lerp(low[0], T_.bax[0][0], 0.05 * pull) - 2, lerp(low[1], T_.bax[0][1], 0.05 * pull) - 3];
+      k.bi.setAttribute('transform', contract([low, high], pull, 0.2, 0.06));
+      k.hot.setAttribute('opacity', f1(fire * 0.55));
+      const a = [lerp(low[0], high[0], 0.06 * pull) - 9, lerp(low[1], high[1], 0.06 * pull) - 10];
       const at = [end[0] + PUSH[0] * 3.5, end[1] + PUSH[1] * 3.5];
       const sag = clamp((d - 1) / 5);
-      const mid = [lerp(226, at[0], sag), lerp(340, Math.max(340, at[1]), sag)];
-      const cord = `M${f1(a[0])} ${f1(a[1])}Q${f1(mid[0] - 3)} ${f1(mid[1] - 2)} ${f1(mid[0])} ${f1(mid[1])}Q${f1(mid[0] + 5)} ${f1(mid[1] + 3)} 256 354`;
+      const mid = [lerp(236, at[0] + 2, sag), lerp(334, Math.max(334, at[1]), sag)];
+      const cord = `M${f1(a[0])} ${f1(a[1])}Q${f1(mid[0] - 6)} ${f1(mid[1] - 3)} ${f1(mid[0])} ${f1(mid[1])}Q${f1(mid[0] + 7)} ${f1(mid[1] + 3)} 263 340`;
       k.tendA.setAttribute('d', cord);
       k.tendB.setAttribute('d', cord);
 
@@ -292,12 +192,15 @@ const tap = {
       set(k.csig, { cx: f1(c.x), cy: f1(c.y), fill: cout > 0 ? BLUE : GREEN });
       show(k.csig, (cin > 0 && cin < 1) || (cout > 0 && cout < 1) ? 1 : 0);
       k.syn.setAttribute('fill', r && cin >= 1 ? RED : '#fff');
-      k.flash.setAttribute('opacity', f1(r ? 0.3 * Math.sin(Math.PI * lin(s, 1.55, 1.95)) : 0));
+      k.flash.setAttribute('opacity', f1(r ? 0.3 * Math.sin(Math.PI * lin(s, 1.52, 1.95)) : 0));
       show(k.kup, up > 0 ? 1 : 0.4);
       show(k.kdown, down > 0 ? 1 : 0.4);
+      // the sensors light up when they pick something up
+      k.halo.setAttribute('opacity', (0.42 * fire).toFixed(2));
+      k.halof.setAttribute('opacity', (0.4 * Math.max(hit, pull)).toFixed(2));
 
       // Zoom window, true to scale
-      const z = 44 + depth * 4.6 + hit * 5 - pull * 9 - (level < 0 ? 26 : 0);
+      const z = 44 + depth * 4.6 + hit * 5 - pull * 13 - (level < 0 ? 26 : 0);
       k.headz.setAttribute('transform', `translate(0 ${f1(z)})`);
       const zs = Math.max(44.5, z);
       const dent = (o) => {
@@ -307,7 +210,7 @@ const tap = {
       k.skin.setAttribute('d', dent(0));
       k.fat.setAttribute('d', dent(5));
       k.flesh.setAttribute('d', `${dent(0)}V190H-6Z`);
-      const tz = Math.max(104 - pull * 7, zs + 13);
+      const tz = Math.max(104 - pull * 9, zs + 13);
       const run = (o) => `M-6 ${104 + o}C30 ${104 + o} 56 ${f1(tz + o)} 77 ${f1(tz + o)}S124 ${104 + o} 176 ${104 + o}`;
       k.cordz.setAttribute('d', run(0));
       k.tendz.setAttribute('d', run(0));
@@ -316,22 +219,29 @@ const tap = {
       k.ptr.setAttribute('transform', `translate(0 ${f1(44 + depth * 4.6)})`);
 
       k.mm.textContent = `${depth.toFixed(0)} mm deep`;
-      const fired = r && s > BEAT.pull[0] + 0.05;
       const quiet = level >= 0 && !r && s > 1.75;
-      k.say.textContent = fired ? 'Reflex' : quiet ? 'No reflex' : '';
+      const fired = r && s > BEAT.fire[0] + 0.05;
+      k.say.textContent = fired ? (mm === START ? 'The reflex starts' : 'A stronger reflex') : quiet ? 'No reflex' : '';
       k.say.setAttribute('fill', fired ? RED : MUTED);
 
-      // The recording runs from the tap on
-      const x = level < 0 ? 0 : s < BEAT.tap[1] ? lerp(x0, EMG_TAP + 14, lin(s, 0.05, BEAT.tap[1])) : s < BEAT.pull[0] ? lerp(EMG_TAP + 14, EMG_REF - 68, lin(s, BEAT.tap[1], BEAT.pull[0])) : lerp(EMG_REF - 68, x1, lin(s, BEAT.pull[0], r ? 3 : 2.3));
+      // The pens run from the tap on
+      const x = level < 0 ? 0 : r ? penAt(s) : lerp(x0, x1, s < BEAT.tap[1] ? (penAt(s) - x0) / (x1 - x0) : lin(s, BEAT.tap[1] - 0.17, 2.3));
       const n = Math.max(0, Math.round((x - x0) / 2));
-      const w = wave[Math.max(0, level)];
-      k.emg.setAttribute('d', n > 1 ? poly(w.slice(0, n + 1)) : '');
-      k.emg.setAttribute('stroke', r && s > BEAT.pull[0] ? RED : INK);
-      show(k.tapped, x > EMG_TAP ? 1 : 0);
-      show(k.burst, fired ? 1 : 0);
+      const [we, wf] = waves[Math.max(0, level)];
+      k.emg.setAttribute('d', n > 1 ? poly(we.slice(0, n + 1)) : '');
+      k.frc.setAttribute('d', n > 1 ? poly(wf.slice(0, n + 1)) : '');
+      show(k.tapped, x > REC.tap ? 1 : 0);
+      show(k.first, fired ? 1 : 0);
+      show(k.then, r && s > BEAT.pull[0] + 0.15 ? 1 : 0);
       TAPS.forEach(([, v], j) => {
         const here = j === level;
-        const past = j < level || (here && s > (v ? BEAT.pull[0] : 1.75));
+        const grown = j < level ? 1 : here ? seg(s, BEAT.fire[0], BEAT.fire[1]) : 0;
+        const grownF = j < level ? 1 : here ? seg(s, BEAT.pull[0], BEAT.pull[1] + 0.2) : 0;
+        [['be', grown], ['bf', grownF]].forEach(([id, g]) => {
+          const h = 40 * v * g;
+          set(k[id + j], { y: f1(STEP_Y - 12 - h), height: f1(h) });
+        });
+        const past = j < level || (here && s > (v ? BEAT.fire[0] : 1.75));
         set(k[`c${j}`], { fill: past ? (v ? RED : '#8a93a3') : '#fff', stroke: here ? INK : past ? (v ? RED : '#8a93a3') : '#b9c3d1', r: here ? 10 : 7 });
         set(k[`w${j}`], { fill: here ? INK : j < level ? SEC : '#98a1af', 'font-weight': here ? 700 : 500 });
       });
@@ -354,7 +264,8 @@ const tap = {
 
 /* ══ Measure 2. Reflex depth — Bae 2025, Table 1, participant S1 ═════════
    Each bar is the tip pressing in until the reflex fires. Below: the clinical
-   test, where a clinician snaps the arm straight and feels for the catch. */
+   test, where a therapist snaps the arm straight and feels for the catch. Both
+   are done at every visit: the depth moves, the score does not. */
 const SPAS = [
   ['Before', 13.78, 13.55, 14.18, 3],
   ['2 h', 17.76, 17.58, 17.93, 3],
@@ -362,21 +273,21 @@ const SPAS = [
   ['6 h', 17.74, 17.12, 18.44, 3],
 ];
 const COLS = [160, 322, 412, 502];
+const SCORE_Y = 374;
 const depthY = (mm) => 106 + mm * 8.9;
-const X_ = ART.exam;
-/* The therapist: blue gloves and white cuffs that fade out. Drawn around a limb that
-   runs along x, with the hand coming from below; 100 units are 10 cm */
-const GLOVE = ['#bcd3f5', '#a3c0ec', '#86a9e0', '#2b4a83'];
-const CUFF = ['#ffffff', '#e6ecf5', '#dbe3ee', '#3c4a63'];
-const cuffFade = CUFF.map((c, i) => `<linearGradient id="ck${i}" gradientUnits="userSpaceOnUse" x1="0" y1="122" x2="0" y2="186"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`).join('');
-const gloved = ([hand, cuff]) => layers(hand, GLOVE) + layers(cuff, CUFF.map((_, i) => `url(#ck${i})`));
+const X_ = BODY.exam;
+const EXAMS = Array.from({ length: X_.n }, (_, i) => `exam-${String(i).padStart(2, '0')}`);
+const GLOVE = '#2f5ba6';
+/* what happens at each step of the scroll: a visit, or the medication; seconds */
+const VISITS = [0, -1, 1, 2, 3];
+const VISIT = 2.9;
 const depth = {
   body() {
     let b = '';
     [4, 8, 12, 16, 20].forEach((mm) => {
       b += `<path d="M96 ${f1(depthY(mm))}H556" stroke="${GRID}" stroke-width="1.300"/>${t(86, f1(depthY(mm) + 6), mm === 20 ? '20 mm' : mm, { a: 'end' })}`;
     });
-    SPAS.forEach(([name, v, lo, hi, score], i) => {
+    SPAS.forEach(([name, v, lo, hi], i) => {
       const x = COLS[i];
       const c = i ? BLUE : INK;
       b += `${t(x, 84, name, { c: INK, w: 600 })}
@@ -384,7 +295,8 @@ const depth = {
         <g data-k="hit${i}"><path d="M${x - 15} ${f1(depthY(v) + 7)}L${x - 21} ${f1(depthY(v) + 13)}M${x} ${f1(depthY(v) + 9)}V${f1(depthY(v) + 18)}M${x + 15} ${f1(depthY(v) + 7)}L${x + 21} ${f1(depthY(v) + 13)}" stroke="${RED}" stroke-width="2.600" stroke-linecap="round"/>
           <path d="M${x + 19} ${f1(depthY(lo) - 1)}h8M${x + 19} ${f1(depthY(hi) - 1)}h8M${x + 23} ${f1(depthY(lo) - 1)}V${f1(depthY(hi) - 1)}" stroke="${c}" stroke-width="1.400"/>
           ${t(x - 13, f1(depthY(v) - 6), v.toFixed(1), { a: 'end', c, w: 700, size: 19, halo: i ? 0 : 1 })}</g>
-        <g data-k="score${i}"><circle cx="${x}" cy="372" r="18" fill="#fff" stroke="${SEC}" stroke-width="2"/>${t(x, 379, score, { c: INK, w: 700, size: 20 })}</g>`;
+        ${i ? `<path data-k="same${i}" pathLength="1" d="M${COLS[i - 1] + 20} ${SCORE_Y}H${x - 20}" stroke="${INK}" stroke-width="3"/>` : ''}
+        <g data-k="score${i}"><circle cx="${x}" cy="${SCORE_Y}" r="19" fill="#fff" stroke="${INK}" stroke-width="2.400"/><clipPath id="sc${i}"><circle cx="${x}" cy="${SCORE_Y}" r="16"/></clipPath><g clip-path="url(#sc${i})"><g data-k="reel${i}">${[3, 2, 1, 0, 4, 3, 2, 1, 0, 4, 3].map((n, j) => t(x, SCORE_Y + 7 - j * 34, n, { c: INK, w: 700, size: 21, fixed: true })).join('')}</g></g></g>`;
     });
     return `<defs><clipPath id="dc"><rect x="90" y="92" width="470" height="220"/></clipPath></defs>
       ${t(0, 20, 'Depth where the reflex starts', { a: 'start', c: INK, w: 700, size: 20 })}${t(0, 46, 'How far the tip must press in before the muscle reacts', { a: 'start', size: 16 })}
@@ -393,77 +305,90 @@ const depth = {
       <g data-k="pill"><g transform="rotate(-32)"><path d="M0 -13H-18A13 13 0 0 0 -18 13H0Z" fill="#3f7ad0" stroke="#12397a" stroke-width="2"/><path d="M0 -13H18A13 13 0 0 1 18 13H0Z" fill="#fff" stroke="#12397a" stroke-width="2"/></g></g>
       <g data-k="dose">${t(230, 206, 'Medication', { size: 16, c: BLUE, w: 700, halo: true })}${t(230, 225, '4 mg', { size: 15, c: BLUE, w: 600, halo: true })}</g>
       ${t(560, 334, 'About 4 mm deeper: a calmer muscle', { a: 'end', size: 16, c: BLUE, w: 700, k: 'gain' })}
-      ${t(0, 368, 'Clinical score,', { a: 'start', size: 15, c: INK, w: 600 })}${t(0, 388, 'judged by hand', { a: 'start', size: 15, c: INK, w: 600 })}
-      <g transform="translate(34 396) scale(0.92)"><defs>${fade('ex', 0, 66, 0, 16, [-20, -20, 380, 300])}${cuffFade}</defs>
-        <g mask="url(#ex)"><path data-k="arm" fill="${TONE.body}" stroke="${TONE.line}" stroke-width="2" stroke-linejoin="round"/><path data-k="belly" fill="${TONE.bi}" stroke="${TONE.biL}" stroke-width="1.600"/></g>
-        <g transform="translate(${f1(X_.E[0] - 9)} ${f1(X_.E[1] - 22)}) rotate(70) scale(0.42)">${gloved(ART.hands.elbow)}</g>
-        <g data-k="hold">${gloved(ART.hands.wrist)}</g>
+      ${t(0, SCORE_Y - 4, 'Clinical score,', { a: 'start', size: 15, c: INK, w: 600 })}${t(0, SCORE_Y + 16, 'judged by hand', { a: 'start', size: 15, c: INK, w: 600 })}${t(COLS[3] + 19, SCORE_Y + 46, 'No change, every time', { a: 'end', size: 16, c: INK, w: 700, k: 'flat' })}
+      <g transform="translate(-6 392) scale(0.88)">${EXAMS.map((n, i) => pic(n, 0, 0, X_.size[0], X_.size[1], `data-k="x${i}"${i ? ' visibility="hidden"' : ''}`)).join('')}
         <path data-k="arc" fill="none" stroke="${RED}" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7"/>
-        <g data-k="catch"><path data-k="mark" stroke="${RED}" stroke-width="4" stroke-linecap="round"/><text data-k="word" font-size="${f1(18 * TYPE)}" font-weight="700" fill="${RED}">catch</text></g></g>
-      <text x="348" y="448" font-size="${f1(15.5 * TYPE)}" font-weight="500" fill="${SEC}"><tspan font-weight="700" fill="${GLOVE[3]}">The therapist’s hands:</tspan></text>
-      ${t(348, 470, 'one holds the elbow, the', { a: 'start', size: 15.5 })}${t(348, 491, 'other snaps the arm', { a: 'start', size: 15.5 })}<text x="348" y="512" font-size="${f1(15.5 * TYPE)}" font-weight="500" fill="${SEC}">straight until it <tspan data-k="say" font-weight="700" fill="${RED}">catches</tspan></text>
-      ${t(348, 548, '', { a: 'start', size: 16, w: 700, c: INK, k: 'note' })}`;
+        <g data-k="catch"><path data-k="hot" fill="none" stroke="${RED}" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.4"/><path data-k="mark" stroke="${RED}" stroke-width="4" stroke-linecap="round"/><text data-k="word" font-size="${f1(19 * TYPE)}" font-weight="700" fill="${RED}" paint-order="stroke" stroke="#fff" stroke-width="5">catch</text></g></g>
+      <text x="336" y="470" font-size="${f1(15.5 * TYPE)}" font-weight="500" fill="${SEC}"><tspan font-weight="700" fill="${GLOVE}">The therapist</tspan> holds the</text>
+      ${t(336, 491, 'elbow and snaps the arm', { a: 'start', size: 15.5 })}<text x="336" y="512" font-size="${f1(15.5 * TYPE)}" font-weight="500" fill="${SEC}">straight until it <tspan data-k="say" font-weight="700" fill="${RED}">catches</tspan>,</text>${t(336, 533, 'then gives a score: 0 to 4', { a: 'start', size: 15.5 })}`;
   },
   init(svg) {
     const k = parts(svg);
-    const when = [0.02, 0.36, 0.5, 0.64];
-    const E = X_.E;
-    let last = -1;
+    const [ex, ey] = X_.E;
+    const [from, to] = X_.span;
+    const STOP = 82; // the elbow angle at which it catches
+    let shown = 0;
     /** el: how far the elbow is bent, in degrees */
     const place = (el, caught) => {
-      const x = clamp((128 - el) / 5, 0, X_.arm.length - 1);
+      const x = clamp((from - el) / (from - to)) * (X_.n - 1);
       const i = Math.round(x);
-      if (i !== last) {
-        last = i;
-        k.arm.setAttribute('d', X_.arm[i]);
-        k.belly.setAttribute('d', X_.belly[i]);
+      if (i !== shown) {
+        k[`x${i}`].setAttribute('visibility', 'visible');
+        k[`x${shown}`].setAttribute('visibility', 'hidden');
+        shown = i;
       }
-      const j = Math.min(X_.wrist.length - 2, Math.floor(x));
-      const w = [0, 1].map((n) => lerp(X_.wrist[j][n], X_.wrist[j + 1][n], x - j));
-      const a = Math.atan2(w[1] - E[1], w[0] - E[0]);
-      k.hold.setAttribute('transform', `translate(${f1(w[0])} ${f1(w[1])}) rotate(${f1((a * 180) / Math.PI)}) scale(0.42)`);
-      const at = (r, q) => `${f1(E[0] + Math.cos(q) * r)} ${f1(E[1] + Math.sin(q) * r)}`;
-      const from = Math.atan2(X_.wrist[0][1] - E[1], X_.wrist[0][0] - E[0]);
-      k.arc.setAttribute('d', a - from > 0.05 ? `M${at(118, from)}A118 118 0 0 1 ${at(118, Math.min(a, from + rad(62)))}` : '');
-      k.mark.setAttribute('d', `M${at(108, from + rad(58))}L${at(130, from + rad(58))}`);
-      const [wx, wy] = at(136, from + rad(36)).split(' ');
+      const at = (n) => Math.atan2(X_.wrist[n][1] - ey, X_.wrist[n][0] - ex);
+      const p = (r, q) => `${f1(ex + Math.cos(q) * r)} ${f1(ey + Math.sin(q) * r)}`;
+      const start = at(0);
+      const stop = at(Math.round(((from - STOP) / (from - to)) * (X_.n - 1)));
+      const a = Math.min(at(i), stop);
+      k.arc.setAttribute('d', a - start > 0.05 ? `M${p(178, start)}A178 178 0 0 1 ${p(178, a)}` : '');
+      k.mark.setAttribute('d', `M${p(166, stop)}L${p(190, stop)}`);
+      const [wx, wy] = p(196, stop - 0.13).split(' ');
       set(k.word, { x: wx, y: wy });
+      const b = X_.belly[i];
+      k.hot.setAttribute('d', `M${b.slice(4, 14).reduce((s, v, n) => s + (n && n % 2 === 0 ? 'L' : ' ') + v, '')}`);
       show(k.catch, caught);
       k.say.style.opacity = lerp(0.35, 1, caught);
-      k.belly.setAttribute('fill', caught > 0.5 ? '#d9584c' : TONE.bi);
     };
-    place(128, 0);
-    let moving = false;
+    let step = -1;
+    /** the state after n visits, with visit v at s seconds */
+    function render(s) {
+      const v = step < 0 ? -9 : VISITS[step];
+      const drop = v === -1 ? lin(s, 0.1, 1) : step > 1 ? 1 : 0;
+      const y = drop < 0.7 ? lerp(-40, 158, (drop / 0.7) ** 2) : 158 - Math.sin(((drop - 0.7) / 0.3) * Math.PI) * 16;
+      k.pill.setAttribute('transform', `translate(230 ${f1(y)}) scale(${lerp(1.5, 1.2, drop).toFixed(2)})`);
+      show(k.pill, drop > 0 ? 1 : 0);
+      const eased = v === -1 ? seg(s, 0.8, 1.3) : step > 1 ? 1 : 0;
+      show(k.dose, eased);
+      show(k.after, eased);
+      SPAS.forEach(([, mm], i) => {
+        const done = step >= 0 && i < (v === -1 ? 1 : v);
+        const q = done ? 1 : i === v ? lin(s, 0.05, 0.85) : 0;
+        k[`tip${i}`].setAttribute('transform', `translate(0 ${f1(lerp(94, depthY(mm), q))})`);
+        show(k[`tip${i}`], q > 0 ? 1 : 0);
+        show(k[`hit${i}`], q >= 1 ? 1 : 0);
+        // the score spins like a counter, and stops at the same number
+        const w = done ? 1 : i === v ? lin(s, 1.5, 2.45) : 0;
+        k[`reel${i}`].setAttribute('transform', `translate(0 ${f1(340 * (1 - (1 - w) ** 3))})`);
+        show(k[`score${i}`], done || (i === v && s > 1.35) ? 1 : 0.18);
+        if (i) draw(k[`same${i}`], done ? 1 : i === v ? seg(s, 2.3, 2.8) : 0);
+      });
+      show(k.gain, step > 2 || (v === 1 && s > 1) ? 1 : 0);
+      show(k.flat, step > 2 || (v === 1 && s > 2.5) ? 1 : 0);
+      // the therapist's test at this visit
+      let el = from;
+      let caught = 0;
+      if (v >= 0) {
+        if (s <= 0.85) el = from;
+        else if (s <= 1.15) el = lerp(from, STOP, ((s - 0.85) / 0.3) ** 1.6);
+        else if (s <= 1.9) el = STOP + 4 * Math.exp(-(s - 1.15) * 6) * Math.sin((s - 1.15) * 34);
+        else el = lerp(STOP, from, seg(s, 2.1, VISIT));
+        caught = s > 1.15 && s < 2.15 ? 1 : 0;
+        if (still) [el, caught] = [STOP, 1];
+      }
+      place(el, caught);
+    }
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const clip = player(render);
+    render(0);
     return {
-      // the test over and over: bent, snapped straight until it catches, eased out, back
-      live(time) {
-        moving = true;
-        const s = time % 3.6;
-        const stop = 70;
-        let el = 128;
-        if (s > 0.4 && s <= 0.72) el = lerp(128, stop, ((s - 0.4) / 0.32) ** 1.7);
-        else if (s > 0.72 && s <= 1.5) el = stop + 5 * Math.exp(-(s - 0.72) * 6) * Math.sin((s - 0.72) * 34);
-        else if (s > 1.5 && s <= 2.3) el = lerp(stop, 52, seg(s, 1.5, 2.3));
-        else if (s > 2.3) el = lerp(52, 128, seg(s, 2.3, 3.4));
-        place(el, s > 0.72 && s < 1.6 ? 1 : 0);
-      },
       scroll(p) {
-        const drop = lin(p, 0.2, 0.34);
-        const y = drop < 0.7 ? lerp(-40, 158, (drop / 0.7) ** 2) : 158 - Math.sin(((drop - 0.7) / 0.3) * Math.PI) * 16;
-        k.pill.setAttribute('transform', `translate(230 ${f1(y)}) scale(${lerp(1.5, 1.2, drop).toFixed(2)})`);
-        show(k.pill, drop > 0 ? 1 : 0);
-        show(k.dose, seg(p, 0.32, 0.38));
-        show(k.after, seg(p, 0.32, 0.4));
-        SPAS.forEach(([, v], i) => {
-          const q = lin(p, when[i], when[i] + 0.17);
-          k[`tip${i}`].setAttribute('transform', `translate(0 ${f1(lerp(94, depthY(v), q))})`);
-          show(k[`tip${i}`], q > 0 ? 1 : 0);
-          show(k[`hit${i}`], q >= 1 ? 1 : 0);
-          show(k[`score${i}`], q >= 1 ? 1 : 0.25);
-        });
-        show(k.gain, seg(p, 0.82, 0.88));
-        k.note.textContent = p > 0.9 ? 'Same score every time' : '';
-        if (p >= 1 && !moving) place(70, 1); // without motion: the moment it catches
+        const next = p <= 0.004 ? -1 : Math.min(VISITS.length - 1, Math.floor(p * VISITS.length * 0.9999));
+        if (next === step) return;
+        step = next;
+        if (step < 0) clip.end(0);
+        else clip.play(VISITS[step] < 0 ? 1.4 : VISIT);
       },
     };
   },
@@ -471,7 +396,7 @@ const depth = {
 
 /* ══ Measure 3. Force direction — Bae 2026 (JNER), Fig. 4 ════════════════ */
 const ERR = [8.8, 7.6, 17.8, 24.5, 46.6, 21.8, 24.3, 11.8];
-const [CX, CY, CR] = [198, 262, 122];
+const [CX, CY, CR] = [203, 362, 110]; // around the hand
 // Example pushes; their mean distance from the target equals the measured error
 const TRIES = { 0: [-12, 10.5, -7, 8, -9, 6.3], 4: [-61, 52, -34, 58, -45, 40, -49, 33.8] };
 const pol = (deg, r) => [CX + r * Math.cos(rad(deg)), CY - r * Math.sin(rad(deg))];
@@ -480,37 +405,33 @@ const fan = (d, e, r = CR) => {
   return `M${CX} ${CY}L${f1(a[0])} ${f1(a[1])}A${r} ${r} 0 0 1 ${f1(b[0])} ${f1(b[1])}Z`;
 };
 const arrow = (d, r, c, w = 7) => {
-  const s = pol(d, 34);
+  const s = pol(d, 46);
   const e = pol(d, r - 14);
   const tip = pol(d, r);
   const n = [Math.sin(rad(d)), Math.cos(rad(d))].map((v) => v * w * 1.35);
   const h = pol(d, r - w * 2.4);
   return `<path d="M${f1(s[0])} ${f1(s[1])}L${f1(e[0])} ${f1(e[1])}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><path d="M${f1(tip[0])} ${f1(tip[1])}L${f1(h[0] + n[0])} ${f1(h[1] + n[1])}L${f1(h[0] - n[0])} ${f1(h[1] - n[1])}Z" fill="${c}"/>`;
 };
-const FIST = ['#ffffff', '#e9eff8', '#d3dfef', '#33425e'];
-const FIGURE = [TONE.body, TONE.body, TONE.body, TONE.line]; // the plain person
 const direction = {
   body() {
     const order = [4, 0, 1, 2, 3, 5, 6, 7];
     const fans = order.map((i) => `<path data-k="fan${i}" fill="${i === 4 ? RED : i ? SEC : BLUE}" fill-opacity="${i === 4 ? 0.3 : i ? 0.16 : 0.3}"/>`).join('');
     const goals = ERR.map((e, i) => {
       const [x, y] = pol(i * 45, CR);
-      return `<g data-k="goal${i}"><path d="M${f1(pol(i * 45, 44)[0])} ${f1(pol(i * 45, 44)[1])}L${f1(x)} ${f1(y)}" stroke="${INK}" stroke-width="1.600" stroke-dasharray="4 4"/><circle cx="${f1(x)}" cy="${f1(y)}" r="7" fill="#fff" stroke="${INK}" stroke-width="2"/><circle cx="${f1(x)}" cy="${f1(y)}" r="2.500" fill="${INK}"/></g>`;
+      return `<g data-k="goal${i}"><path d="M${f1(pol(i * 45, 48)[0])} ${f1(pol(i * 45, 48)[1])}L${f1(x)} ${f1(y)}" stroke="${INK}" stroke-width="1.600" stroke-dasharray="4 4"/><circle cx="${f1(x)}" cy="${f1(y)}" r="7" fill="#fff" stroke="${INK}" stroke-width="2"/><circle cx="${f1(x)}" cy="${f1(y)}" r="2.500" fill="${INK}"/></g>`;
     }).join('');
     const vals = ERR.map((e, i) => {
       if (i === 0 || i === 4) return '';
       const [x, y] = pol(i * 45, CR + 20);
       return t(f1(x), f1(y + (i === 6 ? 2 : 6)), `${e.toFixed(0)}°`, { k: `val${i}`, halo: true, w: 600, size: 16 });
     }).join('');
-    return `<defs>${fade('df', 0, 330, 0, 402, [-20, -20, 520, 520])}${fade('dr', 446, 0, 484, 0, [-20, -20, 520, 520])}</defs>
-      <g mask="url(#dr)"><g mask="url(#df)"><g transform="translate(${CX} ${CY})">${layers(ART.front.body, FIGURE)}</g></g></g>
-      <circle cx="${CX}" cy="${CY}" r="${CR}" fill="#fff" fill-opacity="0.5" stroke="#b9c3d1" stroke-width="1.500"/>
-      ${fans}${goals}<g data-k="tries0" opacity="0.5"/><g data-k="tries4" opacity="0.5"/><g data-k="now"/>${vals}
-      <g transform="translate(${CX - 2} ${CY + 1}) scale(0.56)">${layers(ART.front.fist, FIST)}</g>
-      ${t(70, 250, 'Outward', { a: 'end', c: INK, halo: true, w: 600, size: 16, k: 'lo' })}${t(332, 250, 'Inward', { a: 'start', c: INK, halo: true, w: 600, size: 16 })}
-      ${t(CX, 106, 'Up', { c: INK, halo: true })}${t(CX, 432, 'Down', { c: INK, halo: true })}
-      ${t(0, 24, '', { a: 'start', size: 19, w: 600, c: INK, k: 'ask', halo: true })}${t(0, 70, '', { a: 'start', size: 44, w: 700, k: 'got' })}
-      ${t(480, 462, '', { a: 'end', size: 19, w: 700, c: RED, k: 'end1', halo: true })}${t(480, 484, '', { a: 'end', size: 16, k: 'end2', halo: true })}`;
+    const near = (x, y, s, o) => t(x, y, s, { c: INK, halo: true, w: 600, size: 16, ...o });
+    return `${pic('seated', 0, 0, 560, 455)}<circle cx="${CX}" cy="${CY}" r="${CR}" fill="#fff" fill-opacity="0.62" stroke="#b9c3d1" stroke-width="1.500"/>
+      ${fans}${goals}<g data-k="tries0" opacity="0.5"/><g data-k="tries4" opacity="0.5"/>${pic('seated-hand', 164, 309, 73, 93)}<g data-k="now"/>${vals}
+      ${near(CX - CR - 11, CY + 6, 'Outward', { a: 'end', k: 'lo' })}${near(CX + CR + 11, CY + 6, 'Inward', { a: 'start' })}
+      ${near(CX, CY - CR - 36, 'Up', { w: 500 })}${near(CX, CY + CR + 46, 'Down', { w: 500 })}
+      ${t(0, 24, '', { a: 'start', size: 19, w: 600, c: INK, k: 'ask', halo: true })}${t(0, 70, '', { a: 'start', size: 44, w: 700, k: 'got', halo: true })}
+      ${t(556, 486, '', { a: 'end', size: 19, w: 700, c: RED, k: 'end1', halo: true })}${t(556, 508, '', { a: 'end', size: 16, k: 'end2', halo: true })}`;
   },
   init(svg) {
     const k = parts(svg);
@@ -544,7 +465,7 @@ const direction = {
           const x = lin(q, 0.1, 0.86) * all.length;
           const i = Math.min(all.length - 1, Math.floor(x));
           const u = clamp(x - i);
-          k.now.innerHTML = q > 0.1 && x < all.length ? arrow(live * 45 + all[i], lerp(52, CR - 2, Math.sin((Math.PI / 2) * clamp(u * 1.600))), live ? RED : BLUE) : '';
+          k.now.innerHTML = q > 0.1 && x < all.length ? arrow(live * 45 + all[i], lerp(62, CR - 2, Math.sin((Math.PI / 2) * clamp(u * 1.600))), live ? RED : BLUE) : '';
         } else k.now.innerHTML = '';
         const calm = 0.5 - 0.32 * seg(p, 0.74, 0.86);
         [k.tries0, k.tries4].forEach((g) => g.setAttribute('opacity', calm.toFixed(2)));
@@ -566,135 +487,249 @@ const direction = {
   },
 };
 
-/* ══ Build 3. VR game and the brain — Bae & Park 2023 ════════════════════
-   Fig. 1: headset with an fNIRS cap, buzzers on the wrists; targets fly from
-   the generator to the player's hands. A matching gesture takes the target's
-   colour and the target bursts into cubes; any other gesture does nothing.
+/* ══ Build 3. VR rhythm game and the brain — Bae & Park 2023 ═════════════
+   Fig. 1: headset with an fNIRS cap, a buzzer under a band on each wrist. Hand
+   shapes come down two lanes on the beat; a ring marks where the player's hand
+   waits. A matching gesture in time takes the target's colour: it bursts, it
+   sounds and the wrist buzzes. Any other gesture does nothing.
    Fig. 4a: where the brain was activated, group mean of the healthy group. */
-const GEST = ['Open hand', 'Medium wrap', 'Lateral pinch'];
-const FRAMES = ART.gest.map((g, i) => (i ? [ART.gest[0][0], ...g] : g)); // from relaxed to done
-const DONE = FRAMES[0].length - 1;
-const CUBES = Array.from({ length: 16 }, (_, i) => [((i * 137.5) % 360) - 90, 26 + ((i * 29) % 46), 7 + ((i * 7) % 8)]);
-const IDLE = ['#a9c8f5', '#8db2ea', '#2c57a0']; // the player's hands in the game: fill, shade, line
-/* hand, target, does the gesture match */
-const ROUNDS = [
-  [1, 2, false],
+const GEST = ['open hand', 'wrap', 'pinch'];
+const BEATS = 96; // per minute
+const BEAT_S = 60 / BEATS;
+const FLIGHT = BEAT_S * 4; // a target is under way for four beats
+/* the song: hand (0 left, 1 right), target, does the player match it; one every second beat */
+const SONG = [
   [1, 0, true],
   [0, 1, true],
   [1, 2, true],
+  [0, 0, true],
+  [1, 1, false],
+  [0, 2, true],
+  [1, 0, true],
+  [0, 1, true],
 ];
-const ROOM = [236, 6, 320, 258];
+const EVERY = BEAT_S * 2;
+const LOOP_S = SONG.length * EVERY;
+const YELLOW = '#ffd84d';
+const CUBES = Array.from({ length: 16 }, (_, i) => [((i * 137.5) % 360) - 90, 26 + ((i * 29) % 46), 7 + ((i * 7) % 8)]);
+const ROOM = [228, 6, 328, 286];
 const MIDX = ROOM[0] + ROOM[2] / 2;
-const HANDS = [
-  [MIDX - 78, 224, -1],
-  [MIDX + 78, 224, 1],
+const RINGS = [
+  [MIDX - 84, 212],
+  [MIDX + 84, 212],
 ];
-const GEN = [
-  [MIDX - 21, 46],
-  [MIDX + 21, 46],
+const FAR = [
+  [MIDX - 24, 42],
+  [MIDX + 24, 42],
 ];
-/* the player: colours of each part, back to front */
-const PLAYER = {
-  body: FIGURE.slice(0, 3).concat('#93a6c2'),
-  cap: ['#3a4659', '#2f3a4c', '#26303f', '#10151d'],
-  opt: ['#ffffff', '#d9e1ec', '#bcc8d8', '#10151d'],
-  strap: ['#4b586d', '#3f4b5e', '#343f50', '#10151d'],
-  gask: ['#2b3341', '#232a36', '#1b212b', INK],
-  box: ['#ffffff', '#e6ecf4', '#cdd7e4', INK],
-  plate: ['#1c2330', '#161c27', '#10151d', INK],
-  band: ['#3a4659', '#2f3a4c', '#26303f', '#10151d'],
-  puck: ['#8fb4ea', '#6f9cdd', '#4c7cc4', INK],
+/* hands.webp: 4 x 4 pictures of a right hand, 150 x 170 each */
+const CELL = [150, 170];
+const POSE = { idle: 0, 0: [1, 2, 3, 4], 1: [5, 6, 7, 8], 2: [9, 10, 11, 12], done: [13, 14, 15] };
+const sprite = (k) => `<svg data-k="${k}" x="-75" y="-85" width="150" height="170" viewBox="0 0 150 170" overflow="hidden">${pic('hands', 0, 0, CELL[0] * 4, CELL[1] * 4, `data-k="${k}-i"`)}</svg>`;
+const turnTo = (el, n) => {
+  if (el.dataset.n === String(n)) return;
+  el.dataset.n = n;
+  set(el, { x: -CELL[0] * (n % 4), y: -CELL[1] * Math.floor(n / 4) });
 };
-const PLAYER_AT = [106, 128];
-const gameHand = (k) => `<path data-k="${k}-f"/><path data-k="${k}-s"/><path data-k="${k}-l"/><path data-k="${k}-o" fill="none" stroke-width="1.700" stroke-linejoin="round"/>`;
+/* the player's own hands: one strip each — waiting, then open, wrap and pinch, half and full */
+const P_ = BODY.play;
+const mine = (n) => {
+  const [x0, y0, x1, y1] = P_[n];
+  return `<svg data-k="my${n}" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" viewBox="0 0 ${x1 - x0} ${y1 - y0}" overflow="hidden">${pic(`play-${n}`, 0, 0, (x1 - x0) * 7, y1 - y0, `data-k="my${n}-i"`)}</svg>`;
+};
 const activity = (name, w, h, k) => `<image data-k="${k}" href="assets/figures/map-${name}.webp" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}"/>`;
+const NOTE = 'M0 0V-19L13 -22.500V-4M0 0A4.600 3.700 -20 1 1 -1 -2.500M13 -3.500A4.600 3.700 -20 1 1 12 -6';
+/* what the player gets back */
+const BACK = [
+  ['see', 'Sees it burst', 'M-15 -7Q-15 -10 -12 -10H12Q15 -10 15 -7V5Q15 8 12 8H5L1.500 3.500H-1.500L-5 8H-12Q-15 8 -15 5Z'],
+  ['hear', 'Hears a note', NOTE],
+  ['feel', 'Feels a buzz', 'M-5 -11H5Q8 -11 8 -8V8Q8 11 5 11H-5Q-8 11 -8 8V-8Q-8 -11 -5 -11ZM-13 -6Q-15.500 0 -13 6M13 -6Q15.500 0 13 6'],
+];
 const gestures = {
   body() {
     const [rx, ry, rw, rh] = ROOM;
     const X = (u) => f1(MIDX + u * rw); // across the room, -0.5 … 0.5
-    const floor = [-0.46, -0.345, -0.23, -0.115, 0, 0.115, 0.23, 0.345, 0.46].map((u) => `M${X(u * 0.36)} 118L${X(u)} 262`).join('');
-    const rows = [128, 142, 162, 190, 230].map((y) => {
-      const k = lerp(0.36, 1.05, (y - 118) / 144) * 0.5;
-      return `M${X(-k)} ${y}H${X(k)}`;
-    }).join('');
-    const buzz = (n) => {
-      const [x, y] = ART.player.pts[n];
-      return `<g data-k="buzz${n}" fill="none" stroke="${RED}" stroke-width="2.400" stroke-linecap="round" transform="translate(${f1(x + 3)} ${f1(y - 15)}) rotate(-8)"><path d="M-7 -4q7 -6 14 0M-12 -10q12 -9 24 0"/></g>`;
+    const lane = (i) => {
+      const [[a, b], [c, d]] = [FAR[i], RINGS[i]];
+      return `<path d="M${a - 7} ${b}L${c - 40} ${d + 46}H${c + 40}L${a + 7} ${b}Z" fill="url(#lg)"/><path d="M${a - 7} ${b}L${c - 40} ${d + 46}M${a + 7} ${b}L${c + 40} ${d + 46}" stroke="${YELLOW}" stroke-opacity="0.4" stroke-width="1.300" fill="none"/>`;
     };
-    const [px, py] = PLAYER_AT;
-    return `<defs><clipPath id="vw"><rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="20"/></clipPath>${fade('vf', 0, 86, 0, 138, [-120, -110, 260, 260])}</defs>
-      <path d="M${px + 9} ${py - 72}L${rx + 6} 12V258L${px + 9} ${py - 46}Z" fill="${BLUE}" fill-opacity="0.08"/>
-      <g transform="translate(${px} ${py})"><g mask="url(#vf)">${layers(ART.player.body, PLAYER.body)}</g>${Object.entries(PLAYER).slice(1).map(([n, c]) => layers(ART.player[n], c)).join('')}${buzz('wR')}${buzz('wL')}</g>
-      <g clip-path="url(#vw)"><rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" fill="#1a2130"/><path d="M${X(-0.18)} 20H${X(0.18)}V118H${X(-0.18)}Z" fill="#222b3d"/><path d="M${rx} 6L${X(-0.18)} 20M${rx + rw} 6L${X(0.18)} 20M${rx} 200L${X(-0.18)} 118M${rx + rw} 200L${X(0.18)} 118M${X(-0.18)} 20H${X(0.18)}V118H${X(-0.18)}Z" fill="none" stroke="#35415a" stroke-width="1.500"/>
-        <path d="${floor}${rows}" fill="none" stroke="#2e394f" stroke-width="1.300"/>
-        <circle cx="${GEN[0][0]}" cy="${GEN[0][1]}" r="13" fill="${VIVID[1][0]}" fill-opacity="0.55"/><circle cx="${GEN[1][0]}" cy="${GEN[1][1]}" r="13" fill="${VIVID[0][0]}" fill-opacity="0.55"/>
-        <g data-k="p0">${gameHand('ph0')}</g><g data-k="p1">${gameHand('ph1')}</g>
-        <g data-k="tg">${gameHand('tgh')}</g><g data-k="cubes">${CUBES.map(() => '<rect/>').join('')}</g></g>
+    const [ex, ey] = P_.pts.eye;
+    const K = 0.76; // the player's size
+    const arcs = (n, k) => { const [x, y] = P_.pts[n]; return `<g data-k="${k}" fill="none" stroke="${RED}" stroke-width="3" stroke-linecap="round" transform="translate(${f1(x + 2)} ${f1(y - 20)})"><path d="M-10 -4q10 -8 20 0M-17 -12q17 -13 34 0M-24 -20q24 -18 48 0"/></g>`; };
+    return `<defs><clipPath id="vw"><rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="20"/></clipPath><linearGradient id="lg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${YELLOW}" stop-opacity="0.02"/><stop offset="1" stop-color="${YELLOW}" stop-opacity="0.3"/></linearGradient></defs>
+      <path d="M${f1(ex * K + 38)} ${f1(ey * K + 22)}L${rx + 4} 16V280L${f1(ex * K + 38)} ${f1(ey * K + 40)}Z" fill="${BLUE}" fill-opacity="0.08"/>
+      <g transform="translate(-10 22) scale(${K})">${pic('play', 0, 0, P_.W, P_.H)}<g data-k="mvL">${mine('L')}</g><g data-k="mvR">${mine('R')}</g>${arcs('.R', 'buzz1')}${arcs('.L', 'buzz0')}
+        <g data-k="ear" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" transform="translate(${f1(ex - 48)} ${f1(ey + 8)})"><path d="M-14 -9q-7 9 0 18M-23 -16q-12 16 0 32"/></g></g>
+      <g clip-path="url(#vw)"><g data-k="room"><rect x="${rx - 12}" y="${ry - 12}" width="${rw + 24}" height="${rh + 24}" fill="#141b2a"/><path d="M${X(-0.2)} 22H${X(0.2)}V96H${X(-0.2)}Z" fill="#1c2538"/><path d="M${rx} 6L${X(-0.2)} 22M${rx + rw} 6L${X(0.2)} 22M${rx} 218L${X(-0.2)} 96M${rx + rw} 218L${X(0.2)} 96M${X(-0.2)} 22H${X(0.2)}V96H${X(-0.2)}Z" fill="none" stroke="#33405a" stroke-width="1.500"/>
+        ${lane(0)}${lane(1)}<path data-k="bars" fill="none" stroke="${YELLOW}" stroke-width="2.200" stroke-linecap="round"/>
+        ${RINGS.map(([x, y], i) => `<g transform="translate(${x} ${y})"><circle data-k="glow${i}" r="58" fill="#fff" opacity="0"/><circle data-k="ring${i}" r="52" fill="none" stroke="#fff3b8" stroke-width="3" stroke-dasharray="9 7"/><circle data-k="wave${i}" r="52" fill="none" stroke-width="4" opacity="0"/><g data-k="p${i}"><g transform="scale(${i ? 0.62 : -0.62} 0.62)">${sprite(`ph${i}`)}</g></g></g>`).join('')}
+        ${[0, 1, 2].map((n) => `<g data-k="tg${n}"><g data-k="tf${n}">${sprite(`th${n}`)}</g></g><text data-k="tn${n}" text-anchor="middle" font-size="15" font-weight="700" fill="${YELLOW}" stroke="#141b2a" stroke-width="4" paint-order="stroke"></text>`).join('')}
+        <g data-k="cubes">${CUBES.map(() => '<rect/>').join('')}</g>${[0, 1, 2].map((n) => `<g data-k="note${n}"><path d="${NOTE}" fill="${YELLOW}" stroke="${YELLOW}" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round" fill-rule="nonzero"/></g>`).join('')}
+        ${t(MIDX, 152, '', { size: 17, w: 700, c: '#fff', k: 'word', fixed: true })}</g></g>
       <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="20" fill="none" stroke="${INK}" stroke-width="3"/>
-      ${t(556, 292, 'What the player sees in the headset', { a: 'end', size: 15 })}
-      ${t(0, 326, '', { a: 'start', size: 19, w: 700, c: INK, k: 'say' })}
-      <path d="M0 346H556" stroke="${GRID}" stroke-width="1.500"/>
-      ${t(0, 378, TYPE > 1 ? 'Brain activity' : 'Brain activity while playing', { a: 'start', c: INK, w: 600 })}
-      ${scale(556, 378, 112, 'cb2')}
-      <g transform="translate(92 474) scale(0.9)">${brain(ART.brainL, '', activity('left', 200, 150, 'm0'))}</g><g transform="translate(278 474) scale(0.9)">${brain(ART.brainT, '', activity('top', 170, 200, 'm1'))}</g><g transform="translate(464 474) scale(0.9)">${brain(ART.brainR, '', activity('right', 200, 150, 'm2'))}</g>
-      ${t(92, 584, 'Left')}${t(278, 584, 'Top')}${t(464, 584, 'Right')}
-      ${t(278, 616, 'Movement, touch and attention areas work together', { c: '#a3341f', w: 600, k: 'tags' })}`;
+      ${t(556, 314, 'What the player sees in the headset', { a: 'end', size: 15 })}
+      ${BACK.map(([k, s, d], i) => `<g data-k="b-${k}" transform="translate(${[22, 206, 384][i]} 350)"><circle r="22" fill="#fff" stroke="#c3cddb" stroke-width="2.200" data-k="bc-${k}"/><path d="${d}" transform="translate(${k === 'hear' ? '-5 10' : '0 0'}) scale(0.86)" fill="none" stroke="${INK}" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round"/>${t(32, 6, s, { a: 'start', size: 16, c: INK, w: 600 })}</g>`).join('')}
+      <path d="M0 390H556" stroke="${GRID}" stroke-width="1.500"/>
+      ${t(0, 422, TYPE > 1 ? 'Brain activity' : 'Brain activity while playing', { a: 'start', c: INK, w: 600 })}
+      ${scale(556, 422, 112, 'cb2')}
+      <g transform="translate(92 518) scale(0.9)">${brain(ART.brainL, '', activity('left', 200, 150, 'm0'))}</g><g transform="translate(278 518) scale(0.9)">${brain(ART.brainT, '', activity('top', 170, 200, 'm1'))}</g><g transform="translate(464 518) scale(0.9)">${brain(ART.brainR, '', activity('right', 200, 150, 'm2'))}</g>
+      ${t(92, 628, 'Left')}${t(278, 628, 'Top')}${t(464, 628, 'Right')}
+      ${t(278, 660, 'Movement, touch and attention areas work together', { c: '#a3341f', w: 600, k: 'tags' })}`;
   },
   init(svg) {
     const k = parts(svg);
     const cubes = [...k.cubes.children];
-    const mixes = VIVID.map((v) => [mixer(IDLE[0], v[0]), mixer(IDLE[1], v[1]), mixer(IDLE[2], v[2])]);
-    const last = {};
-    const N = ROUNDS.length;
-    const shape = (el, p, [fill, shade, ink]) => {
-      if (last[el] !== p) {
-        last[el] = p;
-        [['f', 0], ['s', 1], ['l', 2], ['o', 0]].forEach(([n, i]) => k[`${el}-${n}`].setAttribute('d', p[i]));
+    const strip = { R: P_.R[2] - P_.R[0], L: P_.L[2] - P_.L[0] };
+    const place = (n, m) => k[`my${n}-i`].setAttribute('x', -strip[n] * m);
+    let p = 0;
+    let song = -1; // seconds since the song began
+    /** What the player does with one hand at time s: the gesture on its way, and the one before */
+    const events = (s) => {
+      const list = [];
+      const n = Math.floor(s / EVERY);
+      for (let i = n - 1; i <= n + 3; i++) {
+        const [side, want, match] = SONG[((i % SONG.length) + SONG.length) % SONG.length];
+        list.push({ i, side, want, match, at: i * EVERY + FLIGHT });
       }
-      k[`${el}-f`].setAttribute('fill', fill);
-      k[`${el}-s`].setAttribute('fill', shade);
-      k[`${el}-l`].setAttribute('fill', ink);
-      k[`${el}-o`].setAttribute('stroke', ink);
+      return list;
     };
-    return {
-      scroll(p) {
-        const i = Math.min(N - 1, Math.floor((p / 0.92) * N * 0.9999));
-        const q = clamp((p / 0.92) * N - i);
-        const [side, want, match] = ROUNDS[i];
-        const fr = FRAMES[want];
-        const known = match ? seg(q, 0.34, 0.46) : 0;
-        const burst = match ? lin(q, 0.72, 1) : 0;
+    function pose(s) {
+      const list = events(s - FLIGHT + EVERY);
+      // bars roll down the lanes on every beat
+      let bars = '';
+      for (let i = 0; i < 6; i++) {
+        const u = (((s / BEAT_S) % 1) + i) / 5;
+        if (u > 1.12) continue;
+        const e = u ** 1.9;
         [0, 1].forEach((h) => {
-          const [x, y, m] = HANDS[h];
-          const mine = h === side;
-          // a wrong gesture: the hand opens while the target is a pinch
-          const pose = !mine ? FRAMES[0][0] : match ? fr[Math.round(lin(q, 0.1, 0.42) * (i < N - 1 ? 1 - seg(q, 0.94, 1) * 0.5 : 1) * DONE)] : FRAMES[0][Math.round(lin(q, 0.15, 0.5) * DONE)];
-          shape(`ph${h}`, pose, mine && known > 0 ? mixes[want].map((f) => f(known)) : IDLE);
-          k[`p${h}`].setAttribute('transform', `translate(${x} ${f1(y - (mine && match ? 8 * Math.sin(Math.PI * lin(q, 0.6, 0.86)) : 0))}) scale(${m} 1)`);
+          const [x, y, w] = [lerp(FAR[h][0], RINGS[h][0], e), lerp(FAR[h][1], RINGS[h][1], e), lerp(7, 36, e)];
+          bars += `M${f1(x - w)} ${f1(y)}H${f1(x + w)}`;
         });
-        const [x, y, m] = HANDS[side];
-        const fly = match ? lin(q, 0.04, 0.72) : lin(q, 0.04, 0.95);
-        const e = fly ** 1.9;
-        const past = match ? 1 : 1.5; // a miss sails on past the hand
-        const [gx, gy] = GEN[side];
-        shape('tgh', fr[DONE], [VIVID[want][0], VIVID[want][1], '#fff']);
-        const s = lerp(0.12, 0.66, e * past);
-        k.tg.setAttribute('transform', `translate(${f1(lerp(gx, x + (match ? 0 : 58), e * past))} ${f1(lerp(gy + 8, y - 62, e * past))}) scale(${(s * m).toFixed(3)} ${s.toFixed(3)})`);
-        show(k.tg, q > 0.04 && burst === 0 ? (match ? 1 : 1 - seg(q, 0.86, 0.98)) : 0);
-        const g = 1 - (1 - burst) ** 2;
-        cubes.forEach((r, n) => {
-          const [a, far, size] = CUBES[n];
-          const [cx, cy] = [x + Math.cos(rad(a)) * far * (0.3 + g), y - 74 + Math.sin(rad(a)) * far * (0.3 + g)];
-          set(r, { x: f1(cx - size / 2), y: f1(cy - size / 2), width: size, height: size, fill: n % 3 ? VIVID[want][0] : '#fff', transform: `rotate(${f1(a + g * 120)} ${f1(cx)} ${f1(cy)})` });
-          r.style.opacity = burst > 0 ? 1 - burst ** 2 : 0;
-        });
-        ['wL', 'wR'].forEach((n, h) => show(k[`buzz${n}`], h === side && burst > 0 && burst < 0.85 ? 1 : 0));
-        const hitNow = match && q > 0.7;
-        k.say.textContent = p >= 0.99 ? 'Match the gesture and the target bursts' : match ? (hitNow ? 'It bursts, and the wrist buzzes' : `Matching gesture: ${GEST[want].toLowerCase()}`) : q > 0.5 ? 'Wrong gesture: nothing happens' : 'The target asks for a lateral pinch';
-        k.say.setAttribute('fill', hitNow ? VIVID[want][1] : INK);
-        const done = i + (match ? seg(q, 0.7, 0.95) : 0) - 1;
-        ['m0', 'm1', 'm2'].forEach((n) => show(k[n], clamp(0.06 + done * 0.34)));
-        show(k.tags, seg(p, 0.92, 0.98));
+      }
+      k.bars.setAttribute('d', bars);
+      const beat = Math.exp(-((s / BEAT_S) % 1) * 5);
+      [0, 1].forEach((h) => {
+        k[`ring${h}`].setAttribute('stroke-width', f1(3 + 2.2 * beat));
+        k[`ring${h}`].setAttribute('stroke-dashoffset', f1(-s * 14));
+      });
+      let hit = null;
+      const hand = [null, null];
+      let slot = 0;
+      list.forEach((e) => {
+        const since = s - e.at;
+        if (since > -0.85 && since < 0.55) hand[e.side] = { ...e, since };
+        if (since >= 0 && since < 0.9) hit = { ...e, since };
+        // the target on its way
+        const fly = lin(since, -FLIGHT, 0);
+        const past = e.match ? 0 : clamp(since / 0.5);
+        const seen = since > -FLIGHT && (e.match ? since < 0 : since < 0.5);
+        if (!seen || slot > 2) return;
+        const n = slot++;
+        const u = fly ** 1.9 + past * 0.5;
+        const [a, b] = [FAR[e.side], RINGS[e.side]];
+        const [tx, ty, big] = [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(0.08, 0.6, u)];
+        k[`tg${n}`].setAttribute('transform', `translate(${f1(tx)} ${f1(ty)}) scale(${big.toFixed(3)})`);
+        k[`tf${n}`].setAttribute('transform', `scale(${e.side ? 1 : -1} 1)`);
+        turnTo(k[`th${n}-i`], POSE.done[e.want]);
+        k[`tn${n}`].textContent = GEST[e.want];
+        set(k[`tn${n}`], { x: f1(tx), y: f1(ty - 82 * big - 5) });
+        show(k[`tn${n}`], fly > 0.42 && fly < 0.9 ? 1 : 0);
+        show(k[`tg${n}`], (fly < 0.08 ? fly / 0.08 : 1) * (1 - past));
+      });
+      for (; slot < 3; slot++) [k[`tg${slot}`], k[`tn${slot}`]].forEach((n) => show(n, 0));
+      // the hands, in the game and in the room
+      const shaken = hit?.match ? Math.exp(-hit.since * 7) : 0;
+      k.room.setAttribute('transform', `translate(${f1(5 * shaken * Math.sin(s * 74))} ${f1(4 * shaken * Math.sin(s * 91))})`);
+      [0, 1].forEach((h) => {
+        const e = hand[h];
+        const close = e ? seg(e.since, -0.75, -0.3) * (1 - seg(e.since, 0.3, 0.55)) : 0;
+        const does = e ? (e.match ? e.want : (e.want + 1) % 3) : 0; // a wrong gesture when it does not match
+        const m = Math.round(close * 4);
+        const own = e?.match && e.since >= -0.03 && close > 0.9;
+        turnTo(k[`ph${h}-i`], own ? POSE.done[does] : m ? POSE[does][m - 1] : POSE.idle);
+        const buzz = own ? Math.exp(-Math.max(0, e.since) * 5) : 0;
+        k[`p${h}`].setAttribute('transform', `translate(${f1(3.4 * buzz * Math.sin(s * 120))} ${f1(-7 * buzz)}) scale(${(1 + 0.12 * buzz).toFixed(3)})`);
+        const n = h ? 'R' : 'L';
+        place(n, close > 0.75 ? 2 + does * 2 : close > 0.25 ? 1 + does * 2 : 0);
+        k[`mv${n}`].setAttribute('transform', `translate(${f1(2.6 * buzz * Math.sin(s * 120))} ${f1(1.8 * buzz * Math.sin(s * 97))})`);
+        show(k[`buzz${h}`], buzz > 0.12 ? 1 : 0);
+        const flash = e?.match && e.since >= 0 ? Math.exp(-e.since * 6) : 0;
+        k[`glow${h}`].setAttribute('opacity', (0.5 * flash).toFixed(2));
+        k[`glow${h}`].setAttribute('fill', VIVID[e?.want || 0][0]);
+        const wave = e?.match && e.since >= 0 ? lin(e.since, 0, 0.5) : 0;
+        set(k[`wave${h}`], { r: f1(52 + 46 * wave), stroke: VIVID[e?.want || 0][0], opacity: (wave > 0 ? 1 - wave : 0).toFixed(2) });
+      });
+      // what comes back: burst, note, buzz — or nothing
+      const [good, late] = [hit?.match, hit?.since || 0];
+      const g = 1 - (1 - clamp(late / 0.7)) ** 2;
+      const [x, y] = hit ? RINGS[hit.side] : [0, 0];
+      cubes.forEach((r, n) => {
+        if (!good) return void (r.style.opacity = 0);
+        const [a, far, size] = CUBES[n];
+        const [cx, cy] = [x + Math.cos(rad(a)) * far * (0.3 + 1.15 * g), y - 20 + Math.sin(rad(a)) * far * (0.3 + 1.15 * g)];
+        set(r, { x: f1(cx - size / 2), y: f1(cy - size / 2), width: size, height: size, fill: n % 3 ? VIVID[hit.want][0] : '#fff', transform: `rotate(${f1(a + g * 120)} ${f1(cx)} ${f1(cy)})` });
+        r.style.opacity = 1 - g ** 2;
+      });
+      [0, 1, 2].forEach((n) => {
+        const u = good ? lin(late, n * 0.09, 0.7 + n * 0.09) : 0;
+        show(k[`note${n}`], u > 0 && u < 1 ? 1 - u ** 3 : 0);
+        k[`note${n}`].setAttribute('transform', `translate(${f1(x + (n - 1) * 34 + 8 * Math.sin(u * 7 + n))} ${f1(y - 52 - u * 62)}) scale(${(0.7 + 0.35 * u).toFixed(2)}) rotate(${f1(10 * Math.sin(u * 8 + n))})`);
+      });
+      show(k.ear, good && late < 0.45 ? 1 : 0);
+      k.word.textContent = hit && late < 0.75 ? (good ? 'Match!' : 'Miss') : '';
+      k.word.setAttribute('fill', good ? '#fff' : '#8f9cb4');
+      BACK.forEach(([n]) => {
+        const v = good ? 1 - seg(late, 0.45, 0.9) : 0;
+        set(k[`bc-${n}`], { fill: v > 0.02 ? mixer('#ffffff', '#ffe489')(v) : '#fff', stroke: v > 0.3 ? '#d9a400' : '#c3cddb' });
+        k[`b-${n}`].style.opacity = hit && !good && late < 0.75 ? 0.35 : 1;
+      });
+      return hit;
+    }
+    /* sound: only when the reader asks for it */
+    let audio = null;
+    let last = -1;
+    const TUNE = [523.25, 587.33, 659.25, 783.99, 0, 880, 783.99, 659.25];
+    const pluck = (hz, v, long, type = 'triangle') => {
+      const [o, gain, at] = [audio.createOscillator(), audio.createGain(), audio.currentTime];
+      o.type = type;
+      o.frequency.value = hz;
+      gain.gain.setValueAtTime(v, at);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + long);
+      o.connect(gain).connect(audio.destination);
+      o.start(at);
+      o.stop(at + long);
+    };
+    const listen = (was, s) => {
+      if (Math.floor(was / BEAT_S) !== Math.floor(s / BEAT_S)) pluck(Math.floor(s / BEAT_S) % 2 ? 196 : 147, 0.05, 0.09, 'square');
+      const n = Math.floor((s - FLIGHT) / EVERY);
+      if (n === last || n < 0) return;
+      last = n;
+      const i = n % SONG.length;
+      if (SONG[i][2]) [1, 1.5, 2].forEach((m, j) => pluck(TUNE[i] * m, 0.16 / (j + 1), 0.7));
+    };
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    pose(FLIGHT + 0.14);
+    return {
+      scroll(v) {
+        p = v;
+        ['m0', 'm1', 'm2'].forEach((n) => show(k[n], clamp(0.05 + 0.95 * seg(p, 0.12, 0.72)).toFixed(3)));
+        show(k.tags, seg(p, 0.74, 0.86));
+      },
+      live(time, dt) {
+        if (calm) return;
+        const was = song < 0 ? FLIGHT - 0.4 : song;
+        song = was + Math.min(dt, 0.1);
+        if (audio) listen(was, song);
+        if (song > LOOP_S * 40) song -= LOOP_S * 40;
+        pose(song);
+      },
+      /** the button under the figure */
+      sound(on) {
+        if (on && !audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+        else if (!on && audio) {
+          audio.close();
+          audio = null;
+        }
       },
     };
   },
@@ -730,8 +765,8 @@ const aih = {
     const gauge = (c) => `<path d="M-13 7A15 15 0 0 1 13 7" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/><path d="M0 7L7 -5" stroke="${c}" stroke-width="3" stroke-linecap="round"/><circle cy="7" r="2.500" fill="${c}"/>`;
     const tapMark = (c) => `<path d="M-14 6H-5L-1 -9L4 11L7 2H14" fill="none" stroke="${c}" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round"/>`;
     const badge = (x, k, c, icon) => `<g data-k="${k}" transform="translate(${x} 470)"><circle r="21" fill="#fff" stroke="${c}" stroke-width="2.500"/>${icon(c)}</g>`;
-    return `<defs><clipPath id="hc"><rect x="${hx}" y="${hy}" width="${hw}" height="${hh}" rx="6"/></clipPath>${fade('af', 0, 282, 0, 366, [-10, -10, 580, 520])}</defs>
-      <g transform="translate(-14 4)">${mannequin(T_, 'af')}${line(T_.spine, TONE.boneL, 1, TONE.bone)}${line(T_.cns, TONE.cordL, 1.1, TONE.cord)}<path data-k="glow" d="${T_.cns}" fill="${BLUE}" stroke="${BLUE}" stroke-width="3" stroke-linejoin="round"/></g></g>
+    return `<defs><clipPath id="hc"><rect x="${hx}" y="${hy}" width="${hw}" height="${hh}" rx="6"/></clipPath></defs>
+      <g transform="translate(-28 -8)">${pic('aih', 0, 0, 250, 400)}<path data-k="glow" d="${BODY.aih.cns}" fill="${BLUE}" stroke="${BLUE}" stroke-width="3" stroke-linejoin="round"/></g>
       <g fill="none" stroke="#5b6b84" stroke-width="4" stroke-linecap="round"><path d="M154 92C118 82 74 80 34 92"/><path d="M146 138C116 134 78 126 44 122"/></g>
       <path d="M160 82C172 80 182 88 190 98C198 104 202 112 201 122C200 136 186 146 160 151C150 150 144 142 145 132C147 116 150 96 160 82Z" fill="#dff1ed" fill-opacity="0.94" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
       <path d="M163 92C158 106 154 122 154 138" fill="none" stroke="#8fbfb5" stroke-width="2" stroke-linecap="round"/><circle cx="176" cy="130" r="6.500" fill="#fff" stroke="${INK}" stroke-width="1.800"/>
@@ -808,7 +843,7 @@ const aih = {
 /* ══ Journey: a small walker crosses the map ═════════════════════════════
    On foot within a country, by plane over the sea. */
 const STOPS = [
-  ['Kusatsu', 'Ritsumeikan University', '2011'],
+  ['Shiga', 'Ritsumeikan University', '2011'],
   ['Osaka', 'Osaka University', '2013'],
   ['Daegu', 'DGIST', '2015'],
   ['Daejeon', 'KAIST', '2021'],
@@ -816,8 +851,8 @@ const STOPS = [
 ];
 const FLY = [false, true, false, true];
 const MAPS = {
-  wide: { asia: [1.12, 6, 34], us: [1, 606, 40], mid: [560, -46], size: [18, 15], box: [1080, 392], fades: [[452, 0, 526, 0, 0], [646, 0, 712, 0, 1]], me: 1.1 },
-  phone: { asia: [0.727, 0, 6], us: [0.6, 62, 246], mid: [20, 300], size: [14.5, 12.5], box: [342, 446], fades: null, me: 0.76 },
+  wide: { asia: [1.12, 6, 34], us: [1, 606, 40], mid: [560, -46], size: [18, 15], box: [1080, 498], bag: [456, 26, (i) => [30, 204, 420, 634, 848][i]], fades: [[452, 0, 526, 0, 0], [646, 0, 712, 0, 1]], me: 1.1 },
+  phone: { asia: [0.727, 0, 6], us: [0.6, 62, 246], mid: [20, 300], size: [14.5, 12.5], box: [342, 562], bag: [496, 23, (i) => 34 + i * 68.500], fades: null, me: 0.76 },
 };
 /* name offsets: x, y, side */
 const NAMES = {
@@ -825,9 +860,35 @@ const NAMES = {
   phone: [[72, -60, 'end'], [-6, 28, 'middle'], [13, 8, 'start'], [12, -18, 'start'], [0, 30, 'middle']],
 };
 const LANDS = {
-  wide: [['South Korea', 8, 356], ['Japan', 330, 356], ['United States', 716, 196]],
+  wide: [['South Korea', 8, 356], ['Japan', 330, 356], ['United States', 686, 226]],
   phone: [['South Korea', 2, 214], ['Japan', 206, 214], ['United States', 122, 408]],
 };
+/* a landmark for every stop, feet at 0,0: where it stands, and how large */
+const SIGHTS = {
+  wide: [[474, 178, 1], [308, 290, 1], [102, 234, 0.95], [58, 180, 0.95], [846, 197, 1.05]],
+  phone: [[318, 52, 0.8], [180, 181, 0.72], [61, 141, 0.72], [33, 98, 0.72], [200, 343, 0.8]],
+};
+const thin = `stroke="${INK}" stroke-width="1.500" stroke-linejoin="round" stroke-linecap="round"`;
+const LANDMARK = [
+  // the gate standing in Lake Biwa
+  `<path d="M-23 0q5.750 -3.500 11.500 0t11.500 0t11.500 0t11.500 0" fill="none" stroke="#6fa3e3" stroke-width="2.400" stroke-linecap="round"/><path d="M-13 -1L-10.500 -31H-6.500L-9 -1ZM13 -1L10.500 -31H6.500L9 -1Z" fill="#e0604c" ${thin}/><path d="M-15 -26.500H15V-22.500H-15Z" fill="#e0604c" ${thin}/><path d="M-22 -39Q0 -33.500 22 -39L20 -32.500Q0 -28.500 -20 -32.500Z" fill="#e0604c" ${thin}/>`,
+  // Osaka Castle
+  `<path d="M-19 0L-14.500 -9H14.500L19 0Z" fill="#c3ccd9" ${thin}/><path d="M-11 -9V-17H11V-9ZM-8 -21V-28H8V-21ZM-5 -32V-38H5V-32Z" fill="#fff" ${thin}/><path d="M-18 -15Q-11 -17.500 -9.500 -22H9.500Q11 -17.500 18 -15ZM-14 -26.500Q-8 -29 -6.500 -33H6.500Q8 -29 14 -26.500ZM-10 -36.500Q-4 -39 0 -45.500Q4 -39 10 -36.500Z" fill="#58a896" ${thin}/><circle cy="-46" r="1.800" fill="#e2b04a" stroke="${INK}"/><path d="M-5 -12.500h3M2 -12.500h3M-3.500 -24.500h7" stroke="${INK}" stroke-width="1.500"/>`,
+  // the tower over Daegu
+  `<path d="M-13 0V-6Q0 -10 13 -6V0Z" fill="#c3ccd9" ${thin}/><path d="M-4 -7.500L-2.400 -31H2.400L4 -7.500Z" fill="#fff" ${thin}/><path d="M-8.500 -36L-5 -30H5L8.500 -36Z" fill="${BLUE}" ${thin}/><path d="M-8.500 -36Q0 -41.500 8.500 -36Z" fill="#cfe0f8" ${thin}/><path d="M0 -39V-51" ${thin}/>`,
+  // the Expo bridge in Daejeon: two arches that cross
+  `<path d="M-27 0q6.750 -3.500 13.500 0t13.500 0t13.500 0t13.500 0" fill="none" stroke="#6fa3e3" stroke-width="2.400" stroke-linecap="round"/><path d="M-15 -8V-20M-8 -8V-26M0 -8V-22M8 -8V-26M15 -8V-20" stroke="#8a97aa" stroke-width="1.200"/><path d="M-25 -7C-17 -37 5 -37 13 -7" fill="none" stroke="${INK}" stroke-width="5.600"/><path d="M-25 -7C-17 -37 5 -37 13 -7" fill="none" stroke="#e0604c" stroke-width="3"/><path d="M-13 -7C-5 -37 17 -37 25 -7" fill="none" stroke="${INK}" stroke-width="5.600"/><path d="M-13 -7C-5 -37 17 -37 25 -7" fill="none" stroke="#3f7ad0" stroke-width="3"/><path d="M-29 -8.500H29V-4.500H-29Z" fill="#fff" ${thin}/>`,
+  // Chicago from the lake
+  `<path d="M-23 0V-15L-17.500 -21L-12 -15V0Z" fill="#a9bad2" ${thin}/><path d="M9 0L11.500 -30H18.500L21 0Z" fill="#7f94b4" ${thin}/><path d="M10 -11L20.500 -21M20.500 -11L10.500 -21M13 -30V-36M17 -30V-36" ${thin} fill="none"/><path d="M-10 0V-27H-6V-37H4V-20H8V0Z" fill="#33425e" ${thin}/><path d="M-3.500 -37V-47M1.500 -37V-47" ${thin}/><path d="M-6 -22h3M-6 -16h3M-6 -10h3M1 -28h0.500M1 -16h3M1 -10h3" stroke="#ffe08a" stroke-width="1.800" stroke-linecap="round"/><path d="M-27 1q6.750 -3.500 13.500 0t13.500 0t13.500 0t13.500 0" fill="none" stroke="#6fa3e3" stroke-width="2.400" stroke-linecap="round"/>`,
+];
+/* what each place added, picked up on arrival; icons about 26 across */
+const PACK = [
+  ['Robots', '', `<path d="M-11 12H1M-5 12V6L-9 -4L3 -10L9 -2" fill="none"/><path d="M5 1L9 -2L14 0M9 -2L12 -7" fill="none"/><circle cx="-9" cy="-4" r="2.600" fill="#fff"/><circle cx="3" cy="-10" r="2.600" fill="#fff"/>`],
+  ['Muscle', 'signals', `<path d="M-14 0H-9L-7 -4L-5 5L-2.500 -12L0.500 12L3 -7L5 4L7 0H14" fill="none"/>`],
+  ['Brain', 'imaging', null],
+  ['Virtual', 'reality', `<path d="M-13 -6Q-13 -9 -10 -9H10Q13 -9 13 -6V6Q13 9 10 9H5L2 4.500H-2L-5 9H-10Q-13 9 -13 6Z" fill="none"/><path d="M-7 -2H7" fill="none"/>`],
+  ['Stroke', 'rehabilitation', `<circle cy="-9" r="4" fill="none"/><path d="M-11 -11L-5 -2.500H5L11 -11M-5 -2.500V4M5 -2.500V4M-5 13L-3.500 4H3.500L5 13" fill="none"/>`],
+];
 /* The traveller, feet at 0,0, facing right: walks on land, flies a small plane over the sea,
    and wears the cap after the Ph.D. */
 const HEAD = `<circle r="12" fill="#fff" stroke="${INK}" stroke-width="1.800"/><ellipse cx="1.500" cy="4" rx="2.400" ry="1.500" fill="#f2b1aa"/><ellipse cx="10" cy="4" rx="1.700" ry="1.500" fill="#f2b1aa"/><circle cx="3" cy="-0.500" r="1.700" fill="${INK}"/><circle cx="9" cy="-0.500" r="1.600" fill="${INK}"/><path d="M4.600 4.200q1.700 1.900 3.400 0" fill="none" stroke="${INK}" stroke-width="1.400" stroke-linecap="round"/>`;
@@ -873,9 +934,16 @@ const mapScene = (kind) => {
         ? `<defs>${fade(`ma-${kind}`, f[0][0], 0, f[0][2], 0, area)}${fade(`mu-${kind}`, f[1][2], 0, f[1][0], 0, area)}</defs>`
         : `<defs>${fade(`ma-${kind}`, 0, 196, 0, 228, area)}${fade(`mu-${kind}`, 0, 282, 0, 246, area)}</defs>`;
       const [s1, s2] = M.size;
+      const [by, br, bx] = M.bag;
+      const wide = kind === 'wide';
+      const icon = (i) => (PACK[i][2] ? `<g transform="scale(${wide ? 1 : 0.88})" stroke="${INK}" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round">${PACK[i][2]}</g>` : `<g transform="scale(${wide ? 0.21 : 0.18})" fill="#fff" stroke="${INK}" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"><path d="${ART.brainL[0]}"/><circle cx="6" cy="-34" r="16" fill="#e0604c" stroke="none"/><path d="M-62 -6C-40 -14 -34 6 -14 -2S14 12 34 -4M-46 24C-30 16 -16 30 2 22M-34 -34C-26 -24 -14 -24 -12 -40M34 -40C30 -28 44 -20 56 -26" fill="none" stroke-width="7.500"/></g>`);
+      const bag = `<text x="${wide ? 4 : 0}" y="${by - br - 13}" font-size="${wide ? 16 : 14}" font-weight="600" fill="${SEC}">Picked up on the way</text><path data-k="belt" pathLength="1" d="M${bx(0)} ${by}H${bx(4)}" stroke="${BLUE}" stroke-width="2.500"/>
+        ${PACK.map(([one, two], i) => `<circle cx="${f1(bx(i))}" cy="${by}" r="${br}" fill="#fff" stroke="#c3cddb" stroke-width="2" stroke-dasharray="4 5"/><g data-k="word${i}">${wide ? `<text x="${f1(bx(i) + br + 9)}" y="${by + 6}" font-size="16.500" font-weight="600" fill="${INK}" paint-order="stroke" stroke="#fff" stroke-width="9">${one} ${two}</text>` : `<text x="${f1(bx(i))}" y="${by + br + 17}" text-anchor="middle" font-size="11.800" font-weight="600" fill="${INK}">${one}<tspan x="${f1(bx(i))}" dy="13.500">${two === 'rehabilitation' ? 'rehab' : two}</tspan></text>`}</g>`).join('')}
+        ${PACK.map((_, i) => `<g data-k="pack${i}"><circle r="${br}" fill="#fff" stroke="${BLUE}" stroke-width="2.500"/>${icon(i)}</g>`).join('')}`;
       return `${defs}<g mask="url(#ma-${kind})">${land(ART.map.asia, M.asia)}</g><g mask="url(#mu-${kind})">${land(ART.map.us, M.us)}</g>
         ${LANDS[kind].map(([name, x, y]) => t(x, y, name, { a: 'start', size: s1 + 1, w: 600, c: '#7a8ca6', halo: name !== 'United States', fixed: true })).join('')}
         ${legs.map((d, i) => `<path data-k="leg${i}" pathLength="1" d="${d}" fill="none" stroke="${BLUE}" stroke-width="2.500" stroke-linecap="round"/>`).join('')}
+        ${SIGHTS[kind].map(([x, y], i) => `<g transform="translate(${x} ${y})"><g data-k="sight${i}">${LANDMARK[i]}</g></g>`).join('')}
         ${pts.map(([x, y], i) => `<circle data-k="stop${i}" cx="${f1(x)}" cy="${f1(y)}" r="6" fill="#fff" stroke="${BLUE}" stroke-width="3"/>`).join('')}
         ${pts
           .map(([x, y], i) => {
@@ -883,7 +951,7 @@ const mapScene = (kind) => {
             const style = `text-anchor="${a}" paint-order="stroke" stroke="#fff" stroke-width="4.500" stroke-linejoin="round"`;
             return `<g data-k="name${i}"><text x="${f1(x + dx)}" y="${f1(y + dy)}" font-size="${s1}" font-weight="700" fill="${INK}" ${style}>${STOPS[i][0]} <tspan fill="${BLUE}" font-weight="600">${STOPS[i][2]}</tspan></text><text x="${f1(x + dx)}" y="${f1(y + dy + s1 * 1.12)}" font-size="${s2}" font-weight="500" fill="${SEC}" ${style}>${STOPS[i][1]}</text></g>`;
           })
-          .join('')}${WALKER}`;
+          .join('')}${WALKER}${bag}`;
     },
     init(svg) {
       const k = parts(svg);
@@ -927,7 +995,22 @@ const mapScene = (kind) => {
             const v = i === 0 ? 1 : 0.3 + 0.7 * seg(p, cut[i] - 0.05, cut[i]);
             show(k[`stop${i}`], v);
             show(k[`name${i}`], v);
+            // the landmark springs up on arrival …
+            const u = i === 0 ? 1 : lin(p, cut[i] - 0.045, cut[i] + 0.035);
+            const grow = u >= 1 ? 1 : 1 - Math.exp(-5.5 * u) * Math.cos(9 * u);
+            const big = SIGHTS[kind][i][2];
+            show(k[`sight${i}`], u > 0 ? 1 : 0);
+            k[`sight${i}`].setAttribute('transform', `scale(${(big * (0.6 + 0.4 * grow)).toFixed(3)} ${(big * Math.max(0.02, grow)).toFixed(3)})`);
+            // … and what was learned there flies into the row below
+            const go = i === 0 ? lin(p, 0, 0.055) : lin(p, cut[i] - 0.035, cut[i] + (i === 4 ? 0.02 : 0.035));
+            const e = go * go * (3 - 2 * go);
+            const [by, , bx] = M.bag;
+            const pop = 1 + 0.22 * Math.sin(Math.PI * lin(go, 0.8, 1));
+            show(k[`pack${i}`], go > 0 ? Math.min(1, go * 6) : 0);
+            k[`pack${i}`].setAttribute('transform', `translate(${f1(lerp(pts[i][0], bx(i), e))} ${f1(lerp(pts[i][1] - 46, by, e * e))}) scale(${(lerp(0.45, 1, e) * pop).toFixed(3)})`);
+            show(k[`word${i}`], 0.42 + 0.58 * seg(go, 0.8, 1));
           });
+          draw(k.belt, seg(p, 0.03, 0.06) * 0.001 + [1, 2, 3, 4].reduce((s, i) => s + 0.25 * lin(p, cut[i] + 0.004, cut[i] + 0.018), 0));
         },
       };
     },
@@ -941,7 +1024,7 @@ const solid = (name, live) => ({
     let api = null;
     let p = 0;
     const load = () =>
-      import('./figures3d.js?v=20261223c')
+      import('./figures3d.js?v=20261223d')
         .then((m) => {
           api = m[name](svg);
           api.scroll(p);
@@ -988,10 +1071,23 @@ export const SCENES = {
   mapPhone: mapScene('phone'),
 };
 
-/* ══ Three papers, one still picture each, 320 × 180 ═════════════════════ */
+/* ══ Publications: one still sketch each, 320 × 180 ══════════════════════ */
+const small = (x, y, s, o = {}) => t(x, y, s, { size: 12.5, fixed: true, ...o });
+const PILL = (x, y, k) => `<g transform="translate(${x} ${y}) rotate(-32) scale(${k})"><path d="M0 -13H-18A13 13 0 0 0 -18 13H0Z" fill="#3f7ad0" stroke="#12397a" stroke-width="2"/><path d="M0 -13H18A13 13 0 0 1 18 13H0Z" fill="#fff" stroke="#12397a" stroke-width="2"/></g>`;
+const head = (x, y, a, s = 7) => `<path d="M0 0L${-s * 1.7} ${s * 0.8}V${-s * 0.8}Z" transform="translate(${x} ${y}) rotate(${a})"`;
+/** three speeds, three brains; the one that answered most glows and stands highest */
+const paces = (best, low) =>
+  [['0.25 Hz', 'slow'], ['0.5 Hz', 'medium'], ['0.75 Hz', 'fast']]
+    .map(([hz, name], i) => {
+      const x = 62 + i * 98;
+      const h = i === best ? 44 : low[i];
+      const c = i === best ? BLUE : '#a9b5c7';
+      return `<rect x="${x - 17}" y="${142 - h}" width="34" height="${h}" rx="3" fill="${c}"/><g transform="translate(${x} ${112 - h}) scale(0.47)">${brain(ART.brainL, '', `<image href="assets/figures/map-wrist.webp" x="-100" y="-75" width="200" height="150" opacity="${i === best ? 1 : low[i] / 60}"/>`)}</g>${small(x, 158, name, { c: i === best ? BLUE : INK, w: 700, size: 13 })}${small(x, 172, hz, { size: 11 })}`;
+    })
+    .join('') + `<path d="M26 142H294" stroke="${INK}" stroke-width="1.500"/>`;
 export const THUMBS = {
   direction() {
-    const [cx, cy, r] = [160, 92, 74];
+    const [cx, cy, r] = [160, 94, 74];
     const at = (d, q) => [cx + q * Math.cos(rad(d)), cy - q * Math.sin(rad(d))];
     const wedge = (d, e, c, o) => {
       const [a, b] = [at(d + e, r), at(d - e, r)];
@@ -1002,30 +1098,69 @@ export const THUMBS = {
       return `<path d="M${cx} ${cy}L${f1(x)} ${f1(y)}" stroke="${INK}" stroke-width="1.400" stroke-dasharray="4 4"/><circle cx="${f1(x)}" cy="${f1(y)}" r="5.500" fill="#fff" stroke="${INK}" stroke-width="1.800"/><circle cx="${f1(x)}" cy="${f1(y)}" r="2" fill="${INK}"/>`;
     };
     const mark = (d, c) => {
-      const [[a, b], [x, y]] = [at(d, 30), at(d, r - 8)];
+      const [[a, b], [x, y]] = [at(d, 40), at(d, r - 7)];
       return `<path d="M${f1(a)} ${f1(b)}L${f1(x)} ${f1(y)}" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-opacity="0.55"/>`;
     };
     return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="#c3cddb" stroke-width="1.500"/>${wedge(180, 46.6, RED, 0.32)}${wedge(0, 8.8, BLUE, 0.36)}${[-41, 38, -27, 30].map((e) => mark(180 + e, RED)).join('')}${[-7, 6].map((e) => mark(e, BLUE)).join('')}${goal(180)}${goal(0)}
-      <g transform="translate(${cx - 1} ${cy + 1}) scale(0.36)">${layers(ART.front.fist, FIST)}</g>
-      ${t(72, 100, '47°', { a: 'end', size: 25, w: 700, c: RED, fixed: true })}${t(248, 100, '9°', { a: 'start', size: 25, w: 700, c: BLUE, fixed: true })}${t(72, 119, 'outward', { a: 'end', size: 12, fixed: true })}${t(248, 119, 'inward', { a: 'start', size: 12, fixed: true })}`;
+      ${pic('hand-front', cx - 42, cy - 42, 84, 77.5)}
+      ${small(72, 100, '47°', { a: 'end', size: 25, w: 700, c: RED })}${small(248, 100, '9°', { a: 'start', size: 25, w: 700, c: BLUE })}${small(72, 119, 'outward', { a: 'end' })}${small(248, 119, 'inward', { a: 'start' })}`;
+  },
+  ultrasound() {
+    // an ultrasound picture of the elbow: the tendon at rest and as it jumps
+    const speck = Array.from({ length: 150 }, (_, i) => `M${f1(104 + ((i * 67.3) % 190))} ${f1(34 + ((i * 41.7) % 130))}h${f1(3 + (i % 5) * 1.6)}`).join('');
+    return `<rect width="320" height="180" fill="#101828"/><clipPath id="us"><path d="M112 20H286L306 180H92Z"/></clipPath><g clip-path="url(#us)"><rect width="320" height="180" fill="#1b2536"/><path d="${speck}" stroke="#7f92b3" stroke-opacity="0.35" stroke-width="1.600" stroke-linecap="round"/><path d="M90 40C150 36 250 36 310 42" stroke="#c7d3e8" stroke-width="3" fill="none" stroke-opacity="0.7"/>
+      <path d="M90 116C150 112 250 112 310 118" stroke="#93a4c2" stroke-width="13" stroke-opacity="0.45" fill="none" stroke-dasharray="7 5"/><path d="M90 104C140 100 170 74 200 72S270 100 310 104" stroke="#f3f7ff" stroke-width="13" fill="none"/><path d="M90 101C140 97 170 71 200 69S270 97 310 101M90 107C140 103 170 77 200 75S270 103 310 107" stroke="#8fa2c4" stroke-width="1.200" fill="none"/>
+      <path d="M86 156C150 146 250 146 314 158" stroke="#fff" stroke-width="5" fill="none"/></g>
+      <path d="M200 84V143" stroke="${'#ffd84d'}" stroke-width="3"/>${head(200, 80, -90, 6)} fill="#ffd84d"/>${head(200, 147, 90, 6)} fill="#ffd84d"/>
+      <path d="M164 0H234V12Q234 20 226 20H172Q164 20 164 12Z" fill="#8d68cd" stroke="#fff" stroke-width="1.500"/>${small(86, 78, 'Tendon', { a: 'end', c: '#fff', w: 600, size: 14 })}${small(86, 160, 'Bone', { a: 'end', c: '#fff', w: 600, size: 14 })}${small(210, 135, 'the gap', { a: 'start', c: '#ffd84d', w: 700, size: 14, halo: false })}`;
   },
   depth() {
     const y = (mm) => 38 + mm * 5.9;
     const tip = (x, mm, c, name) =>
-      `<path d="M${x - 8} 14V${f1(y(mm) - 8)}A8 8 0 0 0 ${x + 8} ${f1(y(mm) - 8)}V14Z" fill="${c}"/><path d="M${x - 17} ${f1(y(mm) + 6)}l-6 6M${x} ${f1(y(mm) + 8)}v9M${x + 17} ${f1(y(mm) + 6)}l6 6" stroke="${RED}" stroke-width="2.400" stroke-linecap="round"/>${t(x + 20, f1(y(mm) - 7), `${mm} mm`, { a: 'start', size: 19, w: 700, c, fixed: true })}${t(x + 20, f1(y(mm) - 27), name, { a: 'start', size: 12.500, fixed: true })}`;
-    return `${[4, 8, 12, 16, 20].map((m) => `<path d="M20 ${f1(y(m))}H300" stroke="#dde4ee" stroke-width="1.200"/>`).join('')}<path d="M20 38H300" stroke="${INK}" stroke-width="2"/>${t(20, 30, 'Skin', { a: 'start', size: 12.500, fixed: true })}
-      ${tip(82, 13.8, '#33383f', 'Before')}${tip(210, 17.8, BLUE, '2 h after')}
-      <g transform="translate(150 62) rotate(-32) scale(0.72)"><path d="M0 -13H-18A13 13 0 0 0 -18 13H0Z" fill="#3f7ad0" stroke="#12397a" stroke-width="2"/><path d="M0 -13H18A13 13 0 0 1 18 13H0Z" fill="#fff" stroke="#12397a" stroke-width="2"/></g>`;
+      `<path d="M${x - 8} 14V${f1(y(mm) - 8)}A8 8 0 0 0 ${x + 8} ${f1(y(mm) - 8)}V14Z" fill="${c}"/><path d="M${x - 17} ${f1(y(mm) + 6)}l-6 6M${x} ${f1(y(mm) + 8)}v9M${x + 17} ${f1(y(mm) + 6)}l6 6" stroke="${RED}" stroke-width="2.400" stroke-linecap="round"/>${small(x + 20, f1(y(mm) - 7), `${mm} mm`, { a: 'start', size: 19, w: 700, c })}${small(x + 20, f1(y(mm) - 27), name, { a: 'start' })}`;
+    return `${[4, 8, 12, 16, 20].map((m) => `<path d="M20 ${f1(y(m))}H300" stroke="#dde4ee" stroke-width="1.200"/>`).join('')}<path d="M20 38H300" stroke="${INK}" stroke-width="2"/>${small(20, 30, 'Skin', { a: 'start' })}
+      ${tip(82, 13.8, '#33383f', 'Before')}${tip(210, 17.8, BLUE, '2 h after')}${PILL(150, 62, 0.72)}`;
+  },
+  forces() {
+    const one = (x, tilt, ok) => {
+      const c = ok ? BLUE : RED;
+      return `<g transform="translate(${x} 0)"><ellipse cy="128" rx="62" ry="17" fill="#f7e9e2" stroke="#d8b9aa" stroke-width="1.500"/><path d="M-58 128C-30 118 30 118 58 128" stroke="${TONE.tenL}" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M-58 128C-30 118 30 118 58 128" stroke="${TONE.ten}" stroke-width="11.500" fill="none" stroke-linecap="round"/>
+        <g transform="translate(${ok ? 0 : 21} ${ok ? 114 : 121}) rotate(${tilt})"><path d="M-8 -92V-8A8 8 0 0 0 8 -8V-92Z" fill="#414b5c" stroke="${INK}" stroke-width="1.500"/><rect x="-11" y="-66" width="22" height="20" rx="3" fill="#8d68cd" stroke="${INK}" stroke-width="1.500"/></g>
+        <g transform="translate(${ok ? -44 : -44} 66)" stroke="${c}" stroke-width="3.600" stroke-linecap="round" fill="none"><path d="M0 0V${ok ? 34 : 18}M0 0H${ok ? 10 : 30}M0 0L${ok ? -6 : -17} ${ok ? 5 : 14}"/></g>${head(-44, ok ? 105 : 89, 90, 5.5)} fill="${c}"/>${head(ok ? -30 : -9, 66, 0, 5.5)} fill="${c}"/>
+        ${small(0, 168, ok ? 'On the tendon' : 'Slipping off', { c, w: 700, size: 14 })}</g>`;
+    };
+    return `${one(86, 0, true)}${one(234, 13, false)}<path d="M160 24V156" stroke="#d5dbe4" stroke-width="1.500"/>`;
   },
   game() {
-    const hand = FRAMES[2][DONE];
-    const c = VIVID[2];
+    const [w, h] = [P_.W, P_.H];
+    const [x0, y0, x1, y1] = P_.R;
+    const [a0, b0, a1, b1] = P_.L;
+    const strip2 = (n, x, y, W, H, m) => `<svg x="${x}" y="${y}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" overflow="hidden">${pic(`play-${n}`, -W * m, 0, W * 7, H)}</svg>`;
+    const c = VIVID[1];
     const bits = CUBES.slice(0, 13).map(([a, far, size], n) => {
-      const [x, y] = [84 + Math.cos(rad(a)) * far * 1.02, 74 + Math.sin(rad(a)) * far * 0.86];
-      return `<rect x="${f1(x)}" y="${f1(y)}" width="${size}" height="${size}" fill="${n % 3 ? c[0] : '#fff'}" fill-opacity="0.85" transform="rotate(${f1(a)} ${f1(x)} ${f1(y)})"/>`;
+      const [x, y] = [222 + Math.cos(rad(a)) * far * 0.95, 66 + Math.sin(rad(a)) * far * 0.72];
+      return `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(size * 0.8)}" height="${f1(size * 0.8)}" fill="${n % 3 ? c[0] : '#fff'}" fill-opacity="0.9" transform="rotate(${f1(a)} ${f1(x)} ${f1(y)})"/>`;
     }).join('');
-    return `<rect width="320" height="180" fill="#1a2130"/><path d="M0 180L62 60H112L174 180M0 118H174M22 150H160M37 60V0M137 60V0M87 60V180" stroke="#2e394f" stroke-width="1.200" fill="none"/>
-      ${bits}<g transform="translate(92 150) scale(0.98)"><path d="${hand[0]}" fill="${c[0]}"/><path d="${hand[1]}" fill="${c[1]}"/><path d="${hand[2]}" fill="${c[2]}"/><path d="${hand[0]}" fill="none" stroke="${c[2]}" stroke-width="1.700" stroke-linejoin="round"/></g>
-      <rect x="176" width="144" height="180" fill="#f3f6fb"/><g transform="translate(248 92) scale(0.78)">${brain(ART.brainT, '', '<image href="assets/figures/map-top.webp" x="-85" y="-100" width="170" height="200"/>')}</g>`;
+    return `<rect x="170" width="150" height="180" fill="#141b2a"/><path d="M238 0L190 180M252 0L300 180" stroke="#ffd84d" stroke-opacity="0.5" stroke-width="1.500"/><circle cx="245" cy="112" r="44" fill="none" stroke="#fff3b8" stroke-width="2.600" stroke-dasharray="8 6"/>${bits}<g transform="translate(245 116) scale(0.56)"><svg x="-75" y="-85" width="150" height="170" viewBox="0 0 150 170" overflow="hidden">${pic('hands', -300, -510, 600, 680)}</svg></g><g transform="translate(276 36) scale(0.9)"><path d="${NOTE}" fill="#ffd84d" stroke="#ffd84d" stroke-width="2.600" stroke-linejoin="round"/></g>
+      <g transform="translate(-8 3) scale(0.6)">${pic('play', 0, 0, w, h)}${strip2('L', a0, b0, a1 - a0, b1 - b0, 0)}${strip2('R', x0, y0, x1 - x0, y1 - y0, 4)}</g>`;
+  },
+  sessions() {
+    // the same movement, a different picture each time
+    const SPOTS = [[[-34, -8, 20], [30, 16, 13]], [[38, -30, 19]], [[-14, 46, 17], [-44, 22, 12]], [[12, -52, 15], [42, 26, 20]]];
+    return `<radialGradient id="sp"><stop offset="0" stop-color="#b3221a"/><stop offset="0.45" stop-color="#f08a2c" stop-opacity="0.85"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>${SPOTS.map((s, i) => `<g transform="translate(${46 + i * 76} 84) scale(0.42)">${brain(ART.brainT, '', s.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r * 1.7}" fill="url(#sp)"/>`).join(''))}</g>${small(46 + i * 76, 152, `Session ${i + 1}`, { c: INK, w: 600, size: 13 })}`).join('')}${small(160, 24, 'Same robot, same movement', { size: 13.5, w: 600 })}`;
+  },
+  shoulder: () => '<image data-src="assets/figures/card-shoulder.webp" width="320" height="180"/>',
+  hand: () => '<image data-src="assets/figures/card-hand.webp" width="320" height="180"/>',
+  speed: () => paces(1, [4, 0, 9]),
+  speedStroke: () =>
+    [['slow', '0.25 Hz', 0.3], ['medium', '0.5 Hz', 0], ['fast', '0.75 Hz', 1]]
+      .map(([name, hz, v], i) => {
+        const x = 58 + i * 102;
+        return `<g transform="translate(${x} 86) scale(${i === 2 ? 0.56 : 0.5})">${brain(ART.brainL, '', `<image href="assets/figures/map-wrist.webp" x="-100" y="-75" width="200" height="150" opacity="${v}"/>${i === 2 ? '<circle cx="5" cy="-38" r="36" fill="none" stroke="#d8432b" stroke-width="4" stroke-opacity="0.5"/>' : ''}`)}</g>${small(x, 148, name, { c: i === 2 ? BLUE : INK, w: 700, size: 13.5 })}${small(x, 163, hz, { size: 11.5 })}`;
+      })
+      .join('') + small(16, 26, 'After a stroke', { a: 'start', w: 600, size: 13.5 }),
+  exo() {
+    const bar = (y, v, name, c) => `${small(196, y - 9, name, { a: 'start', size: 13 })}<rect x="196" y="${y}" width="${f1(v * 6.4)}" height="15" rx="3" fill="${c}"/>`;
+    return `${pic('exo', 0, 4, 186, 176)}${bar(56, 6.7, 'Slightly stiff arm', '#8fa3c0')}${bar(110, 14.2, 'Stiffer arm', RED)}${small(196, 146, 'twice the push back', { a: 'start', size: 12.5, c: RED, w: 600 })}`;
   },
 };

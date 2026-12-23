@@ -98,14 +98,14 @@ export const PROFILE = {
   ],
   // ── Research picture: the movement loop, and where each project acts ───
   loopLine: 'Movement is a loop. Neurological injury breaks it.',
-  // what the three lines in the picture are, in the order they are drawn
+  // the three moments of the picture, in the order they play
   loopKey: [
-    { line: 'out', name: 'Command.', text: 'The brain’s order to move runs down the spinal cord and out through the nerve to the muscle.' },
-    { line: 'back', name: 'Sense.', text: 'Skin, muscles and joints report back, so the brain knows what happened.' },
+    { line: 'out', name: 'Command.', text: 'The brain orders: lift the cup. The signal runs down the spinal cord, out through the nerves, and the muscle pulls.' },
+    { line: 'back', name: 'Sense.', text: 'Fingers and muscles report back: it is smooth, it is heavy, it is up. The brain corrects the grip.' },
     {
       line: 'reflex',
       name: 'Stretch reflex.',
-      text: 'A shortcut through the spinal cord: a stretched muscle pulls back by itself. After a stroke it can fire too easily. That is spasticity.',
+      text: 'A weight drops in and the arm dips. The spinal cord pulls it back up before the brain knows. After a stroke this shortcut can fire too easily: spasticity.',
     },
   ],
   bodyLoop: [
@@ -178,14 +178,14 @@ export const PROFILE = {
     {
       years: '2011',
       place: 'Ritsumeikan University',
-      where: 'Japan',
+      where: 'Shiga, Japan',
       role: 'B.S., Robotics Engineering',
       added: 'Designing machines and physical environments',
     },
     {
       years: '2013',
       place: 'Osaka University',
-      where: 'Japan',
+      where: 'Osaka, Japan',
       role: 'M.S., Engineering Science and Bioengineering',
       added: 'Measuring and interpreting muscle activity (EMG)',
       honor: 'MEXT Scholarship, 2010–2013',
@@ -193,7 +193,7 @@ export const PROFILE = {
     {
       years: '2015 — 2021',
       place: 'DGIST',
-      where: 'South Korea',
+      where: 'Daegu, South Korea',
       role: 'Ph.D., Robotics Engineering, 2020',
       extra: 'Research Assistant, then Postdoctoral Researcher',
       added: 'Connecting rehabilitation robots with brain function (fNIRS)',
@@ -201,7 +201,7 @@ export const PROFILE = {
     {
       years: '2021 — 2023',
       place: 'KAIST',
-      where: 'South Korea',
+      where: 'Daejeon, South Korea',
       role: 'Postdoctoral Researcher, Mechanical Engineering',
       added: 'Designing virtual environments that invite active participation',
       honor: 'Best Paper Award, KSME Bioengineering Division, 2022',
@@ -316,28 +316,12 @@ export const PROFILE = {
     },
   ],
 
-  // Shown first, with a picture (drawn in scripts/figures.js) and one line each
-  featured: [
-    {
-      id: 'pub-bae-2026-jner',
-      picture: 'direction',
-      line: 'After a stroke, pushing outward missed the target by 47° on average. Pushing inward missed by 9°.',
-    },
-    {
-      id: 'pub-bae-2025-stroke',
-      picture: 'depth',
-      line: 'In one stroke survivor, a single dose calmed the spastic muscle for hours. Tendon tapping saw it; the clinical score did not.',
-    },
-    {
-      id: 'pub-bae-2023-tnsre',
-      picture: 'game',
-      line: 'A VR hand game that buzzes on every match brought movement, touch and attention areas of the brain into play together.',
-    },
-  ],
-
+  // line: the message in plain words; picture: its sketch, drawn in scripts/figures.js (THUMBS)
   publications: [
     {
       id: 'pub-bae-2026-jner',
+      picture: 'direction',
+      line: 'After a stroke, some directions are far harder than others. Pushing outward missed the target by 47° on average, pushing inward by only 9°.',
       year: '2026',
       type: 'journal',
       title:
@@ -358,6 +342,8 @@ export const PROFILE = {
     },
     {
       id: 'pub-yang-2026-tnsre',
+      picture: 'ultrasound',
+      line: 'When a tapped muscle answers, its tendon moves. Ultrasound in the tip of the tapper watches the gap between tendon and bone, and shows how deep the reflex begins.',
       year: '2026',
       type: 'journal',
       title:
@@ -382,6 +368,8 @@ export const PROFILE = {
     },
     {
       id: 'pub-bae-2025-stroke',
+      picture: 'depth',
+      line: 'In one stroke survivor, a single dose calmed the spastic muscle for hours. Tendon tapping saw it; the clinical score did not.',
       year: '2025',
       type: 'journal',
       title:
@@ -406,6 +394,8 @@ export const PROFILE = {
     },
     {
       id: 'pub-kibria-2024-ismr',
+      picture: 'forces',
+      line: 'If the tip slides off the tendon, the test goes wrong. Feeling the push in three directions instead of one gives the slip away.',
       year: '2024',
       type: 'conference',
       title: 'Characterizing 3D Force Vectors to Improve the Assessment of Spasticity',
@@ -425,6 +415,8 @@ export const PROFILE = {
     },
     {
       id: 'pub-bae-2023-tnsre',
+      picture: 'game',
+      line: 'A rhythm game for the hands. Match the gesture and it bursts, sounds and buzzes, while brain areas for movement, touch and attention light up together.',
       year: '2023',
       type: 'journal',
       title:
@@ -448,6 +440,8 @@ export const PROFILE = {
     },
     {
       id: 'pub-bae-2020-brainbehav',
+      picture: 'sessions',
+      line: 'A robot moved the same hands in ten sessions, and the brain answered differently every time. Being moved is not enough; taking part may be what counts.',
       year: '2020',
       type: 'journal',
       title:
@@ -473,6 +467,8 @@ export const PROFILE = {
     },
     {
       id: 'pat-shoulder-2020',
+      picture: 'shoulder',
+      line: 'One motor moves the shoulder two ways: up and down, or forward and back.',
       year: '2020',
       type: 'patent',
       title: 'Robot for Shoulder Rehabilitation',
@@ -495,6 +491,8 @@ export const PROFILE = {
     },
     {
       id: 'pat-hand-2018',
+      picture: 'hand',
+      line: 'One motor, three ways to train a hand: four fingers, the thumb, or a pinch.',
       year: '2018',
       type: 'patent',
       title: 'Hand Rehabilitation Robot',
@@ -517,6 +515,8 @@ export const PROFILE = {
     },
     {
       id: 'pub-bae-2017-fnhum',
+      picture: 'speed',
+      line: 'When a robot moves your wrist, speed matters. In healthy people the brain answered most to a medium pace, one cycle every two seconds.',
       year: '2017',
       type: 'journal',
       title:
@@ -540,6 +540,8 @@ export const PROFILE = {
     },
     {
       id: 'pub-lee-2017-icorr',
+      picture: 'exo',
+      line: 'A robot that stretches a stiff arm can also feel how stiff it is. The stiffer of two patients pushed back twice as hard.',
       year: '2017',
       type: 'conference',
       title:
@@ -562,6 +564,8 @@ export const PROFILE = {
     },
     {
       id: 'pub-bae-2017-icorr',
+      picture: 'speedStroke',
+      line: 'After a stroke the best pace may be a different one. In a first test with nine patients, the brain map lit up most at the fastest movement.',
       year: '2017',
       type: 'conference',
       title:

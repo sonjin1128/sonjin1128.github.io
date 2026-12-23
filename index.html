@@ -33,10 +33,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="modulepreload" href="scripts/figures.js?v=20261223c" />
-  <link rel="modulepreload" href="scripts/draw.js?v=20261223c" />
-  <link rel="modulepreload" href="data/art.js?v=20261223c" />
-  <link rel="stylesheet" href="styles/main.css?v=20261223c" />
+  <link rel="modulepreload" href="scripts/figures.js?v=20261223d" />
+  <link rel="modulepreload" href="scripts/draw.js?v=20261223d" />
+  <link rel="modulepreload" href="data/art.js?v=20261223d" />
+  <link rel="modulepreload" href="scripts/figures-loop.js?v=20261223d" />
+  <link rel="modulepreload" href="data/bodies.js?v=20261223d" />
+  <link rel="stylesheet" href="styles/main.css?v=20261223d" />
   <!-- The headline waits for its opening (initSignal in scripts/fx.js). If the scripts are late, or motion is not wanted, it is simply there. -->
   <script>
     if (location.hash.length < 2 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -227,16 +229,19 @@
           </div>
         </div>
 
-        <ul id="pub-picks" class="pub-picks"></ul>
-
         <div class="pub-toolbar">
           <div id="pub-filter-tabs" class="filter-tabs" role="group" aria-label="Filter publications by type"></div>
+          <div id="pub-view" class="pub-view" role="group" aria-label="How to show the publications">
+            <button type="button" data-view="cards" aria-pressed="true">Pictures</button>
+            <button type="button" data-view="list" aria-pressed="false">List</button>
+          </div>
+          <div id="pub-swipe" class="pub-swipe"><span id="pub-count"></span><button type="button" data-swipe="-1" aria-label="Previous publication">‹</button><button type="button" data-swipe="1" aria-label="Next publication">›</button></div>
         </div>
 
-        <div id="pub-list" class="pub-list"></div>
+        <div id="pub-list" class="pub-list is-cards"></div>
 
         <p class="pub-footer-note">
-          Complete citation record on
+          The pictures are simplified sketches. Complete citation record on
           <a href="https://scholar.google.com/citations?user=eL3KB-MAAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer">Google Scholar</a>
           and
           <a href="https://orcid.org/0000-0003-1732-8507" target="_blank" rel="noopener noreferrer">ORCID</a>
@@ -274,6 +279,7 @@
           </div>
 
           <div class="outro-links">
+            <a href="assets/Sungjin-Bae-CV.pdf" download class="outro-pill">CV (PDF)</a>
             <a href="https://scholar.google.com/citations?user=eL3KB-MAAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer" class="outro-pill">Google Scholar</a>
             <a href="https://orcid.org/0000-0003-1732-8507" target="_blank" rel="noopener noreferrer" class="outro-pill">ORCID</a>
             <a href="https://www.linkedin.com/in/sungjin-bae-778749102/" target="_blank" rel="noopener noreferrer" class="outro-pill">LinkedIn</a>
@@ -322,6 +328,6 @@
     </div>
   </main>
 
-  <script type="module" src="scripts/app.js?v=20261223c"></script>
+  <script type="module" src="scripts/app.js?v=20261223d"></script>
 </body>
 </html>
