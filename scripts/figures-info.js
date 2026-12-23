@@ -106,10 +106,13 @@ export const FIG_INFO = {
       pin: 120,
       live: true,
       label:
-        'A robot moves a wrist up and down at three speeds, and a speedometer gives the verdict: 0.25 hertz is too slow, 0.75 hertz is too fast and 0.5 hertz is just right. The oxy-hemoglobin change in the left sensorimotor cortex is 0.0001 at 0.25 hertz, 0.0037 at 0.5 hertz and 0.0004 at 0.75 hertz.',
+        'A robot moves a wrist up and down at three speeds. At 0.25 hertz and at 0.75 hertz the brain hardly responds; the medium speed, 0.5 hertz, gets the strongest response. The oxy-hemoglobin change in the left sensorimotor cortex is 0.0001 at 0.25 hertz, 0.0037 at 0.5 hertz and 0.0004 at 0.75 hertz.',
       caption:
-        'Real speeds. In 23 healthy people the left sensorimotor cortex answered most to the middle one (mean ± SE). After a stroke the best speed may be a different one.',
-      refs: [['Bae 2017, Figs. 1, 3', 'https://doi.org/10.3389/fnhum.2017.00194']],
+        'Real speeds. In 23 healthy people the left sensorimotor cortex answered most to the medium one (mean ± SE). In nine stroke survivors the map was strongest at the fast one.',
+      refs: [
+        ['Bae 2017, Figs. 1, 3', 'https://doi.org/10.3389/fnhum.2017.00194'],
+        ['Stroke: Bae 2017', 'https://doi.org/10.1109/ICORR.2017.8009213'],
+      ],
     },
   ],
 };

@@ -763,23 +763,27 @@ const gestures = {
 };
 
 /* ══ Journey: a small walker crosses the map ═════════════════════════════
-   On foot within a country, by plane over the sea. */
+   On foot within a country, by plane over the sea. He starts out small, in Busan. */
+const BUSAN = [139.3, 169]; // on the map of Korea and Japan
 const STOPS = [
+  ['Busan', 'Born and raised', ''],
   ['Shiga', 'Ritsumeikan University', '2011'],
   ['Osaka', 'Osaka University', '2013'],
   ['Daegu', 'DGIST', '2015'],
   ['Daejeon', 'KAIST', '2021'],
   ['Chicago', 'Northwestern University', '2023'],
 ];
-const FLY = [false, true, false, true];
+const FLY = [true, false, true, false, true];
+const LIFT = [0.13, 0.1, 0.3, 0.1]; // how high each way arches
+const WHEN_ = [0.1, 0.27, 0.42, 0.6, 0.74, 0.965]; // departure, then the arrival at every stop
 const MAPS = {
   wide: { asia: [1.12, 6, 34], us: [1, 606, 40], mid: [560, -46], size: [18, 15], box: [1080, 498], bag: [456, 26, (i) => [30, 204, 420, 634, 848][i]], fades: [[452, 0, 526, 0, 0], [646, 0, 712, 0, 1]], me: 1.1 },
   phone: { asia: [0.727, 0, 6], us: [0.6, 62, 246], mid: [20, 300], size: [14.5, 12.5], box: [342, 562], bag: [496, 23, (i) => 34 + i * 68.500], fades: null, me: 0.76 },
 };
 /* name offsets: x, y, side */
 const NAMES = {
-  wide: [[22, -24, 'start'], [-4, 32, 'middle'], [18, 12, 'start'], [16, -22, 'start'], [0, 34, 'middle']],
-  phone: [[72, -60, 'end'], [-6, 28, 'middle'], [13, 8, 'start'], [12, -18, 'start'], [0, 30, 'middle']],
+  wide: [[14, 26, 'start'], [22, -24, 'start'], [-4, 32, 'middle'], [18, -2, 'start'], [16, -22, 'start'], [0, 34, 'middle']],
+  phone: [[13, 13, 'start'], [72, -60, 'end'], [-6, 28, 'middle'], [13, -6, 'start'], [12, -18, 'start'], [0, 30, 'middle']],
 };
 const LANDS = {
   wide: [['South Korea', 8, 356], ['Japan', 330, 356], ['United States', 686, 226]],
@@ -787,11 +791,13 @@ const LANDS = {
 };
 /* a landmark for every stop, feet at 0,0: where it stands, and how large */
 const SIGHTS = {
-  wide: [[474, 178, 1], [308, 290, 1], [102, 234, 0.95], [58, 180, 0.95], [846, 197, 1.05]],
-  phone: [[318, 52, 0.8], [180, 181, 0.72], [61, 141, 0.72], [33, 98, 0.72], [200, 343, 0.8]],
+  wide: [[136, 306, 1], [474, 178, 1], [313, 297, 1], [98, 240, 0.95], [58, 180, 0.95], [846, 197, 1.05]],
+  phone: [[70, 191, 0.76], [318, 52, 0.8], [187, 192, 0.72], [57, 146, 0.72], [33, 98, 0.72], [200, 343, 0.8]],
 };
 const thin = `stroke="${INK}" stroke-width="1.500" stroke-linejoin="round" stroke-linecap="round"`;
 const LANDMARK = [
+  // Gwangan Bridge in Busan, and a gull
+  `<path d="M-31 1q6.200 -3.500 12.400 0t12.400 0t12.400 0t12.400 0t12.400 0" fill="none" stroke="#6fa3e3" stroke-width="2.400" stroke-linecap="round"/><path d="M-23 -9.500V-17M-17.500 -9.500V-25M-5.500 -9.500V-20M0 -9.500V-17.500M5.500 -9.500V-20M17.500 -9.500V-25M23 -9.500V-17" stroke="#8a97aa" stroke-width="1.200"/><path d="M-32 -11Q-18 -15 -11.500 -35Q0 -1 11.500 -35Q18 -15 32 -11" fill="none" stroke="${INK}" stroke-width="4.600" stroke-linejoin="round"/><path d="M-32 -11Q-18 -15 -11.500 -35Q0 -1 11.500 -35Q18 -15 32 -11" fill="none" stroke="#3f7ad0" stroke-width="2.200" stroke-linejoin="round"/><path d="M-14 -1V-37H-9V-1ZM9 -1V-37H14V-1Z" fill="#fff" ${thin}/><path d="M-33 -11H33V-6.500H-33Z" fill="#fff" ${thin}/><path d="M17 -47q3.500 -5 6.500 -0.500q3.500 -4.500 7 -0.500" fill="none" stroke="${INK}" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/>`,
   // the gate standing in Lake Biwa
   `<path d="M-23 0q5.750 -3.500 11.500 0t11.500 0t11.500 0t11.500 0" fill="none" stroke="#6fa3e3" stroke-width="2.400" stroke-linecap="round"/><path d="M-13 -1L-10.500 -31H-6.500L-9 -1ZM13 -1L10.500 -31H6.500L9 -1Z" fill="#e0604c" ${thin}/><path d="M-15 -26.500H15V-22.500H-15Z" fill="#e0604c" ${thin}/><path d="M-22 -39Q0 -33.500 22 -39L20 -32.500Q0 -28.500 -20 -32.500Z" fill="#e0604c" ${thin}/>`,
   // Osaka Castle
@@ -838,12 +844,12 @@ const mapScene = (kind) => {
   const M = MAPS[kind];
   const on = ([k, dx, dy], [x, y]) => [x * k + dx, y * k + dy];
   const at = ([k, dx, dy]) => `translate(${dx} ${dy}) scale(${k})`;
-  const pts = [...ART.map.asia.pts.map((q) => on(M.asia, q.at)), on(M.us, ART.map.us.pts[0].at)];
+  const pts = [on(M.asia, BUSAN), ...ART.map.asia.pts.map((q) => on(M.asia, q.at)), on(M.us, ART.map.us.pts[0].at)];
+  const LASTLEG = pts.length - 2;
   const legs = pts.slice(1).map((b, i) => {
     const a = pts[i];
-    if (i === 3) return `M${f1(a[0])} ${f1(a[1])}Q${M.mid.join(' ')} ${f1(b[0])} ${f1(b[1])}`;
-    const lift = FLY[i] ? 0.3 : 0.1;
-    const c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - Math.hypot(b[0] - a[0], b[1] - a[1]) * lift];
+    if (i === LASTLEG) return `M${f1(a[0])} ${f1(a[1])}Q${M.mid.join(' ')} ${f1(b[0])} ${f1(b[1])}`;
+    const c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - Math.hypot(b[0] - a[0], b[1] - a[1]) * LIFT[i] * 2 * 0.62];
     return `M${f1(a[0])} ${f1(a[1])}Q${f1(c[0])} ${f1(c[1])} ${f1(b[0])} ${f1(b[1])}`;
   });
   return {
@@ -871,7 +877,7 @@ const mapScene = (kind) => {
           .map(([x, y], i) => {
             const [dx, dy, a] = NAMES[kind][i];
             const style = `text-anchor="${a}" paint-order="stroke" stroke="#fff" stroke-width="4.500" stroke-linejoin="round"`;
-            return `<g data-k="name${i}"><text x="${f1(x + dx)}" y="${f1(y + dy)}" font-size="${s1}" font-weight="700" fill="${INK}" ${style}>${STOPS[i][0]} <tspan fill="${BLUE}" font-weight="600">${STOPS[i][2]}</tspan></text><text x="${f1(x + dx)}" y="${f1(y + dy + s1 * 1.12)}" font-size="${s2}" font-weight="500" fill="${SEC}" ${style}>${STOPS[i][1]}</text></g>`;
+            return `<g data-k="name${i}"><text x="${f1(x + dx)}" y="${f1(y + dy)}" font-size="${s1}" font-weight="700" fill="${INK}" ${style}>${STOPS[i][0]}${STOPS[i][2] ? ` <tspan fill="${BLUE}" font-weight="600">${STOPS[i][2]}</tspan>` : ''}</text><text x="${f1(x + dx)}" y="${f1(y + dy + s1 * 1.12)}" font-size="${s2}" font-weight="500" fill="${SEC}" ${style}>${STOPS[i][1]}</text></g>`;
           })
           .join('')}${WALKER}${bag}`;
     },
@@ -881,8 +887,7 @@ const mapScene = (kind) => {
       const long = legs.map((_, i) => k[`leg${i}`].getTotalLength());
       return {
         scroll(p) {
-          // time for each leg: a walk, a flight, a walk, the long flight
-          const cut = [0.18, 0.34, 0.54, 0.7, 0.96];
+          const cut = WHEN_;
           let me = pts[0];
           let turn = 0;
           let air = 0;
@@ -902,7 +907,9 @@ const mapScene = (kind) => {
               steps = FLY[i] ? 0 : q < 1 ? (q * long[i]) / 3.4 : 0;
             }
           });
-          k.me.setAttribute('transform', `translate(${f1(me[0])} ${f1(me[1])}) scale(${M.me})`);
+          // a boy leaves home, a student arrives
+          const grown = lerp(0.74, 1, seg(p, cut[0], cut[1] - 0.035));
+          k.me.setAttribute('transform', `translate(${f1(me[0])} ${f1(me[1])}) scale(${(M.me * grown).toFixed(3)})`);
           show(k.man, air > 0.5 ? 0 : 1);
           k.man.setAttribute('transform', `translate(0 -3) scale(${f1(face)} 1)`);
           stride(k, steps, steps ? 1 : 0);
@@ -910,7 +917,7 @@ const mapScene = (kind) => {
           // the plane never flies upside down: flying left, it is mirrored first
           const nose = face < 0 ? wrap180(180 - turn) : turn;
           k.plane.setAttribute('transform', `translate(0 ${f1(-14 * air)}) scale(${(face * lerp(0.7, 1.12, air)).toFixed(2)} ${lerp(0.7, 1.12, air).toFixed(2)}) rotate(${f1(nose * 0.8)})`);
-          const doctor = p > cut[2] ? 1 : 0; // from the Ph.D. in Daegu on
+          const doctor = p > cut[3] ? 1 : 0; // from the Ph.D. in Daegu on
           show(k.cap0, doctor);
           show(k.cap1, doctor);
           pts.forEach((_, i) => {
@@ -923,16 +930,18 @@ const mapScene = (kind) => {
             const big = SIGHTS[kind][i][2];
             show(k[`sight${i}`], u > 0 ? 1 : 0);
             k[`sight${i}`].setAttribute('transform', `scale(${(big * (0.6 + 0.4 * grow)).toFixed(3)} ${(big * Math.max(0.02, grow)).toFixed(3)})`);
-            // … and what was learned there flies into the row below
-            const go = i === 0 ? lin(p, 0.09, 0.17) : lin(p, cut[i] - 0.035, cut[i] + (i === 4 ? 0.02 : 0.035));
+            // … and what was learned there flies into the row below; home is only home
+            const n = i - 1;
+            if (n < 0) return;
+            const go = lin(p, cut[i] - 0.035, cut[i] + (i === pts.length - 1 ? 0.02 : 0.035));
             const e = go * go * (3 - 2 * go);
             const [by, , bx] = M.bag;
             const pop = 1 + 0.22 * Math.sin(Math.PI * lin(go, 0.8, 1));
-            show(k[`pack${i}`], go > 0 ? Math.min(1, go * 6) : 0);
-            k[`pack${i}`].setAttribute('transform', `translate(${f1(lerp(pts[i][0], bx(i), e))} ${f1(lerp(pts[i][1] - 46, by, e * e))}) scale(${(lerp(0.45, 1, e) * pop).toFixed(3)})`);
-            show(k[`word${i}`], 0.42 + 0.58 * seg(go, 0.8, 1));
+            show(k[`pack${n}`], go > 0 ? Math.min(1, go * 6) : 0);
+            k[`pack${n}`].setAttribute('transform', `translate(${f1(lerp(pts[i][0], bx(n), e))} ${f1(lerp(pts[i][1] - 46, by, e * e))}) scale(${(lerp(0.45, 1, e) * pop).toFixed(3)})`);
+            show(k[`word${n}`], 0.42 + 0.58 * seg(go, 0.8, 1));
           });
-          draw(k.belt, [1, 2, 3, 4].reduce((s, i) => s + 0.25 * lin(p, cut[i] + 0.004, cut[i] + 0.018), 0));
+          draw(k.belt, [2, 3, 4, 5].reduce((sum, i) => sum + 0.25 * lin(p, cut[i] + 0.004, cut[i] + 0.018), 0));
         },
       };
     },

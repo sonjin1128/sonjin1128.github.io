@@ -197,7 +197,7 @@ function boot() {
   const updateStory = initLoop(document.getElementById('research-loop'));
 
   // ── 4b. Journey & Vision ────────────────────────────────────────────────────
-  const mapLabel = `Places on a map, each with a landmark, and what was picked up on the way: robots, muscle signals, brain imaging, virtual reality, stroke rehabilitation. ${PROFILE.journey.map((j) => `${j.place}, ${j.where}, ${j.years}`).join('; ')}.`;
+  const mapLabel = `Places on a map, each with a landmark, and what was picked up on the way: robots, muscle signals, brain imaging, virtual reality, stroke rehabilitation. Busan, South Korea, born and raised; ${PROFILE.journey.map((j) => `${j.place}, ${j.where}, ${j.years}`).join('; ')}.`;
   document.getElementById('journey-map').innerHTML = `
     <div class="fig-track is-pinned map-wide" style="--pin:105vh"><div class="fig-hold">${sceneSvg('mapWide', 1080, 498, mapLabel, 'map-svg')}</div></div>
     <div class="fig-track is-pinned map-phone" style="--pin:95vh"><div class="fig-hold">${sceneSvg('mapPhone', 342, 562, mapLabel, 'map-svg')}</div></div>`;

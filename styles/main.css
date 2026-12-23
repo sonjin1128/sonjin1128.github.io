@@ -3177,6 +3177,17 @@ body.is-machine-mode .rail {
   }
 }
 
+/* A word in a drawing that gives way to the next one */
+.fig-word {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.fig-word.is-on {
+  opacity: 1;
+  transform: none;
+}
+
 /* Tendon tap: the depths can be pressed */
 .tap-stop {
   cursor: pointer;

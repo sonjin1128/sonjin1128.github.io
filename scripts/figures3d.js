@@ -452,7 +452,8 @@ const SPEEDS = [
   [0.75, 0.0004, 0.00075],
 ];
 const PACE = ['0.25 Hz, 4 s a cycle', '0.5 Hz, 2 s a cycle', '0.75 Hz, 1.3 s a cycle'];
-const VERDICT = [['Too slow', '#6b7686'], ['Just right', BLUE], ['Too fast', RED]];
+// what the brain did, not what is good for recovery: that was not tested
+const VERDICT = [['Too slow', '#5a6678', 'Slow'], ['Strongest response', BLUE, 'Medium'], ['Too fast', RED, 'Fast']];
 /* a speedometer: slow on the left, fast on the right, the good zone in the middle */
 const DIAL = [478, 84, 60];
 const onDial = (deg, r) => `${f1(DIAL[0] + r * Math.cos(rad(deg)))} ${f1(DIAL[1] - r * Math.sin(rad(deg)))}`;
@@ -474,7 +475,7 @@ export function speed(svg) {
   const KB = 22000;
   const cols = [96, 280, 464];
   svg.innerHTML = `
-    ${VERDICT.map(([say, c], i) => `<g data-k="say${i}">${i === 2 ? `<g opacity="0.22">${t(1, 40, say, { a: 'start', size: 40, w: 700, c })}${t(15, 40, say, { a: 'start', size: 40, w: 700, c })}</g>` : ''}${t(8, 40, say, { a: 'start', size: 40, w: 700, c })}</g>`).join('')}
+    ${VERDICT.map(([say, c], i) => `<g data-k="say${i}" class="fig-word">${t(8, 40, say, { a: 'start', size: i === 1 ? 34 : 38, w: 700, c })}</g>`).join('')}
     ${t(8, 70, '', { a: 'start', k: 'pace' })}
     ${dial}
     ${t(24, 398, 'Brain response', { a: 'start', c: INK, w: 600 })}
@@ -487,7 +488,7 @@ export function speed(svg) {
         <g data-k="brain${i}">${brain(ART.brainL, '', `<image data-k="glow${i}" href="assets/figures/map-wrist.webp" x="-100" y="-75" width="200" height="150"/>`)}${best ? [0, 1].map((n) => `<circle data-k="ring${n}" cx="5" cy="-38" fill="none" stroke="#d8432b" stroke-width="3" opacity="0"/>`).join('') : ''}</g>
         <rect data-k="bar${i}" x="${x - 30}" width="60" fill="${c}" fill-opacity="${best ? 1 : 0.6}"/>
         <path data-k="se${i}" d="M${x} ${f1(ZERO - (v + se) * KB)}V${f1(ZERO - (v - se) * KB)}M${x - 7} ${f1(ZERO - (v + se) * KB)}h14M${x - 7} ${f1(ZERO - (v - se) * KB)}h14" stroke="${INK}" stroke-width="1.500"/>
-        ${t(x, 662, VERDICT[i][0], { c: best ? BLUE : INK, w: 700, size: 18 })}${t(x, 685, `${hz} Hz`, {})}</g>`;
+        ${t(x, 662, VERDICT[i][2], { c: best ? BLUE : INK, w: 700, size: 18 })}${t(x, 685, `${hz} Hz`, {})}</g>`;
     }).join('')}
     <path d="M20 ${ZERO}H540" stroke="${INK}" stroke-width="1.500"/>`;
   const k = parts(svg);
@@ -512,12 +513,9 @@ export function speed(svg) {
     }
     st.frame([{ items: [...M.items(pose3, 1400), { mesh: rig, groups: G, id: 300 }] }], { az: 9, el: 7, scale: 0.226, at: [872, 474, 0], to: [330, 190], ink: 0.85 });
     k.pace.textContent = PACE[now];
-    // the words move the way the wrist does: dragging, steady, rattling
-    VERDICT.forEach((_, n) => show(k[`say${n}`], n === now ? 1 : 0));
-    k.say0.setAttribute('transform', `translate(${f1(4 + 4 * Math.sin(time * 0.9))} ${f1(3 + 3 * Math.sin(time * 0.7))}) skewX(${f1(-7 + 6 * Math.sin(time * 0.9 - 0.6))})`);
-    k.say2.setAttribute('transform', `translate(${f1(8 + 3.2 * Math.sin(time * 41))} ${f1(1.6 * Math.sin(time * 53))})`);
-    const tremble = now === 2 ? 3 * Math.sin(time * 43) : now === 0 ? 2.5 * Math.sin(time * 0.8) : 0;
-    k.needle.setAttribute('transform', `translate(${DIAL[0]} ${DIAL[1]}) rotate(${f1(90 - lerp(NEEDLE[show3[i]], NEEDLE[show3[i + 1]], x - i) + tremble)})`);
+    // the words change places quietly; only the wrist and the pens keep the pace
+    VERDICT.forEach((_, n) => k[`say${n}`].classList.toggle('is-on', n === now));
+    k.needle.setAttribute('transform', `translate(${DIAL[0]} ${DIAL[1]}) rotate(${f1(90 - lerp(NEEDLE[show3[i]], NEEDLE[show3[i + 1]], x - i))})`);
     // at the right speed the brain answers every cycle
     const answer = seg(p, 0.84, 0.92);
     [0, 1].forEach((n) => {
