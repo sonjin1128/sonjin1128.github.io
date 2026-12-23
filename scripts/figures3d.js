@@ -451,7 +451,7 @@ const SPEEDS = [
   [0.5, 0.0037, 0.0023],
   [0.75, 0.0004, 0.00075],
 ];
-const PACE = ['0.25 Hz: one cycle in 4 s', '0.5 Hz: one cycle in 2 s', '0.75 Hz: one cycle in 1.3 s'];
+const PACE = ['0.25 Hz, 4 s a cycle', '0.5 Hz, 2 s a cycle', '0.75 Hz, 1.3 s a cycle'];
 const VERDICT = [['Too slow', '#6b7686'], ['Just right', BLUE], ['Too fast', RED]];
 /* a speedometer: slow on the left, fast on the right, the good zone in the middle */
 const DIAL = [478, 84, 60];
