@@ -960,7 +960,7 @@ const mapScene = (kind) => {
       return {
         scroll(p) {
           // time for each leg: a walk, a flight, a walk, the long flight
-          const cut = [0.06, 0.24, 0.48, 0.66, 0.96];
+          const cut = [0.18, 0.34, 0.54, 0.7, 0.96];
           let me = pts[0];
           let turn = 0;
           let air = 0;
@@ -1002,7 +1002,7 @@ const mapScene = (kind) => {
             show(k[`sight${i}`], u > 0 ? 1 : 0);
             k[`sight${i}`].setAttribute('transform', `scale(${(big * (0.6 + 0.4 * grow)).toFixed(3)} ${(big * Math.max(0.02, grow)).toFixed(3)})`);
             // … and what was learned there flies into the row below
-            const go = i === 0 ? lin(p, 0, 0.055) : lin(p, cut[i] - 0.035, cut[i] + (i === 4 ? 0.02 : 0.035));
+            const go = i === 0 ? lin(p, 0.09, 0.17) : lin(p, cut[i] - 0.035, cut[i] + (i === 4 ? 0.02 : 0.035));
             const e = go * go * (3 - 2 * go);
             const [by, , bx] = M.bag;
             const pop = 1 + 0.22 * Math.sin(Math.PI * lin(go, 0.8, 1));
@@ -1010,7 +1010,7 @@ const mapScene = (kind) => {
             k[`pack${i}`].setAttribute('transform', `translate(${f1(lerp(pts[i][0], bx(i), e))} ${f1(lerp(pts[i][1] - 46, by, e * e))}) scale(${(lerp(0.45, 1, e) * pop).toFixed(3)})`);
             show(k[`word${i}`], 0.42 + 0.58 * seg(go, 0.8, 1));
           });
-          draw(k.belt, seg(p, 0.03, 0.06) * 0.001 + [1, 2, 3, 4].reduce((s, i) => s + 0.25 * lin(p, cut[i] + 0.004, cut[i] + 0.018), 0));
+          draw(k.belt, [1, 2, 3, 4].reduce((s, i) => s + 0.25 * lin(p, cut[i] + 0.004, cut[i] + 0.018), 0));
         },
       };
     },
