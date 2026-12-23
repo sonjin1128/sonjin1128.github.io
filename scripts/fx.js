@@ -451,13 +451,12 @@ function hold(track, box, bar) {
 function fit({ track, box, bar }) {
   const pic = box.querySelector('.fig-stage, svg');
   const { width, height } = box.querySelector('[data-scene]').viewBox.baseVal;
-  const target = box.classList.contains('fig-hold') ? pic : box;
   const room = screenH - bar - 16;
-  target.style.maxWidth = '';
+  pic.style.maxWidth = '';
   if (!box.offsetHeight) return;
   for (let i = 0; i < 3; i += 1) {
     const rest = box.offsetHeight - pic.getBoundingClientRect().height;
-    target.style.maxWidth = `${Math.floor(Math.max(280, ((room - rest) * width) / height))}px`;
+    pic.style.maxWidth = `${Math.floor(Math.max(250, ((room - rest) * width) / height))}px`;
   }
   // no room at all, such as a phone on its side: scroll past it as usual
   track.classList.toggle('is-free', box.offsetHeight > screenH - bar - 8);
@@ -518,7 +517,7 @@ function initFigures(loopNodes) {
     const hear = (v) => {
       sound = v;
       it.api.sound(v);
-      loud.textContent = v ? 'Sound off' : 'Play with sound';
+      loud.textContent = v ? 'Sound off' : 'Sound on';
       loud.setAttribute('aria-pressed', String(v));
     };
     loud?.addEventListener('click', () => hear(!sound));

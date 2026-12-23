@@ -117,7 +117,7 @@ function boot() {
           <figure class="paper-figure">${sceneSvg(fig.scene, ...fig.box, fig.label)}<figcaption>${escapeHtml(fig.caption)}
             <span class="fig-meta">${fig.refs
               .map(([name, url]) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(name)}</a>`)
-              .join('')}${fig.live && !reducedMotion ? '<button type="button" class="fig-pause" aria-pressed="false">Pause</button>' : ''}${fig.sound && !reducedMotion ? '<button type="button" class="fig-pause fig-sound" aria-pressed="false">Play with sound</button>' : ''}</span>
+              .join('')}${fig.live && !reducedMotion ? '<button type="button" class="fig-pause" aria-pressed="false">Pause</button>' : ''}${fig.sound && !reducedMotion ? '<button type="button" class="fig-pause fig-sound" aria-pressed="false">Sound on</button>' : ''}</span>
           </figcaption></figure></div>`
       )
       .join('');
