@@ -7,13 +7,13 @@
  * Each scene takes the empty <svg>, puts a canvas behind it, and returns
  * { scroll(p), live(time, dt) }.
  */
-import { ART } from '../data/art.js?v=20261222h';
-import { MODELS } from '../data/models.js?v=20261222h';
-import { studio, solids, skin, unpack, camera, look, mul, shift, turnXY, turnZY, UNIT } from './ink3d.js?v=20261222h';
+import { ART } from '../data/art.js?v=20261223a';
+import { MODELS } from '../data/models.js?v=20261223a';
+import { studio, solids, skin, unpack, camera, look, mul, shift, turnXY, turnZY, UNIT } from './ink3d.js?v=20261223a';
 import {
   INK, SEC, MUTED, GRID, BLUE, RED, GREEN,
   clamp, seg, lin, lerp, rad, f1, set, show, poly, parts, t, brain, scale, tail, drawTail, ang, wrap180, fourBar, rot,
-} from './draw.js?v=20261222h';
+} from './draw.js?v=20261223a';
 
 const BODYLINE = '#7f93b0'; // the person: one pale tone, thin line
 /* metal, dark metal, black, belt, padding, strap, -, accent, person, hand */
@@ -308,11 +308,6 @@ const back = (m) => {
   return r;
 };
 const HELD = back(mul(S0.M, shift(S0.x, 0, 0)));
-/** Turn about an upright axis through c */
-const turnAbout = (d, c) => {
-  const [k, s] = [Math.cos(rad(d)), Math.sin(rad(d))];
-  return [k, 0, s, c[0] - k * c[0] - s * c[2], 0, 1, 0, 0, -s, 0, k, c[2] + s * c[0] - k * c[2]];
-};
 export function shoulder(svg) {
   const st = stage(svg);
   const g = groupsOf('shoulderRobot');
@@ -366,8 +361,7 @@ export function shoulder(svg) {
     const slip = [joint[0] - SO[0], joint[1] - SO[1]];
     const rows = armAt((wrap180(ang(SO, s.grip) - 180) - a0) / (a1 - a0));
     const B = new Float32Array(54 * 4);
-    const lean = turnAbout((-slip[0] / 85) * 3.2, [SO[0] + 60, 0, 640]);
-    B.set(lean);
+    B.set(UNIT); // the trunk stays still
     for (let i = 0; i < 7; i++) {
       let m;
       if (i < 2) {

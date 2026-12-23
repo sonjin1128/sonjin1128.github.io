@@ -1,14 +1,14 @@
-import { PROFILE } from '../data/profile.js?v=20261222h';
-import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261222h';
-import { FIG_INFO } from './figures-info.js?v=20261222h';
-import { initFX } from './fx.js?v=20261222h';
+import { PROFILE } from '../data/profile.js?v=20261223a';
+import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261223a';
+import { FIG_INFO } from './figures-info.js?v=20261223a';
+import { initFX } from './fx.js?v=20261223a';
 import {
   reducedMotion,
   initLoop,
   toast,
   revealOnEnter,
   initTimelines,
-} from './motion.js?v=20261222h';
+} from './motion.js?v=20261223a';
 
 function escapeHtml(str) {
   return String(str)
@@ -69,7 +69,7 @@ function boot() {
 
   // ── 3. Philosophy, identity, gaps ──────────────────────────────────────────
   document.getElementById('philosophy-list').innerHTML = PROFILE.philosophy
-    .map((item) => `<li class="philo-item story-line"><span class="line-inner">${escapeHtml(item.title)}</span></li>`)
+    .map((item) => `<li class="philo-item"><span>${escapeHtml(item.title)}</span></li>`)
     .join('');
 
   document.getElementById('identity').innerHTML = PROFILE.identity
@@ -81,15 +81,16 @@ function boot() {
     `<span class="${cls}" aria-hidden="true">${[...word]
       .map((c) => (c === ' ' ? '<b class="gap-space"></b>' : `<b>${escapeHtml(c)}</b>`))
       .join('')}</span>`;
-  document.getElementById('gap-list').innerHTML = `<div class="gap-view"><p class="section-lead gap-lead">${escapeHtml(PROFILE.gapsLead)}</p>${PROFILE.gaps
+  document.getElementById('gaps-lead').textContent = PROFILE.gapsLead;
+  document.getElementById('gap-list').innerHTML = `${PROFILE.gaps
     .map(
       (gap) => `
       <article class="gap" data-effect="${escapeHtml(gap.effect)}">
-        <h3 class="gap-words" aria-label="${escapeHtml(gap.from)}, ${escapeHtml(gap.to)}">${letters(gap.from, 'gap-from')}${letters(gap.to, 'gap-to')}</h3>
+        <h3 class="gap-words" aria-label="${escapeHtml(gap.from)}, ${escapeHtml(gap.to)}"><span class="gap-from" aria-hidden="true">${escapeHtml(gap.from)}</span><span class="gap-place">${letters(gap.to, 'gap-to')}</span></h3>
         <p class="gap-text">${escapeHtml(gap.text)}</p>
       </article>`
     )
-    .join('')}</div>`;
+    .join('')}`;
 
   // ── 4. Research: Measure / Build / Test ─────────────────────────────────
   const allProjects = [...PROFILE.researchPillars, ...PROFILE.recoverProjects];
@@ -144,24 +145,18 @@ function boot() {
 
   const loopLabel =
     'The movement loop on a person: a command leaves the left side of the brain, crosses over, runs down the spinal cord and out through the nerves to the muscles of the right arm, the arm moves, and sensation travels back to the brain. A shortcut between muscle and spinal cord is the stretch reflex.';
+  const LINE = { out: ['#1f5fbf', ''], back: ['#17804a', ''], reflex: ['#c43d3d', ' stroke-dasharray="1 8.500"'] };
+  const loopKey = `<ul class="loop-key">${PROFILE.loopKey
+    .map(
+      (k) =>
+        `<li data-line="${k.line}" style="--c:${LINE[k.line][0]}"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M3 12H37" stroke="${LINE[k.line][0]}" stroke-width="5" stroke-linecap="round"${LINE[k.line][1]}/></svg><span><strong>${escapeHtml(k.name)}</strong> ${escapeHtml(k.text)}</span></li>`
+    )
+    .join('')}</ul>`;
   document.getElementById('body-loop').innerHTML = `
     <p class="body-loop-line">${escapeHtml(PROFILE.loopLine)}</p>
-    <div class="fig-track is-pinned bl-wide" style="--pin:120vh"><div class="fig-hold">${sceneSvg('loopWide', 1080, 640, '', 'bl-svg')}</div></div>
-    <div class="fig-track is-pinned bl-phone" style="--pin:100vh"><div class="fig-hold">${sceneSvg('loopPhone', 342, 296, '', 'bl-svg')}</div></div>
-    <p class="visually-hidden">${escapeHtml(loopLabel)}</p>
-    <ul class="bl-list">${PROFILE.bodyLoop
-      .map((n) => {
-        const links = [];
-        n.acts.forEach((a) => {
-          const prev = links[links.length - 1];
-          if (prev && prev.id === a.id) prev.what += ` ${a.what}`;
-          else links.push({ ...a });
-        });
-        return `<li><strong>${escapeHtml(n.name)}</strong>${links
-          .map((a) => `<a href="#${a.id}" data-jump="${a.id}"><b>${escapeHtml(a.verb)}</b> ${escapeHtml(a.what)}</a>`)
-          .join('')}</li>`;
-      })
-      .join('')}</ul>`;
+    <div class="fig-track is-pinned bl-wide" style="--pin:120vh"><div class="fig-hold">${sceneSvg('loopWide', 1080, 640, '', 'bl-svg')}${loopKey}</div></div>
+    <div class="fig-track is-pinned bl-phone" style="--pin:110vh"><div class="fig-hold">${sceneSvg('loopPhone', 342, 296, '', 'bl-svg')}${loopKey}</div></div>
+    <p class="visually-hidden">${escapeHtml(loopLabel)}</p>`;
 
   document.getElementById('research-loop').innerHTML = `
     <div class="loop-stage">
@@ -296,6 +291,17 @@ function boot() {
     })
     .join('');
 
+  // Three papers first, each with a picture and one line
+  const pubById = new Map(PROFILE.publications.map((x) => [x.id, x]));
+  document.getElementById('pub-picks').innerHTML = PROFILE.featured
+    .map((f) => {
+      const pub = pubById.get(f.id);
+      return `<li class="pub-pick"><a href="https://doi.org/${encodeURIComponent(pub.doi)}" target="_blank" rel="noopener noreferrer">
+        <svg class="pub-pick-art" data-thumb="${escapeHtml(f.picture)}" viewBox="0 0 320 180" aria-hidden="true"></svg>
+        <div><p class="pub-pick-line">${escapeHtml(f.line)}</p><p class="pub-pick-where">${escapeHtml(pub.venue)}, ${escapeHtml(pub.year)}</p></div></a></li>`;
+    })
+    .join('');
+
   function applyPubFilter() {
     pubList.querySelectorAll('.pub-row').forEach((row) => {
       const show = currentPubFilter === 'all' || row.dataset.type === currentPubFilter;
@@ -337,7 +343,6 @@ function boot() {
   const updateJourney = initTimelines([document.getElementById('journey-list')], '.journey-row');
   const updateTimelines = updateJourney;
   const updateFX = initFX(PROFILE.bodyLoop);
-  revealOnEnter('.story-line', { stagger: 70, rootMargin: '0px 0px 20% 0px' });
 
   // Email: tap to reveal the address with a Copy button; tap elsewhere to close
   const emailWidgets = [...document.querySelectorAll('.email-reveal')];

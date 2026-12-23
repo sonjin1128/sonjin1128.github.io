@@ -74,7 +74,7 @@ export const PROFILE = {
     { label: 'How', text: 'Engineering × Neuroscience × Medicine' },
   ],
 
-  gapsLead: 'Having the first does not guarantee the second. These are the gaps I want to close.',
+  gapsLead: 'Having the first does not guarantee the second.',
   // effect: how the second word misses the first — out of line, out of proportion, out of reach
   gaps: [
     {
@@ -98,6 +98,16 @@ export const PROFILE = {
   ],
   // ── Research picture: the movement loop, and where each project acts ───
   loopLine: 'Movement is a loop. Neurological injury breaks it.',
+  // what the three lines in the picture are, in the order they are drawn
+  loopKey: [
+    { line: 'out', name: 'Command.', text: 'The brain’s order to move runs down the spinal cord and out through the nerve to the muscle.' },
+    { line: 'back', name: 'Sense.', text: 'Skin, muscles and joints report back, so the brain knows what happened.' },
+    {
+      line: 'reflex',
+      name: 'Stretch reflex.',
+      text: 'A shortcut through the spinal cord: a stretched muscle pulls back by itself. After a stroke it can fire too easily. That is spasticity.',
+    },
+  ],
   bodyLoop: [
     { at: 'brain', name: 'Brain', acts: [{ verb: 'Test', what: 'cortical response', id: 'res-cortical' }] },
     {
@@ -303,6 +313,25 @@ export const PROFILE = {
       },
       diagram: 'exoskeleton',
       mediaSrc: '',
+    },
+  ],
+
+  // Shown first, with a picture (drawn in scripts/figures.js) and one line each
+  featured: [
+    {
+      id: 'pub-bae-2026-jner',
+      picture: 'direction',
+      line: 'After a stroke, pushing outward missed the target by 47° on average. Pushing inward missed by 9°.',
+    },
+    {
+      id: 'pub-bae-2025-stroke',
+      picture: 'depth',
+      line: 'In one stroke survivor, a single dose calmed the spastic muscle for hours. Tendon tapping saw it; the clinical score did not.',
+    },
+    {
+      id: 'pub-bae-2023-tnsre',
+      picture: 'game',
+      line: 'A VR hand game that buzzes on every match brought movement, touch and attention areas of the brain into play together.',
     },
   ],
 

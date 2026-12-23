@@ -3,11 +3,11 @@
  * remove it. Native scrolling only; scrolling back reverses each effect;
  * reduced-motion users see the finished state.
  */
-import { reducedMotion } from './motion.js?v=20261222h';
+import { reducedMotion } from './motion.js?v=20261223a';
 
 export const FX = {
-  reachLine: false, // one line through the page: wobbly → measured → guided → straight → future
-  untangle: false, // Philosophy: tangle becomes a line, then hidden EMG appears beneath it
+  signal: true, // opening: the headline grows out of a muscle signal
+  flow: true, // Philosophy: a dot carries the thought from line to line
   journeyDots: true, // Journey: scattered dots settle onto the line
   visionExpand: true, // Vision: the background grows to fill the screen
   visionLetters: true, // Vision: a dot hops over the letters and opens them up
@@ -39,174 +39,383 @@ function readScreen() {
   reshaped.forEach((fn) => fn());
 }
 
-/* ── 1. Reach line ─────────────────────────────────────────────────────── */
-function initReachLine() {
-  const layer = document.createElement('div');
-  layer.className = 'reach-layer';
-  layer.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(layer);
-  let state = null;
-
-  const noise = (y) => (Math.sin(y / 37) * 0.6 + Math.sin(y / 91 + 1.3) * 0.32 + Math.sin(y / 13 + 0.4) * 0.22) / 1.14;
-
-  function build() {
-    layer.innerHTML = '';
-    state = null;
-    const gaps = document.getElementById('gaps');
-    const measure = document.getElementById('prog-measure');
-    const adapt = document.getElementById('prog-adapt');
-    const recover = document.getElementById('prog-recover');
-    const vision = document.getElementById('vision');
-    if (!gaps || !measure || !adapt || !recover || !vision) return;
-    const content = gaps.querySelector('.container');
-    const contentLeft = content.getBoundingClientRect().left + 24;
-    if (contentLeft < 120) return; // not enough margin: hide on narrow screens
-
-    const x0 = Math.round(contentLeft / 2);
-    const y0 = pageTop(gaps) + 140;
-    const yM = pageTop(measure) + 40;
-    const yA = pageTop(adapt) + 40;
-    const yR = pageTop(recover) + 40;
-    const yRe = yR + recover.offsetHeight - 80;
-    const yV = pageTop(vision) + 150;
-    const yEnd = pageTop(vision) + vision.offsetHeight - 90;
-    const docH = document.documentElement.scrollHeight;
-
-    const amp = (y) => {
-      if (y < yM) return 26 * clamp((y - y0) / 160);
-      if (y < yA) return 26 - 16 * ((y - yM) / (yA - yM));
-      if (y < yR) return 10 - 7 * ((y - yA) / (yR - yA));
-      if (y < yRe) return 3 * (1 - (y - yR) / (yRe - yR));
-      return 0;
-    };
-
-    const step = 6;
-    const pts = [];
-    for (let y = y0; y <= yV; y += step) pts.push([x0 + amp(y) * noise(y), y]);
-    const cum = [0];
-    for (let i = 1; i < pts.length; i++) {
-      cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-    }
-    const total = cum[cum.length - 1];
-
-    const svg = el('svg', { width: '100%', height: docH, viewBox: `0 0 ${document.documentElement.clientWidth} ${docH}` });
-    svg.style.height = `${docH}px`;
-    const d = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
-    const track = el('path', { d, class: 'reach-track' });
-    const line = el('path', { d, class: 'reach-path' });
-    line.style.strokeDasharray = `${total}`;
-    line.style.strokeDashoffset = `${total}`;
-
-    const corridor = [x0 - 18, x0 + 18].map((x) =>
-      el('path', { d: `M${x} ${yA} L${x} ${yRe}`, class: 'reach-corridor', pathLength: '1' })
-    );
-    const dots = [];
-    for (let y = yM + 30; y < yA - 20; y += 72) {
-      const i = Math.round((y - y0) / step);
-      const c = el('circle', { cx: pts[i][0].toFixed(1), cy: pts[i][1].toFixed(1), r: 3.5, class: 'reach-dot' });
-      c.dataset.y = y;
-      dots.push(c);
-    }
-    const target = el('circle', { cx: x0, cy: yRe, r: 9, class: 'reach-target' });
-    const future = el('path', { d: `M${x0} ${yV} L${x0} ${yEnd}`, class: 'reach-future', pathLength: '1' });
-    const tip = el('circle', { r: 5, class: 'reach-tip' });
-
-    svg.append(track, ...corridor, line, ...dots, target, future, tip);
-    layer.appendChild(svg);
-    state = { pts, cum, total, step, y0, yA, yRe, yV, yEnd, line, corridor, dots, target, future, tip };
-    update();
-  }
-
-  function update() {
-    if (!state) return;
-    const s = state;
-    const pen = reducedMotion ? Infinity : window.scrollY + window.innerHeight * 0.55;
-    const i = clamp(Math.floor((pen - s.y0) / s.step), 0, s.pts.length - 1);
-    const drawn = pen < s.y0 ? 0 : s.cum[i];
-    s.line.style.strokeDashoffset = `${s.total - drawn}`;
-    const cp = clamp((pen - s.yA) / (s.yRe - s.yA));
-    s.corridor.forEach((c) => {
-      c.style.strokeDasharray = '1';
-      c.style.strokeDashoffset = `${1 - cp}`;
+/* ── Letters: every word becomes a box of single letters that can move on
+      their own. The last full stop becomes a dot. ──────────────────────── */
+const letterBox = (word, stop) =>
+  `<span class="lt-word">${[...word].map((c) => `<b>${c === '&' ? '&amp;' : c}</b>`).join('')}${stop ? '<b class="lt-stop"><i></i></b>' : ''}</span>`;
+/** Splits an element's text, keeps its inner tags, and leaves a plain copy for screen readers */
+function toLetters(node) {
+  const text = node.textContent.replace(/\s+/g, ' ').trim();
+  const walk = (el, last) =>
+    [...el.childNodes].forEach((n, i, all) => {
+      const end = last && all.slice(i + 1).every((x) => !x.textContent.trim());
+      if (n.nodeType !== 3) return n.nodeName !== 'BR' && walk(n, end);
+      const words = n.textContent.split(/\s+/);
+      const html = words.map((w, j) => (w ? letterBox(end && j === words.length - 1 ? w.replace(/\.$/, '') : w, end && j === words.length - 1 && w.endsWith('.')) : '')).join(' ');
+      const box = document.createElement('span');
+      box.innerHTML = html;
+      n.replaceWith(...box.childNodes);
+      return undefined;
     });
-    s.dots.forEach((c) => c.classList.toggle('is-on', pen > +c.dataset.y));
-    s.target.classList.toggle('is-on', pen > s.yRe);
-    const fp = clamp((pen - s.yV) / (s.yEnd - s.yV));
-    s.future.style.strokeDashoffset = `${1 - fp}`;
-    const showTip = !reducedMotion && pen > s.y0 && pen < s.yEnd;
-    s.tip.style.opacity = showTip ? 1 : 0;
-    if (showTip) {
-      const p = pen < s.yV ? s.pts[i] : [s.pts[s.pts.length - 1][0], Math.min(pen, s.yEnd)];
-      s.tip.setAttribute('cx', p[0]);
-      s.tip.setAttribute('cy', p[1]);
-    }
+  walk(node, true);
+  // a full stop that stands alone after an inner tag belongs to the word before it
+  const boxes = [...node.querySelectorAll('.lt-word')];
+  const lone = boxes[boxes.length - 1];
+  if (boxes.length > 1 && lone.children.length === 1 && lone.querySelector('.lt-stop')) {
+    boxes[boxes.length - 2].append(lone.firstElementChild);
+    lone.remove();
   }
+  const show = document.createElement('span');
+  show.className = 'lt';
+  show.setAttribute('aria-hidden', 'true');
+  show.append(...node.childNodes);
+  const plain = document.createElement('span');
+  plain.className = 'visually-hidden';
+  plain.textContent = text;
+  node.append(plain, show);
+  return show;
+}
+const spot = (el, box) => {
+  const r = el.getBoundingClientRect();
+  return [r.left + r.width / 2 - box.left, r.top + r.height / 2 - box.top];
+};
+const fontsReady = () => Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 700))]);
 
-  let t;
-  const rebuild = () => {
-    clearTimeout(t);
-    t = setTimeout(build, 120);
-  };
-  window.addEventListener('resize', rebuild);
-  document.addEventListener('toggle', rebuild, true); // a Details panel changed the page height
-  window.addEventListener('load', rebuild);
-  build();
-  return update;
+/* ── 1. Opening: a signal runs through the headline. The letters come up as
+      the spikes of a muscle signal and settle into words; the signal itself
+      stays as the full stop. Plays once. ─────────────────────────────────── */
+function initSignal() {
+  const title = document.getElementById('hero-title');
+  if (!title) return;
+  const box = toLetters(title);
+  const done = () => document.documentElement.classList.remove('is-opening');
+  if (reducedMotion || window.scrollY > 200 || window.location.hash.length > 1) return done();
+  const letters = [...box.querySelectorAll('b')];
+  const stop = box.querySelector('.lt-stop');
+  const beam = document.createElement('i');
+  beam.className = 'sg-beam';
+  box.append(beam);
+  document.documentElement.classList.add('is-opening');
+  const RUN = 1.15; // seconds from the first letter to the last
+  const END = RUN + 1.1;
+
+  fontsReady().then(() => {
+    const frame = box.getBoundingClientRect();
+    const em = parseFloat(getComputedStyle(title).fontSize);
+    // lines of the headline as the screen shows them
+    const lines = [];
+    const at = letters.map((b) => {
+      const r = b.getBoundingClientRect();
+      const x = r.left - frame.left;
+      const y = r.top - frame.top;
+      let l = lines[lines.length - 1];
+      if (!l || Math.abs(l.y - y) > em * 0.5) lines.push((l = { y, x0: x, x1: x, before: l ? l.before + l.x1 - l.x0 : 0 }));
+      l.x1 = x + r.width;
+      return [l, x + r.width / 2];
+    });
+    const long = lines[lines.length - 1].before + lines[lines.length - 1].x1 - lines[lines.length - 1].x0;
+    const due = at.map(([l, x]) => ((l.before + x - l.x0) / long) * RUN);
+    const [sx, sy] = spot(stop.firstElementChild, frame);
+    let from = 0;
+    requestAnimationFrame(function step(ms) {
+      from = from || ms;
+      const t = (ms - from) / 1000;
+      letters.forEach((b, i) => {
+        if (b === stop) return;
+        const u = t - due[i];
+        if (u < -0.2) {
+          b.style.opacity = 0;
+          return;
+        }
+        const spike = 0.35 + 1.25 * Math.abs(Math.sin(i * 2.39 + t * 21)); // the height of this spike
+        const q = u < 0.03 ? 0 : 1 - Math.exp(-7.5 * (u - 0.03)) * Math.cos(13 * (u - 0.03));
+        b.style.opacity = 1;
+        b.style.transform = q > 0.999 && u > 0.8 ? '' : `scale(${(0.1 + 0.9 * q).toFixed(3)}, ${(spike + (1 - spike) * clamp(q, 0, 1.1)).toFixed(3)})`;
+        b.classList.toggle('is-spike', q < 0.35);
+      });
+      // the signal: along each line, then one hop to its place
+      if (t < RUN) {
+        const s = (t / RUN) * long;
+        const l = lines.filter((k) => k.before <= s).pop();
+        beam.style.transform = `translate(${(l.x0 + s - l.before).toFixed(1)}px, ${(l.y + em * 0.62).toFixed(1)}px)`;
+        beam.style.opacity = clamp(t / 0.1);
+      } else {
+        const l = lines[lines.length - 1];
+        const q = clamp((t - RUN) / 0.42);
+        const y0 = l.y + em * 0.62;
+        const fall = t - RUN - 0.42;
+        const bounce = fall > 0 ? em * 0.22 * Math.abs(Math.sin(fall * 9)) * Math.exp(-6 * fall) : 0;
+        beam.style.transform = `translate(${(l.x1 + (sx - l.x1) * q).toFixed(1)}px, ${(y0 + (sy - y0) * q - em * 0.9 * 4 * q * (1 - q) - bounce).toFixed(1)}px)`;
+        beam.classList.add('is-ball');
+      }
+      if (t < END) return void requestAnimationFrame(step);
+      letters.forEach((b) => b.removeAttribute('style'));
+      beam.remove();
+      return done();
+    });
+  });
 }
 
-/* ── 2. Untangle (Philosophy) ──────────────────────────────────────────── */
-function initUntangle() {
-  const section = document.getElementById('about');
+/* ── 2. Philosophy: one dot carries the thought from line to line. Where it
+      lands it becomes the full stop and the line does what it says: the
+      complex falls into order, the invisible shows, the freedom to move
+      moves, and expanding expands. ───────────────────────────────────────── */
+function initFlow() {
   const list = document.getElementById('philosophy-list');
-  if (!section || !list) return () => {};
-  const fig = document.createElement('div');
-  fig.className = 'philo-figure';
-  fig.setAttribute('aria-hidden', 'true');
-  const svg = el('svg', { viewBox: '0 0 1000 120', preserveAspectRatio: 'none' });
-  const emg = el('path', { class: 'untangle-emg', pathLength: '1' });
-  const path = el('path', { class: 'untangle-line' });
-  svg.append(emg, path);
-  fig.appendChild(svg);
-  list.after(fig);
+  if (!list) return;
+  const rows = [...list.children].map((li) => {
+    const box = toLetters(li.firstElementChild);
+    return { li, stop: box.querySelector('.lt-stop'), letters: [...box.querySelectorAll('b:not(.lt-stop)')], words: [...box.querySelectorAll('.lt-word')] };
+  });
+  if (reducedMotion || !('IntersectionObserver' in window)) return;
+  const HOP = 0.78;
+  const lands = rows.map((_, i) => 0.6 + i * HOP);
+  const END = lands[lands.length - 1] + 1.6;
+  const ball = document.createElement('i');
+  ball.className = 'flow-ball';
+  const trail = Array.from({ length: (rows.length - 1) * 7 }, () => {
+    const d = document.createElement('i');
+    d.className = 'flow-step';
+    return d;
+  });
+  const layer = document.createElement('li');
+  layer.className = 'flow-layer';
+  layer.setAttribute('aria-hidden', 'true');
+  layer.append(...trail, ball);
+  list.append(layer);
+  list.classList.add('fx-flow');
+  let em = 50;
+  let spots = [];
+  let run = 0;
+  const pick = (r, ...names) => r.words.filter((w) => names.includes(w.textContent)).flatMap((w) => [...w.querySelectorAll('b:not(.lt-stop)')]);
+  const [tangle, hidden, free, wide] = [pick(rows[0], 'complex'), pick(rows[1], 'invisible'), pick(rows[2], 'freedom', 'to', 'move'), pick(rows[3], 'Expanding')];
+  const rest3 = rows[3].words.slice(1);
+  hidden.forEach((b) => b.classList.add('is-hidden'));
+  const DY = [-0.42, 0.36, -0.2, 0.5, -0.4, 0.28, -0.5];
+  const DX = [0.2, -0.16, 0.24, -0.2, 0.18, -0.24, 0.12];
 
-  const N = 220;
-  // A hidden EMG-like burst beneath the line
-  let e = 'M0 60';
-  for (let i = 0; i <= 400; i++) {
-    const x = (i / 400) * 1000;
-    const env = Math.exp(-Math.pow((x - 330) / 70, 2)) + 0.8 * Math.exp(-Math.pow((x - 690) / 90, 2));
-    const y = 60 + env * 42 * Math.sin(i * 2.7) * (0.6 + 0.4 * Math.sin(i * 0.9));
-    e += ` L${x.toFixed(1)} ${y.toFixed(1)}`;
+  function measure() {
+    const frame = list.getBoundingClientRect();
+    em = parseFloat(getComputedStyle(rows[0].li).fontSize);
+    spots = rows.map((r) => spot(r.stop.firstElementChild, frame));
+    trail.forEach((d, n) => {
+      const i = Math.floor(n / 7);
+      const [x, y] = arc(i, ((n % 7) + 1) / 8);
+      d.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    });
   }
-  emg.setAttribute('d', e);
-
-  function draw(p) {
-    const k = ease(p);
-    let d = '';
-    for (let i = 0; i <= N; i++) {
-      const x = (i / N) * 1000;
-      const tx = x + 46 * Math.sin(i * 0.9);
-      const ty = 60 + 44 * Math.sin(i * 0.55) * Math.cos(i * 0.13);
-      const px = tx + (x - tx) * k;
-      const py = ty + (60 - ty) * k;
-      d += `${i ? 'L' : 'M'}${px.toFixed(1)} ${py.toFixed(1)}`;
+  /** Where the dot is on its way from line i to the next */
+  const arc = (i, q) => {
+    const [a, b] = [spots[i], spots[i + 1]];
+    return [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q - em * 0.75 * 4 * q * (1 - q)];
+  };
+  const act = [
+    // complex: a tangle that falls into order
+    (u) => {
+      const k = u < 0.1 ? u / 0.1 : Math.exp(-4.6 * (u - 0.1)) * Math.cos(5 * (u - 0.1));
+      tangle.forEach((b, j) => (b.style.transform = u > 1.4 ? '' : `translate(${(DX[j % 7] * k * em).toFixed(1)}px, ${(DY[j % 7] * k * em).toFixed(1)}px) rotate(${(DX[j % 7] * k * 130).toFixed(1)}deg)`));
+    },
+    // invisible: shows letter by letter
+    (u) => hidden.forEach((b, j) => b.classList.toggle('is-hidden', u < 0.1 + j * 0.075)),
+    // the freedom to move: a wave that runs ahead
+    (u) =>
+      free.forEach((b, j) => {
+        const v = u - j * 0.04;
+        const s = v <= 0 || u > 1.5 ? 0 : Math.exp(-3.4 * v) * Math.sin(9 * v);
+        b.style.transform = s ? `translate(${(0.12 * s * em).toFixed(1)}px, ${(-0.34 * s * em).toFixed(1)}px) rotate(${(7 * s).toFixed(1)}deg)` : '';
+      }),
+    // expanding: the letters make room, and the rest of the line moves along
+    (u) => {
+      const k = u > 1.5 ? 0 : Math.exp(-2.8 * u) * Math.sin(6.4 * u) * 1.25;
+      wide.forEach((b, j) => (b.style.transform = k ? `translateX(${(0.055 * j * k * em).toFixed(1)}px)` : ''));
+      const same = (w) => Math.abs(w.offsetTop - rows[3].words[0].offsetTop) < em * 0.3;
+      rest3.forEach((w) => (w.style.transform = k && same(w) ? `translateX(${(0.055 * wide.length * k * em).toFixed(1)}px)` : ''));
+    },
+  ];
+  function pose(t) {
+    rows.forEach((r, i) => {
+      const u = t - lands[i];
+      r.li.classList.toggle('is-lit', u >= 0);
+      if (u >= 0) act[i](u);
+      r.stop.classList.toggle('has-dot', u >= 0 && (i < rows.length - 1 ? t > lands[i] + 0.12 : true));
+    });
+    // the way the dot came stays for a moment
+    trail.forEach((d, n) => {
+      const since = t - lands[Math.floor(n / 7)] - 0.12 - (((n % 7) + 1) / 8) * (HOP - 0.12);
+      d.classList.toggle('is-on', since > 0 && since < 0.9);
+    });
+    const n = lands.filter((at) => at <= t).length;
+    let [x, y] = spots[Math.max(0, n - 1)];
+    let flat = 0;
+    if (!n) y = spots[0][1] - em * 2.2 * (1 - (t / lands[0]) ** 2);
+    else {
+      const dt = t - lands[n - 1];
+      if (n < rows.length && dt > 0.12) [x, y] = arc(n - 1, (dt - 0.12) / (HOP - 0.12));
+      else if (n < rows.length) flat = Math.sin((Math.PI * dt) / 0.12);
+      else y -= em * 0.32 * Math.abs(Math.sin(dt * 7.5)) * Math.exp(-4.4 * dt);
     }
-    path.setAttribute('d', d);
+    ball.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${(1 + 0.35 * flat).toFixed(2)}, ${(1 - 0.35 * flat).toFixed(2)})`;
+    ball.style.opacity = clamp(t / 0.15);
   }
+  const clear = () => {
+    [...tangle, ...free, ...wide, ...rest3].forEach((b) => (b.style.transform = ''));
+  };
+  function wait() {
+    run += 1;
+    clear();
+    list.classList.remove('is-moving');
+    rows.forEach((r) => {
+      r.li.classList.remove('is-lit');
+      r.stop.classList.remove('has-dot');
+    });
+    hidden.forEach((b) => b.classList.add('is-hidden'));
+    trail.forEach((d) => d.classList.remove('is-on'));
+    ball.style.opacity = 0;
+  }
+  function rest() {
+    run += 1;
+    clear();
+    measure();
+    list.classList.remove('is-moving');
+    rows.forEach((r) => {
+      r.li.classList.add('is-lit');
+      r.stop.classList.add('has-dot');
+    });
+    hidden.forEach((b) => b.classList.remove('is-hidden'));
+    trail.forEach((d) => d.classList.remove('is-on'));
+    ball.style.opacity = 0;
+  }
+  function play() {
+    wait();
+    measure();
+    list.classList.add('is-moving');
+    const mine = run;
+    let from = 0;
+    requestAnimationFrame(function step(ms) {
+      if (mine !== run) return;
+      from = from || ms;
+      const t = (ms - from) / 1000;
+      if (t > END) return void rest();
+      pose(t);
+      requestAnimationFrame(step);
+    });
+  }
+  let state = 'out';
+  new IntersectionObserver(
+    ([e]) => {
+      if (e.intersectionRatio >= 0.72 || (e.isIntersecting && e.intersectionRect.height > window.innerHeight * 0.6)) {
+        if (state !== 'played') play();
+        state = 'played';
+      } else if (!e.isIntersecting && state !== 'out') {
+        state = 'out';
+        wait();
+      }
+    },
+    { threshold: [0, 0.4, 0.55, 0.72, 0.9] }
+  ).observe(list);
+  list.addEventListener('click', play);
+  reshaped.push(() => state === 'played' && rest());
+  wait();
+}
 
-  return function update() {
-    if (reducedMotion) {
-      draw(1);
-      emg.style.strokeDasharray = '1';
-      emg.style.strokeDashoffset = '0';
-      return;
+/* ── 3. Gaps: the first words stand there with an empty place beside each.
+      Once all of them are on screen, the missing words come in together, and
+      each finds its place in its own way: out of line, too small, too far
+      away. ───────────────────────────────────────────────────────────────── */
+function initGaps() {
+  const list = document.getElementById('gap-list');
+  if (!list) return () => {};
+  const rows = [...list.querySelectorAll('.gap')].map((el) => ({ el, effect: el.dataset.effect, to: el.querySelector('.gap-to'), b: [...el.querySelectorAll('.gap-to b')], run: 0, on: false }));
+  if (reducedMotion) return () => {};
+  const smooth = (t) => t * t * (3 - 2 * t);
+  // overshoots a little, like a hand finding its place
+  const settle = (t) => (t >= 1 ? 0 : Math.exp(-4.2 * t) * Math.cos(6.6 * t) * (1 - t));
+  const turn = (q, i, n, spread = 0.5) => clamp(q * (1 + spread) - (i / Math.max(1, n - 1)) * spread);
+  const DY = [-0.75, 0.6, -0.4, 0.85, -0.7, 0.45, -0.9, 0.55];
+  const DX = [0.1, -0.14, 0.18, -0.06, 0.2, -0.14, 0.08, 0.18];
+  const DS = [0.34, -0.3, 0.46, -0.24, 0.28, -0.36, 0.4, -0.28];
+  const LONG = 1.25; // seconds
+  let em = 60;
+  list.classList.add('fx-gaps');
+  function measure() {
+    rows.forEach((r) => {
+      r.b.forEach((x) => (x.style.transform = ''));
+      r.w = r.b.map((x) => x.offsetWidth);
+      r.room = r.el.getBoundingClientRect().right - r.to.getBoundingClientRect().right;
+      em = parseFloat(getComputedStyle(r.to).fontSize);
+    });
+  }
+  function paint(r, q) {
+    r.to.style.opacity = clamp(q * 7);
+    if (r.effect === 'line') {
+      // Movement: every letter off the line and off its size
+      r.b.forEach((x, i) => {
+        const k = settle(turn(q, i, r.b.length));
+        x.style.transform = `translate(${(DX[i % 8] * k * em).toFixed(1)}px, ${(DY[i % 8] * k * em).toFixed(1)}px) rotate(${(DX[i % 8] * k * 90).toFixed(1)}deg) scale(${(1 + DS[i % 8] * k).toFixed(3)})`;
+      });
+    } else if (r.effect === 'size') {
+      // Engagement: hardly there, then full size
+      let at = 0;
+      r.b.forEach((x, i) => {
+        const v = turn(q, i, r.b.length, 0.8);
+        const s = 1 - 0.84 * (1 - smooth(v)) + 0.16 * Math.sin(Math.PI * v) * v;
+        x.style.transform = `translateX(${at.toFixed(1)}px) scale(${s.toFixed(3)})`;
+        at += r.w[i] * (s - 1);
+      });
+    } else {
+      // Daily life: far away and small, then within reach
+      const SMALL = 0.5;
+      const far = Math.max(em * 1.6, r.room);
+      let at = 0;
+      r.b.forEach((x, i) => {
+        const k = 1 - smooth(turn(q, i, r.b.length, 0.35));
+        x.style.transform = `translateX(${(far * k + at).toFixed(1)}px) scale(${(1 - SMALL * k).toFixed(3)})`;
+        at -= r.w[i] * SMALL * k;
+      });
     }
-    const r = fig.getBoundingClientRect();
-    const vh = window.innerHeight;
-    const p = clamp((vh * 0.95 - r.top) / (vh * 0.7));
-    draw(clamp(p / 0.55));
-    emg.style.strokeDasharray = '1';
-    emg.style.strokeDashoffset = `${1 - clamp((p - 0.55) / 0.4)}`;
+    r.el.classList.toggle('is-closed', q > 0.35);
+  }
+  const empty = (r) => {
+    r.run += 1;
+    r.on = false;
+    r.to.style.opacity = 0;
+    r.el.classList.remove('is-closed');
+  };
+  const close = (r, wait) => {
+    r.on = true;
+    r.run += 1;
+    const mine = r.run;
+    let from = 0;
+    requestAnimationFrame(function step(ms) {
+      if (mine !== r.run) return;
+      from = from || ms + wait * 1000;
+      const q = clamp((ms - from) / 1000 / LONG);
+      if (ms >= from) paint(r, q);
+      if (q < 1) requestAnimationFrame(step);
+      else r.b.forEach((x) => (x.style.transform = ''));
+    });
+  };
+  const play = () => rows.forEach((r, i) => close(r, i * 0.14));
+  rows.forEach((r) => {
+    empty(r);
+    r.to.addEventListener('click', play);
+  });
+  measure();
+  document.fonts?.ready.then(measure);
+  reshaped.push(() => {
+    rows.forEach((r) => (r.run += 1));
+    measure();
+    rows.forEach((r) => (r.on ? paint(r, 1) : empty(r)));
+  });
+  return () => {
+    const vh = screenH;
+    const view = list.getBoundingClientRect();
+    if (view.bottom < 0 || view.top > vh) return void rows.forEach((r) => r.on && empty(r));
+    if (view.height < vh - 90) {
+      // all of them on screen: together
+      if (view.bottom < vh * 0.97 && !rows[0].on) play();
+    } else rows.forEach((r) => !r.on && r.el.getBoundingClientRect().bottom < vh * 0.94 && close(r, 0));
+    return undefined;
   };
 }
 
@@ -323,7 +532,8 @@ function initFigures(loopNodes) {
     }
   }
 
-  import('./figures.js?v=20261222h').then(({ SCENES }) => {
+  import('./figures.js?v=20261223a').then(({ SCENES, THUMBS }) => {
+    document.querySelectorAll('[data-thumb]').forEach((svg) => (svg.innerHTML = THUMBS[svg.dataset.thumb]()));
     items = [...document.querySelectorAll('.fig-track')].map((track) => {
       const svg = track.querySelector('[data-scene]');
       const scene = SCENES[svg.dataset.scene];
@@ -356,144 +566,6 @@ function initFigures(loopNodes) {
   return () => {
     if (items.length) update();
   };
-}
-
-/* ── 4. Gaps: the second word is out of line, out of proportion, out of
-      reach. The scroll puts it right, letter by letter. The first line starts
-      as soon as it comes up from the bottom of the screen, and a line that is
-      still waiting drifts a little, so nothing ever looks stuck. ─────────── */
-function initGaps() {
-  const list = document.getElementById('gap-list');
-  const view = list?.querySelector('.gap-view');
-  if (!view) return () => {};
-  const rows = [...view.querySelectorAll('.gap')].map((el) => ({
-    el,
-    effect: el.dataset.effect,
-    from: el.querySelector('.gap-from'),
-    to: el.querySelector('.gap-to'),
-    a: [...el.querySelectorAll('.gap-from b')],
-    b: [...el.querySelectorAll('.gap-to b')],
-    now: 0,
-    goal: 0,
-  }));
-  const smooth = (t) => t * t * (3 - 2 * t);
-  // overshoots a little, like a hand finding its place
-  const settle = (t) => (t >= 1 ? 0 : Math.exp(-4.2 * t) * Math.cos(6.6 * t) * (1 - t));
-  const turn = (q, i, n, spread = 0.5) => clamp(q * (1 + spread) - (i / Math.max(1, n - 1)) * spread);
-  const DY = [-0.5, 0.42, -0.24, 0.6, -0.46, 0.3, -0.62, 0.4];
-  const DX = [0.06, -0.1, 0.12, -0.04, 0.14, -0.1, 0.05, 0.12];
-  const DS = [0.3, -0.28, 0.42, -0.2, 0.24, -0.34, 0.36, -0.24];
-  let em = 60;
-  let clock = 0; // seconds, for the drift
-  const drift = (speed, at) => Math.sin(clock * speed + at);
-  function measure() {
-    rows.forEach((r) => {
-      [...r.a, ...r.b].forEach((x) => (x.style.transform = ''));
-      const box = r.el.getBoundingClientRect();
-      r.w = r.b.map((x) => x.offsetWidth);
-      r.fromW = r.from.offsetWidth;
-      r.room = box.right - r.to.getBoundingClientRect().right;
-      em = parseFloat(getComputedStyle(r.to).fontSize);
-    });
-  }
-  function paint(r, q) {
-    r.now = q;
-    if (r.effect === 'line') {
-      // Movement: every letter off the line and off its size
-      r.b.forEach((x, i) => {
-        const k = settle(turn(q, i, r.b.length));
-        const loose = Math.min(1, Math.abs(k) * 1.4);
-        const dx = DX[i % 8] * k + 0.05 * loose * drift(1.5, i * 1.9);
-        const dy = DY[i % 8] * k + 0.09 * loose * drift(2.1, i * 2.7);
-        x.style.transform = `translate(${(dx * em).toFixed(1)}px, ${(dy * em).toFixed(1)}px) rotate(${(7 * loose * drift(1.8, i * 1.3)).toFixed(1)}deg) scale(${(1 + DS[i % 8] * k).toFixed(3)})`;
-      });
-    } else if (r.effect === 'size') {
-      // Training far too large, Engagement hardly there
-      const big = 1 + 0.42 * (1 - smooth(q));
-      r.from.style.transform = `scale(${big.toFixed(3)})`;
-      let at = r.fromW * (big - 1);
-      r.b.forEach((x, i) => {
-        const done = smooth(turn(q, i, r.b.length, 0.8));
-        const s = 0.24 + 0.76 * done + 0.022 * (1 - done) * drift(2.2, i * -0.55);
-        x.style.transform = `translateX(${at.toFixed(1)}px) scale(${s.toFixed(3)})`;
-        at += r.w[i] * (s - 1);
-      });
-    } else {
-      // Daily life: far away and small, then within reach
-      const SMALL = 0.42;
-      const far = r.room + r.w.reduce((a, b) => a + b, 0) * SMALL - em * 0.12 * (1 + drift(1.4, 0));
-      let at = 0;
-      r.b.forEach((x, i) => {
-        const k = 1 - smooth(turn(q, i, r.b.length, 0.35));
-        x.style.transform = `translateX(${(far * k + at).toFixed(1)}px) scale(${(1 - SMALL * k).toFixed(3)})`;
-        at -= r.w[i] * SMALL * k;
-      });
-    }
-    r.el.classList.toggle('is-closed', q > 0.9);
-  }
-  if (reducedMotion) {
-    rows.forEach((r) => r.el.classList.add('is-on', 'is-closed'));
-    return () => {};
-  }
-  list.classList.add('fx-gaps');
-  measure();
-  let running = false;
-  const glide = () => {
-    running = false;
-    rows.forEach((r) => {
-      if (r.goal === r.now) return;
-      paint(r, Math.abs(r.goal - r.now) < 0.0005 ? r.goal : smoothTo(r.now, r.goal));
-      running = true;
-    });
-    if (running) requestAnimationFrame(glide);
-  };
-  let seen = false;
-  let drifting = false;
-  const float = (ms) => {
-    drifting = seen && rows.some((r) => r.now < 1);
-    if (!drifting) return;
-    clock = ms / 1000;
-    rows.forEach((r) => r.now < 1 && paint(r, r.now));
-    requestAnimationFrame(float);
-  };
-  new IntersectionObserver(([e]) => {
-    seen = e.isIntersecting;
-    if (seen && !drifting) requestAnimationFrame(float);
-  }).observe(view);
-  const TURNS = [[0, 0.1], [0.1, 0.48], [0.52, 0.9]]; // shares of the hold
-  function update() {
-    const vh = screenH;
-    const fits = view.offsetHeight < vh - 90;
-    list.classList.toggle('is-held', fits);
-    const p = fits ? hold(list, view, 72) : 0;
-    rows.forEach((r, i) => {
-      const { top } = r.el.getBoundingClientRect();
-      const [from, to] = TURNS[i] || TURNS[2];
-      const turnOn = clamp((p - from) / (to - from));
-      if (!fits) r.goal = clamp((vh * 0.96 - top) / (vh * 0.5));
-      else if (i) r.goal = turnOn;
-      else {
-        // on its way up to its place, then the last touch
-        const home = +list.dataset.top + (top - view.getBoundingClientRect().top);
-        r.goal = 0.78 * clamp((vh * 0.97 - top) / Math.max(1, vh * 0.97 - home)) + 0.22 * turnOn;
-      }
-      r.el.classList.toggle('is-on', !fits || i === 0 || p > from - 0.04);
-    });
-    if (!running) {
-      running = true;
-      requestAnimationFrame(glide);
-    }
-    if (seen && !drifting) requestAnimationFrame(float);
-  }
-  const again = () => {
-    measure();
-    rows.forEach((r) => paint(r, r.now));
-  };
-  reshaped.push(again);
-  document.fonts?.ready.then(again);
-  rows.forEach((r) => paint(r, 0));
-  update();
-  return update;
 }
 
 /* ── 5. Journey dots settle ────────────────────────────────────────────── */
@@ -722,13 +794,13 @@ export function initFX(loopNodes) {
   readScreen();
   window.addEventListener('resize', readScreen);
   const updates = [];
-  if (FX.untangle) updates.push(initUntangle());
+  if (FX.signal) initSignal();
+  if (FX.flow) initFlow();
   updates.push(initGaps());
   updates.push(initFigures(loopNodes));
   if (FX.journeyDots) updates.push(initJourneyDots());
   if (FX.visionExpand) updates.push(initVisionExpand());
   if (FX.visionLetters) initVisionLetters();
   if (FX.rail) updates.push(initRail());
-  if (FX.reachLine) updates.push(initReachLine());
   return () => updates.forEach((u) => u());
 }

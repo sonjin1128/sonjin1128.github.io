@@ -53,17 +53,15 @@ export const mixer = (a, b) => {
 };
 /** One path: line colour, width, fill */
 export const line = (d, c, w, fill = 'none', more = '') => `<path d="${d}" fill="${fill}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${more}/>`;
+/** A shape from art.js in flat tones; c: body, shade, dark side, line */
+export const layers = (p, c) => p.map((d, i) => (d ? `<path d="${d}" fill="${c[i]}"/>` : '')).join('');
 /** A brain from art.js; `under` goes between the surface and its lines */
 export const brain = (p, at = '', under = '') =>
   `<g${at ? ` transform="${at}"` : ''}><path d="${p[0]}" fill="${BRAIN[0]}"/><path d="${p[1]}" fill="${BRAIN[1]}"/>${under}<path d="${p[2]}" fill="${BRAIN[2]}"/></g>`;
 /** The colour scale of the brain maps: right end x, baseline y, bar width */
-export const scale = (x, y, w, id) => {
-  const bar = x - 34 * TYPE - 8 - w;
-  return `<linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#ffe9b0"/><stop offset="0.3" stop-color="#ffc862"/><stop offset="0.55" stop-color="#f79634"/><stop offset="0.8" stop-color="#d54a24"/><stop offset="1" stop-color="#760e14"/></linearGradient>
-    ${t(x, y, 'more', { a: 'end', size: 15 })}<rect x="${f1(bar)}" y="${y - 11}" width="${w}" height="11" rx="5.500" fill="url(#${id})"/>${t(f1(bar - 7), y, 'Oxygen-rich blood', { a: 'end', size: 15 })}`;
-};
-/** A hand from art.js in one flat colour */
-export const flatHand = (p, k, c) => `<path data-k="${k}-f" d="${p[0]}" fill="${c[0]}"/><path data-k="${k}-l" d="${p[2]}" fill="${c[1]}"/>`;
+export const scale = (x, y, w, id) =>
+  `<linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#ffe9b0"/><stop offset="0.3" stop-color="#ffc862"/><stop offset="0.55" stop-color="#f79634"/><stop offset="0.8" stop-color="#d54a24"/><stop offset="1" stop-color="#760e14"/></linearGradient>
+    <rect x="${x - w}" y="${y - 11}" width="${w}" height="11" rx="5.500" fill="url(#${id})"/>${t(f1(x - w - 8), y, 'Activation', { a: 'end', size: 15 })}`;
 /** Fades a drawing out toward one side */
 export const fade = (id, x1, y1, x2, y2, box) =>
   `<linearGradient id="${id}-g" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
@@ -76,6 +74,35 @@ export const draw = (path, v) => {
   path.style.strokeDasharray = '1';
   path.style.strokeDashoffset = String(1 - v);
 };
+
+/** Plays a short clip once. render(s) draws the moment s seconds in; without motion only the last moment is shown */
+export function player(render) {
+  let from = 0;
+  let length = 0;
+  let raf = 0;
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const step = (now) => {
+    const s = Math.min(length, (now - from) / 1000);
+    raf = s < length ? requestAnimationFrame(step) : 0;
+    render(s);
+  };
+  const end = (s) => {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    render(s);
+  };
+  return {
+    play(seconds) {
+      length = seconds;
+      if (still.matches) return end(length);
+      cancelAnimationFrame(raf);
+      from = performance.now();
+      raf = requestAnimationFrame(step);
+      return undefined;
+    },
+    end,
+  };
+}
 
 /** A fading line behind a moving point: markup, then its shape from now (first) to the past (last) */
 export const tail = (k, c, n = 16, w = 7) =>

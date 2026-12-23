@@ -1140,16 +1140,14 @@ article[id] {
   to { opacity: 1; transform: none; }
 }
 .js .hero-meta,
-.js .hero-title,
 .js .hero-subtitle,
 .js .hero-actions,
 .js .hero-portrait-card{
   animation: rise-in 0.6s var(--ease-out) both;
 }
-.js .hero-title { animation-delay: 0.06s; }
-.js .hero-subtitle { animation-delay: 0.16s; }
-.js .hero-actions { animation-delay: 0.24s; }
-.js .hero-portrait-card { animation-delay: 0.12s; }
+.js .hero-portrait-card { animation-delay: 0.25s; }
+.js .hero-subtitle { animation-delay: 0.95s; }
+.js .hero-actions { animation-delay: 1.1s; }
 
 /* ── Odometer ──────────────────────────────────────────────────────────── */
 .odo-digit {
@@ -2193,114 +2191,6 @@ body {
    switch in scripts/fx.js to remove that effect.
    ============================================================================ */
 
-/* 1. Reach line */
-.reach-layer {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 0;
-  overflow: visible;
-  pointer-events: none;
-  z-index: 2;
-}
-.reach-layer svg {
-  position: absolute;
-  top: 0;
-  left: 0;
-  overflow: visible;
-}
-.reach-track {
-  fill: none;
-  stroke: var(--line);
-  stroke-width: 1.5;
-}
-.reach-path {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.reach-corridor {
-  fill: none;
-  stroke: #bcd3f2;
-  stroke-width: 1.5;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
-.reach-dot {
-  fill: #fff;
-  stroke: var(--accent);
-  stroke-width: 2;
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  transform: scale(0.4);
-  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.reach-dot.is-on {
-  opacity: 1;
-  transform: none;
-}
-.reach-target {
-  fill: none;
-  stroke: var(--line-strong);
-  stroke-width: 2;
-  transition: stroke 0.3s ease, fill 0.3s ease;
-}
-.reach-target.is-on {
-  stroke: var(--accent);
-  fill: var(--accent-soft);
-}
-.reach-future {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  opacity: 0.55;
-}
-.reach-tip {
-  fill: var(--accent);
-  stroke: #fff;
-  stroke-width: 2.5;
-  transition: opacity 0.2s ease;
-}
-
-/* 2. Untangle */
-.philo-figure {
-  margin: -24px 0 56px;
-  height: 110px;
-}
-.philo-figure svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.untangle-line {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
-.untangle-emg {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.6;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  opacity: 0.75;
-  vector-effect: non-scaling-stroke;
-}
-
-/* 3. Gap close (overrides the earlier one-shot reveal) */
-
-/* 4. Loop dot */
-
 /* 5. Journey dots settle */
 .fx-dots .journey-row::before {
   transform: translate(calc(var(--dx, 0px) * (1 - var(--jp, 1))), calc(var(--dy, 0px) * (1 - var(--jp, 1))));
@@ -2327,13 +2217,6 @@ body {
   transform: scale(calc(0.84 + 0.16 * var(--vp, 1)), calc(0.9 + 0.1 * var(--vp, 1)));
 }
 
-@media (max-width: 680px) {
-  .philo-figure {
-    height: 72px;
-    margin: -16px 0 40px;
-  }
-}
-body.is-machine-mode .reach-layer { display: none; }
 
 /* ============================================================================
    v7 — figures redrawn from the papers; gaps joined by the research program
@@ -2701,88 +2584,6 @@ body.is-machine-mode .reach-layer { display: none; }
   gap: 96px;
 }
 
-/* Gaps */
-.gap-list {
-  display: block;
-}
-.gap-lead {
-  margin: 0 0 4px;
-}
-.gap-list.is-held::after {
-  content: '';
-  display: block;
-  height: 120vh;
-}
-.gap-view {
-  display: grid;
-  gap: clamp(24px, 4.6vh, 52px);
-}
-.gap-list.is-held .gap-view {
-  position: sticky;
-  top: var(--top, 96px);
-}
-.gap {
-  display: block;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.gap-words {
-  display: flex;
-  gap: 0.28em;
-  margin: 0;
-  font-size: clamp(27px, min(8.3vw, 10.4vh), 92px);
-  font-weight: 700;
-  line-height: 1.12;
-  letter-spacing: -0.035em;
-  white-space: nowrap;
-}
-.gap-from,
-.gap-to {
-  display: inline-flex;
-}
-.gap-from b,
-.gap-to b,
-.gap-from {
-  font-weight: inherit;
-  transform-origin: 0 82%;
-  will-change: transform;
-}
-.gap[data-effect='line'] .gap-to b {
-  transform-origin: 50% 60%;
-}
-.gap-from {
-  color: var(--ink);
-}
-.gap-to {
-  color: var(--accent);
-}
-.gap-space {
-  flex: 0 0 0.26em;
-}
-.gap-text {
-  max-width: 46em;
-  margin: 8px 0 0;
-  color: var(--ink-secondary);
-  font-size: clamp(16px, 1.5vw, 19px);
-  line-height: 1.5;
-  text-wrap: pretty;
-}
-.fx-gaps .gap-to {
-  color: #9fb4d6;
-  transition: color 0.5s ease;
-}
-.fx-gaps .gap.is-closed .gap-to {
-  color: var(--accent);
-}
-.fx-gaps.is-held .gap-text {
-  opacity: 0.35;
-  transition: opacity 0.5s ease;
-}
-.fx-gaps.is-held .gap.is-on .gap-text {
-  opacity: 1;
-}
-
 /* Movement loop */
 .bl-phone .bl-svg {
   aspect-ratio: 342 / 296;
@@ -2814,8 +2615,7 @@ text.bl-tag.is-on {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fig-track.is-pinned::after,
-  .gap-list.is-held::after {
+  .fig-track.is-pinned::after {
     height: 0;
   }
 }
@@ -2981,5 +2781,545 @@ body.is-machine-mode .rail {
 @media print {
   .rail {
     display: none;
+  }
+}
+
+/* ============================================================================
+   v12 — an opening with a signal in it, Philosophy as a flow, Gaps that close
+   together, a key for the movement loop, three papers with a picture
+   ============================================================================ */
+
+/* Words use one blue in three depths. Red and green stay inside the figures,
+   where they mean something (reflex, sense). */
+:root {
+  --tone-1: #17386f;
+  --tone-2: #1f5fbf;
+  --tone-3: #3d85ea; /* large type only */
+}
+#prog-measure .program-name {
+  color: var(--tone-1);
+}
+#prog-build .program-name {
+  color: var(--tone-2);
+}
+#prog-test .program-name {
+  color: var(--tone-3);
+}
+.program-verb {
+  color: var(--ink-secondary);
+}
+/* names in the movement loop: black, so that blue there only means the command */
+.bl-name,
+.bl-verb {
+  fill: var(--ink);
+}
+.bl-tag .bl-name,
+text.bl-tag {
+  fill: #8a93a3;
+}
+.bl-tag.is-on .bl-name,
+text.bl-tag.is-on {
+  fill: var(--ink);
+}
+
+/* Single letters that can move on their own */
+.lt-word {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+.lt b {
+  position: relative;
+  display: inline-block;
+  font-weight: inherit;
+  transform-origin: 50% 62%;
+}
+.lt b.lt-stop {
+  width: 0.27em;
+}
+.lt-stop::before {
+  content: '\200b';
+}
+.lt-stop > i,
+.sg-beam,
+.flow-ball {
+  position: absolute;
+  width: 0.17em;
+  height: 0.17em;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.lt-stop > i {
+  left: 0.05em;
+  top: 0.775em;
+}
+
+/* Opening */
+.hero-meta {
+  margin-bottom: 28px;
+}
+.hero-grid {
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 40px 64px;
+  align-items: start;
+}
+.hero-text {
+  display: contents;
+}
+.hero-title {
+  position: relative;
+  grid-column: 1 / -1;
+  font-size: clamp(38px, 6.3vw, 75px);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+}
+.hero-title-accent {
+  color: inherit;
+}
+.hero-more {
+  grid-area: 2 / 1;
+}
+.hero-subtitle {
+  margin-top: 4px;
+  font-size: clamp(17px, 1.65vw, 21px);
+  line-height: 1.6;
+}
+.hero-portrait-card {
+  grid-area: 2 / 2;
+}
+.hero-title .lt {
+  position: relative;
+  display: block;
+}
+.sg-beam {
+  left: -0.085em;
+  top: -0.085em;
+  opacity: 0;
+}
+/* the signal's tail while it runs along the line */
+.sg-beam::before {
+  content: '';
+  position: absolute;
+  right: 50%;
+  top: calc(50% - 0.02em);
+  width: 1.6em;
+  height: 0.04em;
+  background: linear-gradient(to left, var(--accent), transparent);
+}
+.sg-beam.is-ball::before {
+  opacity: 0;
+}
+.is-opening .hero-title b {
+  opacity: 0;
+}
+.is-opening .hero-title .is-spike {
+  color: var(--accent);
+}
+
+/* What a visitor can do here (buttons), and where else to look (links) */
+.hero-actions {
+  gap: 12px;
+}
+.btn-primary,
+.hero-actions .email-reveal,
+.hero-actions .email-label {
+  min-height: 46px;
+}
+.btn-primary {
+  padding: 0 24px;
+}
+.hero-actions .email-label {
+  padding: 0 24px;
+  font-weight: 600;
+}
+.hero-profiles {
+  display: flex;
+  gap: 4px 22px;
+  margin: 0 0 0 10px;
+  font-size: 16px;
+}
+.hero-profiles a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+}
+.hero-profiles a:hover {
+  text-decoration-color: var(--accent);
+}
+
+/* Philosophy: one dot goes from full stop to full stop */
+.philo-list {
+  --size: clamp(33px, 5vw, 62px);
+  position: relative;
+  gap: calc(var(--size) * 0.3);
+  margin-bottom: 72px;
+  cursor: default;
+}
+.philo-item {
+  --lit: #0b0d12;
+  font-size: var(--size);
+  color: var(--lit);
+}
+.philo-item:nth-child(2) {
+  --lit: var(--tone-1);
+}
+.philo-item:nth-child(3) {
+  --lit: var(--tone-2);
+}
+.philo-item:nth-child(4) {
+  --lit: var(--tone-3);
+}
+.philo-item .lt-stop > i {
+  background: currentColor;
+}
+.philo-item .lt b,
+.philo-item .lt-word {
+  transform-origin: 50% 70%;
+}
+.fx-flow .philo-item {
+  color: #b3bccb;
+  transition: color 0.45s ease;
+}
+.fx-flow .philo-item.is-lit {
+  color: var(--lit);
+}
+.fx-flow .philo-item b {
+  transition: opacity 0.4s ease, filter 0.4s ease;
+}
+.fx-flow .philo-item b.is-hidden {
+  opacity: 0.3;
+  filter: blur(2.5px);
+}
+.fx-flow .lt-stop > i {
+  visibility: hidden;
+}
+.fx-flow .lt-stop.has-dot > i {
+  visibility: visible;
+}
+.flow-layer {
+  position: absolute;
+  inset: 0;
+  font-size: var(--size);
+  list-style: none;
+  pointer-events: none;
+}
+.flow-ball {
+  left: -0.085em;
+  top: -0.085em;
+  opacity: 0;
+}
+.flow-step {
+  position: absolute;
+  left: -0.03em;
+  top: -0.03em;
+  width: 0.06em;
+  height: 0.06em;
+  border-radius: 50%;
+  background: #8fb1e6;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.flow-step.is-on {
+  opacity: 1;
+}
+
+/* Gaps: an empty place, then the word that was missing */
+#gaps .section-header {
+  display: block;
+  margin-bottom: clamp(28px, 4.4vh, 44px);
+}
+.gaps-lead {
+  margin: 8px 0 0;
+  color: var(--ink-secondary);
+  font-size: clamp(17px, 1.6vw, 20px);
+  line-height: 1.5;
+}
+.gap-list {
+  display: grid;
+  gap: clamp(26px, 4.6vh, 52px);
+}
+.gap {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.gap-words {
+  display: flex;
+  gap: 0.28em;
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(27px, min(8.3vw, 10.4vh), 92px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+.gap-place {
+  position: relative;
+}
+.gap-to {
+  display: inline-flex;
+  color: var(--accent);
+}
+.gap[data-effect='line'] .gap-to {
+  color: var(--tone-1);
+}
+.gap[data-effect='reach'] .gap-to {
+  color: var(--tone-3);
+}
+.gap-to b {
+  font-weight: inherit;
+  transform-origin: 0 82%;
+}
+.gap[data-effect='line'] .gap-to b {
+  transform-origin: 50% 60%;
+}
+.gap-space {
+  flex: 0 0 0.26em;
+}
+/* the empty place */
+.fx-gaps .gap-place::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0.2em;
+  height: 0;
+  border-bottom: max(2px, 0.045em) dotted #a9b8d0;
+  transition: opacity 0.3s ease;
+}
+.fx-gaps .is-closed .gap-place::before {
+  opacity: 0;
+}
+.gap-text {
+  max-width: 46em;
+  margin: 8px 0 0;
+  color: var(--ink-secondary);
+  font-size: clamp(16px, 1.5vw, 19px);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* Movement loop: what the three lines are */
+.loop-key {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.loop-key li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 0 14px;
+  color: var(--ink-secondary);
+  font-size: 16px;
+  line-height: 1.5;
+  opacity: 0.3;
+  transition: opacity 0.5s ease;
+}
+.loop-key li.is-on {
+  opacity: 1;
+}
+.loop-key svg {
+  width: 40px;
+  height: 24px;
+}
+.loop-key strong {
+  color: var(--c);
+  font-weight: 700;
+}
+.bl-wide .loop-key {
+  position: absolute;
+  right: 0;
+  top: 47%;
+  width: 312px;
+}
+.bl-phone .loop-key {
+  margin-top: 22px;
+  gap: 12px;
+}
+
+/* Contact: the button writes to me; the names lead elsewhere, as in the opening */
+.email-reveal.on-dark {
+  margin: 22px 0 14px;
+}
+.outro-links {
+  gap: 2px 26px;
+}
+.outro-pill {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 17px;
+  text-decoration: underline;
+  text-decoration-color: #4a5568;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 6px;
+}
+.outro-pill:hover {
+  border: 0;
+  background: none;
+  color: #fff;
+  text-decoration-color: #7fb0f5;
+}
+.footer-machine-btn,
+.footer-machine-btn:hover {
+  color: #8db8f4;
+}
+@media (max-width: 680px) {
+  .outro-links {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 0 40px;
+  }
+}
+
+/* Three papers, each with a picture and one line */
+.pub-picks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  margin: 0 0 72px;
+  padding: 0;
+  list-style: none;
+}
+.pub-pick a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.pub-pick-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  background: #f3f6fb;
+  font-family: var(--font-body);
+}
+.pub-pick-line {
+  margin: 16px 0 8px;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.42;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+.pub-pick-where {
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.pub-pick a:hover .pub-pick-line,
+.pub-pick a:focus-visible .pub-pick-line {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 1000px) {
+  .bl-wide .loop-key {
+    position: static;
+    width: auto;
+    margin-top: 28px;
+  }
+  .pub-picks {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+}
+@media (min-width: 681px) and (max-width: 1000px) {
+  .pub-pick a {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 0 28px;
+    align-items: center;
+  }
+  .pub-pick-line {
+    margin-top: 0;
+  }
+}
+@media (max-width: 680px) {
+  .hero {
+    padding-top: 28px;
+  }
+  .hero-meta {
+    margin-bottom: 16px;
+  }
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .hero-title {
+    font-size: clamp(30px, 10.5vw, 56px);
+    line-height: 1.06;
+  }
+  .hero-portrait-card {
+    grid-area: 2 / 1;
+    order: 0;
+  }
+  .hero-more {
+    grid-area: 3 / 1;
+  }
+  .hero-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 24px;
+  }
+  .btn-primary,
+  .hero-actions .email-label {
+    justify-content: center;
+    width: 100%;
+    max-width: none;
+  }
+  .hero-actions .email-reveal {
+    display: flex;
+  }
+  .hero-actions .email-reveal.is-open {
+    grid-column: 1 / -1;
+  }
+  .hero-actions .email-reveal.is-open .email-label {
+    width: 0;
+  }
+  .hero-profiles {
+    grid-column: 1 / -1;
+    justify-content: center;
+    gap: 28px;
+    margin: 0;
+  }
+  .philo-list {
+    --size: clamp(29px, 9.1vw, 46px);
+    margin-bottom: 52px;
+  }
+  .identity {
+    gap: 20px;
+    padding-top: 28px;
+  }
+  .identity dd {
+    margin-top: 2px;
+    font-size: 17px;
+  }
+  .gap-text {
+    margin-top: 6px;
+  }
+  .loop-key li {
+    font-size: 15px;
+    line-height: 1.45;
+    gap: 0 12px;
+  }
+}
+@media print {
+  .fx-gaps .gap-to {
+    opacity: 1 !important;
   }
 }

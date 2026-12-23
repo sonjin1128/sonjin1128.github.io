@@ -33,10 +33,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="modulepreload" href="scripts/figures.js?v=20261222h" />
-  <link rel="modulepreload" href="scripts/draw.js?v=20261222h" />
-  <link rel="modulepreload" href="data/art.js?v=20261222h" />
-  <link rel="stylesheet" href="styles/main.css?v=20261222h" />
+  <link rel="modulepreload" href="scripts/figures.js?v=20261223a" />
+  <link rel="modulepreload" href="scripts/draw.js?v=20261223a" />
+  <link rel="modulepreload" href="data/art.js?v=20261223a" />
+  <link rel="stylesheet" href="styles/main.css?v=20261223a" />
 
   <!-- Structured Academic JSON-LD (Schema.org Person + Selected Publications) -->
   <script type="application/ld+json">
@@ -120,31 +120,34 @@
         <p id="hero-meta-left" class="hero-meta">Postdoctoral Scholar · Northwestern University &amp; Shirley Ryan AbilityLab · Chicago</p>
 
         <div class="hero-grid">
-          <div>
+          <div class="hero-text">
             <h1 id="hero-title" class="hero-title">
-              Precision robotics for<br />the <span class="hero-title-accent">recovering</span> brain.
+              Rehabilitation engineering, <br />grounded in <span class="hero-title-accent">neurophysiology</span>.
             </h1>
-            <p id="hero-subtitle" class="hero-subtitle">
-              Integrating rehabilitation engineering, motor neurophysiology, and multimodal sensing to turn post-stroke motor impairment into quantitative, individualized recovery.
-            </p>
+            <figure class="hero-portrait-card">
+              <img src="assets/images/profile.jpg" alt="Sungjin Bae, Ph.D." class="hero-portrait-img" width="240" height="240" />
+            </figure>
+            <div class="hero-more">
+              <p id="hero-subtitle" class="hero-subtitle">
+                I study how humans move, what limits their movement, and how technology can help them regain and expand their ability to interact with the world.
+              </p>
 
-            <div class="hero-actions">
-              <a href="assets/Sungjin-Bae-CV.pdf" download class="btn-primary">CV (PDF)</a>
-              <a href="https://scholar.google.com/citations?user=eL3KB-MAAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer" class="btn-secondary">Google Scholar</a>
-              <a href="https://www.linkedin.com/in/sungjin-bae-778749102/" target="_blank" rel="noopener noreferrer" class="btn-secondary">LinkedIn</a>
-              <div class="email-reveal" data-email="sungjin.bae@northwestern.edu">
-              <button type="button" class="email-label" aria-expanded="false">Email</button>
-              <span class="email-panel" inert>
-                <a href="mailto:sungjin.bae@northwestern.edu" class="email-address">sungjin.bae@northwestern.edu</a>
-                <button type="button" class="email-copy">Copy</button>
-              </span>
-            </div>
+              <div class="hero-actions">
+                <a href="assets/Sungjin-Bae-CV.pdf" download class="btn-primary">CV (PDF)</a>
+                <div class="email-reveal" data-email="sungjin.bae@northwestern.edu">
+                  <button type="button" class="email-label" aria-expanded="false">Email</button>
+                  <span class="email-panel" inert>
+                    <a href="mailto:sungjin.bae@northwestern.edu" class="email-address">sungjin.bae@northwestern.edu</a>
+                    <button type="button" class="email-copy">Copy</button>
+                  </span>
+                </div>
+                <p class="hero-profiles">
+                  <a href="https://scholar.google.com/citations?user=eL3KB-MAAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer">Google Scholar</a>
+                  <a href="https://www.linkedin.com/in/sungjin-bae-778749102/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                </p>
+              </div>
             </div>
           </div>
-
-          <figure class="hero-portrait-card">
-            <img src="assets/images/profile.jpg" alt="Sungjin Bae, Ph.D." class="hero-portrait-img" width="240" height="240" />
-          </figure>
         </div>
 
       </div>
@@ -167,6 +170,7 @@
       <div class="container">
         <div class="section-header">
           <h2 class="section-title">Gaps</h2>
+          <p id="gaps-lead" class="gaps-lead"></p>
         </div>
         <div id="gap-list" class="gap-list"></div>
       </div>
@@ -215,6 +219,8 @@
             <h2 class="section-title">Publications</h2>
           </div>
         </div>
+
+        <ul id="pub-picks" class="pub-picks"></ul>
 
         <div class="pub-toolbar">
           <div id="pub-filter-tabs" class="filter-tabs" role="group" aria-label="Filter publications by type"></div>
@@ -309,6 +315,6 @@
     </div>
   </main>
 
-  <script type="module" src="scripts/app.js?v=20261222h"></script>
+  <script type="module" src="scripts/app.js?v=20261223a"></script>
 </body>
 </html>
