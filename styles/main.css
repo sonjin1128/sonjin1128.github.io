@@ -2400,12 +2400,6 @@ text.bl-tag.is-on {
 .bl-tag.is-on .bl-name {
   fill: #fff;
 }
-.bl-act {
-  fill: #9fb0d2;
-}
-.bl-verb {
-  fill: #dbe6fb;
-}
 .bl-lead {
   stroke: #6b7fa8;
   stroke-width: 1.5;
@@ -3183,6 +3177,195 @@ body.is-machine-mode .rail {
   }
 }
 
+/* Tendon tap: the depths can be pressed */
+.tap-stop {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tap-stop:focus {
+  outline: none;
+}
+.tap-stop:focus-visible text {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (hover: hover) {
+  .tap-stop:hover text {
+    fill: #0b0d12;
+  }
+}
+
+/* The loop: first how it works, then where the studies work on it */
+.loop-side {
+  position: relative;
+}
+.loop-key li {
+  padding-left: 0;
+}
+.loop-key button {
+  display: block;
+  width: 100%;
+  padding: 0 0 0 20px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.loop-key,
+.loop-map {
+  transition: opacity 0.45s ease;
+}
+.loop-map {
+  opacity: 0;
+  pointer-events: none;
+}
+.is-map .loop-key {
+  opacity: 0;
+  pointer-events: none;
+}
+.is-map .loop-map {
+  opacity: 1;
+  pointer-events: auto;
+}
+.loop-map-title {
+  margin: 0 0 14px;
+  color: #fff;
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.loop-map-now,
+.loop-dots {
+  display: none;
+}
+.loop-map-verb {
+  margin: 0;
+  color: #8fa2c8;
+  font-size: 14px;
+  font-weight: 600;
+}
+.loop-map a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 -12px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  color: #b9c8e6;
+  font-size: 14.5px;
+  line-height: 1.35;
+  text-decoration: none;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+.loop-map a::after {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  border: solid #7f92ba;
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+.loop-map a i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #6f86b4;
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+.loop-map strong {
+  display: block;
+  color: #fff;
+  font-size: 16.5px;
+  font-weight: 650;
+}
+.loop-map a.is-on,
+.loop-map a:hover,
+.loop-map a:focus-visible {
+  background: rgba(116, 158, 235, 0.17);
+  color: #e3ecff;
+}
+.loop-map a.is-on i,
+.loop-map a:hover i {
+  background: #fff;
+  box-shadow: 0 0 0 5px rgba(120, 176, 255, 0.35);
+}
+.loop-map a:hover::after,
+.loop-map a.is-on::after {
+  border-color: #fff;
+}
+.loop-map a:hover::after {
+  transform: translateX(3px) rotate(45deg);
+}
+.bl-spot {
+  cursor: pointer;
+}
+.bl-dot {
+  fill: #fff;
+}
+.bl-ring {
+  fill: rgba(120, 176, 255, 0.28);
+  stroke: rgba(200, 222, 255, 0.75);
+  stroke-width: 1.5;
+  transform-origin: 0 0;
+  animation: spot-breathe 2.4s ease-in-out infinite;
+}
+.bl-spot.is-on .bl-ring {
+  fill: rgba(150, 196, 255, 0.5);
+  stroke: #fff;
+  animation: none;
+  transform: scale(1.45);
+}
+@keyframes spot-breathe {
+  50% {
+    transform: scale(1.28);
+  }
+}
+.bl-wide .loop-side {
+  position: absolute;
+  top: 0;
+  right: 30px;
+  bottom: 0;
+  width: 27.5%;
+}
+.bl-wide .loop-key {
+  right: 0;
+  width: auto;
+  left: 0;
+}
+.bl-wide .loop-map {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.bl-wide .loop-map-group + .loop-map-group {
+  margin-top: 12px;
+}
+@media (max-width: 1000px) {
+  .bl-wide .loop-side {
+    position: relative;
+    right: auto;
+    width: auto;
+    min-height: 330px;
+    padding: 24px 28px 28px;
+  }
+  .bl-wide .loop-key {
+    padding: 0;
+  }
+  .bl-wide .loop-map {
+    inset: 20px 28px;
+  }
+}
+
 @media (max-width: 1000px) {
   .hero-grid {
     grid-template-columns: minmax(0, 1fr) clamp(250px, 37vw, 370px);
@@ -3235,7 +3418,132 @@ body.is-machine-mode .rail {
     width: 100%;
   }
 }
+@media (max-width: 680px) {
+  .bl-phone .loop-side {
+    min-height: 212px;
+    padding: 0 18px 16px;
+  }
+  /* four pages; the map brings its own buttons */
+  .bl-phone .loop-dots {
+    position: absolute;
+    inset: auto 0 6px;
+    display: flex;
+    justify-content: center;
+    transition: opacity 0.35s ease;
+  }
+  .bl-phone .is-map .loop-dots {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .loop-dots button {
+    width: 30px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .loop-dots button::before {
+    content: '';
+    display: block;
+    width: 8px;
+    height: 8px;
+    margin: auto;
+    border-radius: 8px;
+    background: #4a5d88;
+    transition: width 0.35s ease, background-color 0.35s ease;
+  }
+  .loop-dots .is-on::before {
+    width: 22px;
+    background: #fff;
+  }
+  /* the picture runs out into the dark */
+  .bl-phone .loop-side::before {
+    content: '';
+    position: absolute;
+    inset: -44px 0 auto;
+    height: 45px;
+    background: linear-gradient(rgba(11, 19, 38, 0), #0b1326);
+    pointer-events: none;
+  }
+  .bl-phone .loop-key {
+    padding: 0;
+  }
+  .bl-phone .loop-key li {
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  .bl-phone .loop-key button {
+    padding: 0 0 0 16px;
+  }
+  .bl-phone .loop-map {
+    position: absolute;
+    inset: auto 16px 16px;
+    display: grid;
+    gap: 8px;
+  }
+  .bl-phone .loop-map-title {
+    margin: 0;
+    font-size: 20px;
+  }
+  .bl-phone .loop-map-now {
+    display: block;
+    min-height: 22px;
+    margin: -5px 0 2px;
+    color: #b9c8e6;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .bl-phone .loop-map-group {
+    display: grid;
+    grid-template-columns: 56px repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 7px;
+  }
+  .bl-phone .loop-map a {
+    justify-content: space-between;
+    gap: 4px;
+    margin: 0;
+    padding: 0 12px;
+    min-height: 44px;
+    border-radius: 13px;
+    background: rgba(116, 158, 235, 0.12);
+  }
+  .bl-phone .loop-map a.is-on {
+    background: rgba(116, 158, 235, 0.36);
+  }
+  .bl-phone .loop-map a i {
+    display: none;
+  }
+  .bl-phone .loop-map a::after {
+    width: 7px;
+    height: 7px;
+    margin: 0;
+  }
+  .bl-phone .loop-map strong {
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .bl-phone .loop-map-ask {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (max-width: 374px) {
+  .bl-phone .loop-map a {
+    padding: 0 10px;
+  }
+  .bl-phone .loop-map strong {
+    font-size: 14px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
+  .bl-ring {
+    animation: none;
+  }
   .email-box,
   .email-label,
   .email-panel,

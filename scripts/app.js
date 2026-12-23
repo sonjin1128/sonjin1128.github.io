@@ -143,15 +143,26 @@ function boot() {
   };
 
   const loopLabel =
-    'The movement loop on a person who lifts a cup. First a command leaves the left side of the brain, crosses over, runs down the spinal cord and out through the nerves to the right arm; the hand closes and the arm lifts the cup. Then touch and muscle sense travel from the fingers back to the brain. Last, a weight drops into the cup and the arm dips; the spinal cord makes the muscle pull it back up, and the brain hears about it only afterwards. That shortcut is the stretch reflex.';
+    'The movement loop on a person who lifts a cup. Command: an order leaves the left side of the brain, crosses over, runs down the spinal cord and out through the nerves to the right arm; the hand closes and the arm lifts the cup. Feedback: touch and muscle sense travel from the fingers back to the brain. Reflex: a weight drops into the cup and the arm dips; the spinal cord makes the muscle pull it back up, and the brain hears about it only afterwards. At the end six points light up on the body, one for every study: reflex, muscles, movement, feedback, spinal cord and brain.';
   const LINE = { out: '#5aa8ff', back: '#3fe0a0', reflex: '#ff7466' };
   const loopKey = `<ol class="loop-key">${PROFILE.loopKey
-    .map((k) => `<li data-line="${k.line}" style="--c:${LINE[k.line]}"><strong>${escapeHtml(k.name)}</strong> ${escapeHtml(k.text)}</li>`)
+    .map((k, i) => `<li style="--c:${LINE[k.line]}"><button type="button" data-stop="${i}"><strong>${escapeHtml(k.name)}</strong> ${escapeHtml(k.text)}</button></li>`)
     .join('')}</ol>`;
+  const loopMap = `<nav class="loop-map" aria-label="Studies, by the part of the loop they work on"><p class="loop-map-title">${escapeHtml(PROFILE.loopMapTitle)}</p><p class="loop-map-now" aria-hidden="true"></p>${PROFILE.loopMap
+    .map(
+      (g) => `<div class="loop-map-group"><p class="loop-map-verb">${escapeHtml(g.name)}</p>${g.items
+        .map((m) => `<a href="#${m.id}" data-jump="${m.id}" data-at="${m.at}"><i></i><span><strong>${escapeHtml(m.part)}</strong> <span class="loop-map-ask">${escapeHtml(m.ask)}</span></span></a>`)
+        .join('')}</div>`
+    )
+    .join('')}</nav>`;
+  const loopDots = `<div class="loop-dots">${[...PROFILE.loopKey.map((k) => k.name.replace('.', '')), 'My studies']
+    .map((n, i) => `<button type="button" data-stop="${i}" aria-label="${escapeHtml(n)}"></button>`)
+    .join('')}</div>`;
+  const loopStage = (kind, w, h, at) => `<div class="fig-track is-pinned bl-${kind}"><div class="fig-hold">${sceneSvg(kind === 'wide' ? 'loopWide' : 'loopPhone', w, h, '', 'bl-svg', at)}<div class="loop-side">${loopKey}${loopMap}${loopDots}</div></div></div>`;
   document.getElementById('body-loop').innerHTML = `
     <p class="body-loop-line">${escapeHtml(PROFILE.loopLine)}</p>
-    <div class="fig-track is-pinned bl-wide" style="--pin:150vh"><div class="fig-hold">${sceneSvg('loopWide', 1150, 640, '', 'bl-svg')}${loopKey}</div></div>
-    <div class="fig-track is-pinned bl-phone" style="--pin:140vh"><div class="fig-hold">${sceneSvg('loopPhone', 780, 640, '', 'bl-svg', '14 0')}${loopKey}</div></div>
+    ${loopStage('wide', 1150, 640)}
+    ${loopStage('phone', 780, 640, '14 0')}
     <p class="visually-hidden">${escapeHtml(loopLabel)}</p>`;
 
   document.getElementById('research-loop').innerHTML = `

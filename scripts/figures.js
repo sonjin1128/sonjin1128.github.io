@@ -27,7 +27,8 @@ const contract = ([[ax, ay], [bx, by]], f, thick = 0.16, short = 0.045) => {
    tip on the biceps tendon in that crease, then taps. The order of events after
    Bae 2025, Fig. 2: the tap (4 ms), the muscle's electrical answer about 20 ms
    later, and only then the force that pushes the tip back. Signals are schematic.
-   Scrolling picks the depth; each depth then plays as one short clip. */
+   One push of the scroll, one depth, played to its end; the switch below the
+   recordings can be pressed as well, and collects the results. */
 const T_ = BODY.tap;
 const TAPS = [
   [0, 0],
@@ -63,8 +64,9 @@ const REC = { x0: 10, x1: 550, emg: 520, force: 604, tap: 96 }; // the two recor
 const penAt = (s) => (s < BEAT.tap[1] ? lerp(REC.x0, REC.tap + 10, lin(s, 0.05, BEAT.tap[1])) : lerp(REC.tap + 10, REC.x1, lin(s, BEAT.tap[1], 3.6)));
 const FIRE_X = penAt(BEAT.fire[0]);
 const PULL_X = penAt(BEAT.pull[0]);
-const stepX = (i) => 44 + i * 93;
-const STEP_Y = 690; // the row of depths
+const stepX = (i) => 50 + i * 92;
+const STEP_Y = 700; // the switch: one place for every depth
+const BAR_Y = 668; // the results stand on it
 const tap = {
   body() {
     const cordBox = `<g transform="translate(212 8)"><clipPath id="cb"><rect x="1" y="1" width="164" height="168" rx="15"/></clipPath><rect width="166" height="170" rx="16" fill="#fff" stroke="${GRID}" stroke-width="2"/>
@@ -114,11 +116,13 @@ const tap = {
       ${t(x0, 478, 'EMG', { a: 'start', size: 16, c: EMGC, w: 700 })}${t(x0 + 48 * TYPE, 478, 'the muscle’s electrical signal', { a: 'start', size: 15 })}
       ${t(x0, 566, 'Force', { a: 'start', size: 16, c: FORCEC, w: 700 })}${t(x0 + 54 * TYPE, 566, 'on the tip, felt by the sensor behind it', { a: 'start', size: 15 })}
       <path d="M${x0} ${emg}H${x1}M${x0} ${force + 14}H${x1}" stroke="${GRID}" stroke-width="1.500"/>
-      <g data-k="tapped"><path d="M${REC.tap} ${emg - 30}V${force + 18}" stroke="${INK}" stroke-width="1.500" stroke-dasharray="3 4"/>${t(REC.tap + 7, emg - 18, 'tap', { a: 'start', size: 15, c: INK, w: 600 })}</g>
+      <g data-k="tapped"><path d="M${REC.tap} ${emg - 30}V${emg + 26}M${REC.tap} ${emg + 56}V${force + 16}" stroke="${INK}" stroke-width="1.500" stroke-dasharray="3 4"/>${t(REC.tap + 7, emg - 18, 'tap', { a: 'start', size: 15, c: INK, w: 600 })}</g>
       <path data-k="emg" fill="none" stroke="${EMGC}" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/><path data-k="frc" fill="none" stroke="${FORCEC}" stroke-width="2.800" stroke-linejoin="round" stroke-linecap="round"/>
       <g data-k="first">${t(556, 478, '1. The muscle fires', { a: 'end', size: 15.500, c: EMGC, w: 700, halo: true })}</g><g data-k="then">${t(556, 566, '2. Then it pulls', { a: 'end', size: 15.500, c: FORCEC, w: 700, halo: true })}</g>
-      <path d="M${stepX(0)} ${STEP_Y}H${stepX(5)}" stroke="${GRID}" stroke-width="3"/>
-      ${TAPS.map(([mm], i) => `<rect data-k="be${i}" x="${stepX(i) - 13}" width="11" rx="2.500" fill="${EMGC}"/><rect data-k="bf${i}" x="${stepX(i) + 2}" width="11" rx="2.500" fill="${FORCEC}"/><circle data-k="c${i}" cx="${stepX(i)}" cy="${STEP_Y}" r="8" stroke-width="2.500"/>${t(stepX(i), STEP_Y + 29, i === 5 ? `${mm} mm` : mm, { size: 16, k: `w${i}` })}`).join('')}`;
+      ${t(10, 654, 'Press a depth, or keep scrolling.', { a: 'start', size: 16, k: 'hint' })}
+      <rect x="4" y="${STEP_Y - 24}" width="552" height="48" rx="24" fill="#e8eef7"/>
+      <g data-k="thumb"><rect x="-43" y="${STEP_Y - 18}" width="86" height="40" rx="20" fill="#0b1b3a" fill-opacity="0.07"/><rect x="-43" y="${STEP_Y - 20}" width="86" height="40" rx="20" fill="#fff" stroke="#c9d4e4"/></g>
+      ${TAPS.map(([mm], i) => `<g data-stop="${i}" class="tap-stop" role="button" tabindex="0" aria-label="Tap at ${mm} mm"><rect x="${stepX(i) - 46}" y="${BAR_Y - 48}" width="92" height="108" fill="transparent"/><rect data-k="be${i}" x="${stepX(i) - 14}" width="12" rx="2.500" fill="${EMGC}"/><rect data-k="bf${i}" x="${stepX(i) + 2}" width="12" rx="2.500" fill="${FORCEC}"/>${t(stepX(i), STEP_Y + 6.5, i === 5 ? `${mm} mm` : mm, { size: 18, k: `w${i}` })}</g>`).join('')}`;
   },
   init(svg) {
     const k = parts(svg);
@@ -130,7 +134,7 @@ const tap = {
        Force: it rises while the tip presses in, jumps at the tap, and swells a moment after the burst */
     const waves = TAPS.map(([mm, r], n) => {
       const [e, f] = [[], []];
-      const from = n ? TAPS[n - 1][0] : 0;
+      const before = n ? TAPS[n - 1][0] : 0;
       for (let x = x0; x <= x1; x += 2) {
         const hum = 1.1 * Math.sin(x * 1.7 + n) * Math.sin(x * 0.63 + 2 * n);
         const blip = 7 * Math.exp(-(((x - REC.tap - 5) / 4) ** 2)) * Math.sin((x - REC.tap) * 0.9);
@@ -139,7 +143,7 @@ const tap = {
         e.push([x, emg + hum + blip - burst * Math.sin(x * 1.05) * (0.74 + 0.26 * Math.sin(x * 0.37))]);
         const v = (x - PULL_X) / 46;
         const push = v > 0 ? 34 * r * (v * Math.exp(1 - v)) ** 1.5 : 0;
-        const hold = 0.62 * lerp(from, mm, lin(x, x0 + 4, REC.tap - 26));
+        const hold = 0.62 * lerp(before, mm, lin(x, x0 + 4, REC.tap - 26));
         f.push([x, force + 12 - hold - 17 * Math.exp(-(((x - REC.tap - 4) / 3.6) ** 2)) - push + 0.4 * Math.sin(x * 0.8 + n)]);
       }
       return [e, f];
@@ -147,6 +151,8 @@ const tap = {
     let level = -1; // which depth is shown
     let from = 0; // the depth the tip comes from
     let now = 0; // the depth it has reached
+    let slot = 0; // where the switch comes from
+    const seen = new Set(); // depths tapped so far
 
     function render(s) {
       const [mm, r] = level < 0 ? [0, 0] : TAPS[level];
@@ -233,29 +239,47 @@ const tap = {
       show(k.tapped, x > REC.tap ? 1 : 0);
       show(k.first, fired ? 1 : 0);
       show(k.then, r && s > BEAT.pull[0] + 0.15 ? 1 : 0);
+      k.thumb.setAttribute('transform', `translate(${f1(stepX(lerp(slot, Math.max(0, level), seg(s, 0, 0.45))))} 0)`);
+      show(k.thumb, level < 0 ? 0 : 1);
+      show(k.hint, [3, 4, 5].some((j) => seen.has(j)) ? 0 : 1);
       TAPS.forEach(([, v], j) => {
         const here = j === level;
-        const grown = j < level ? 1 : here ? seg(s, BEAT.fire[0], BEAT.fire[1]) : 0;
-        const grownF = j < level ? 1 : here ? seg(s, BEAT.pull[0], BEAT.pull[1] + 0.2) : 0;
-        [['be', grown], ['bf', grownF]].forEach(([id, g]) => {
-          const h = 40 * v * g;
-          set(k[id + j], { y: f1(STEP_Y - 12 - h), height: f1(h) });
+        const old = seen.has(j);
+        // a depth without a reflex leaves a flat line
+        [['be', BEAT.fire], ['bf', [BEAT.pull[0], BEAT.pull[1] + 0.2]]].forEach(([id, [a, b]]) => {
+          const g = old ? 1 : here ? seg(s, a, b) : 0;
+          const h = old || here ? Math.max(2.5 * (old ? 1 : lin(s, 1.7, 1.8)), 40 * v * g) : 0;
+          set(k[id + j], { y: f1(BAR_Y - h), height: f1(h) });
         });
-        const past = j < level || (here && s > (v ? BEAT.fire[0] : 1.75));
-        set(k[`c${j}`], { fill: past ? (v ? RED : '#8a93a3') : '#fff', stroke: here ? INK : past ? (v ? RED : '#8a93a3') : '#b9c3d1', r: here ? 10 : 7 });
-        set(k[`w${j}`], { fill: here ? INK : j < level ? SEC : '#98a1af', 'font-weight': here ? 700 : 500 });
+        set(k[`w${j}`], { fill: here ? INK : SEC, 'font-weight': here ? 700 : 500 });
       });
+      if (level >= 0 && s >= CLIP[r ? 1 : 0] - 0.05) seen.add(level);
     }
     const clip = player(render);
     render(0);
+    svg.querySelectorAll('.tap-stop').forEach((g) =>
+      g.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        g.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      })
+    );
     return {
-      scroll(p) {
-        const next = p <= 0.004 ? -1 : Math.min(TAPS.length - 1, Math.floor(p * TAPS.length * 0.9999));
-        if (next === level) return;
-        from = now;
-        level = next;
-        if (level < 0) clip.end(0);
-        else clip.play(CLIP[TAPS[level][1] ? 1 : 0]);
+      stops: TAPS.length,
+      dwell: (n) => (TAPS[n][1] ? 2.9 : 1.95),
+      step(n) {
+        if (level >= 0) seen.add(level);
+        if (n < 0) seen.clear();
+        [from, slot] = [now, Math.max(0, level)];
+        level = n;
+        if (n < 0) clip.end(0);
+        else clip.play(CLIP[TAPS[n][1] ? 1 : 0]);
+      },
+      /** Everything tapped, the deepest one shown */
+      finish() {
+        TAPS.forEach((_, i) => seen.add(i));
+        this.step(TAPS.length - 1);
+        clip.end(CLIP[1]);
       },
       clip: (s) => clip.end(s),
     };

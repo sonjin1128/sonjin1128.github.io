@@ -5,6 +5,7 @@
  */
 import { reducedMotion } from './motion.js?v=20261223d';
 import { whenNear } from './draw.js?v=20261223d';
+import { initSteps } from './steps.js?v=20261223d';
 
 export const FX = {
   signal: true, // opening: the headline grows out of a muscle signal
@@ -468,6 +469,7 @@ function fit({ track, box, bar }) {
 
 function initFigures(loopNodes) {
   let items = [];
+  let steps = null; // figures that go step by step
   let running = false;
 
   const apply = (it, v) => {
@@ -539,7 +541,9 @@ function initFigures(loopNodes) {
       if (!it.box.offsetHeight) return;
       const { top, bottom } = it.track.getBoundingClientRect();
       it.near = top < screenH * 1.4 && bottom > screenH * -0.4;
-      if (it.track.classList.contains('is-free')) {
+      if (it.api.stops) {
+        steps.update(it);
+      } else if (it.track.classList.contains('is-free')) {
         const r = it.box.getBoundingClientRect();
         it.goal = clamp((screenH * 0.85 - r.top) / Math.max(1, r.height - 40));
       } else it.goal = hold(it.track, it.box, it.bar);
@@ -565,11 +569,16 @@ function initFigures(loopNodes) {
       if (late.length) whenNear(track, () => late.forEach((n) => n.setAttribute('href', n.dataset.src)));
       // research figures sit below the Measure / Build / Test bar
       const it = { track, box, bar: box.classList.contains('paper-figure') ? 128 : 72, api: scene.init(svg), now: 0, goal: 1 };
-      apply(it, reducedMotion ? 1 : 0);
+      if (it.api.stops) {
+        it.goal = 0;
+        if (reducedMotion) it.api.finish();
+        else it.api.step(-1);
+      } else apply(it, reducedMotion ? 1 : 0);
       return it;
     });
     document.documentElement.classList.add('figures-ready');
     if (reducedMotion) {
+      items.forEach((it) => it.track.querySelectorAll('[data-stop]').forEach((b) => b.addEventListener('click', () => it.api.step(+b.dataset.stop))));
       const still = items;
       const refit = () => still.forEach(fit);
       reshaped.push(refit);
@@ -578,8 +587,14 @@ function initFigures(loopNodes) {
       return;
     }
     items.filter((it) => it.api.live).forEach(goLive);
+    steps = initSteps(items.filter((it) => it.api.stops), () => screenH);
     const refit = () => {
-      items.forEach(fit);
+      items.forEach((it) => {
+        fit(it);
+        if (!it.api.stops || !it.box.offsetHeight) return;
+        hold(it.track, it.box, it.bar);
+        steps.place(it);
+      });
       update();
     };
     reshaped.push(refit);

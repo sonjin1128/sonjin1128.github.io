@@ -98,31 +98,38 @@ export const PROFILE = {
   ],
   // ── Research picture: the movement loop, and where each project acts ───
   loopLine: 'Movement is a loop. Neurological injury breaks it.',
-  // the three moments of the picture, in the order they play
+  // the loop itself, in the order it is shown
   loopKey: [
-    { line: 'out', name: 'Command.', text: 'The brain orders: lift the cup. The signal runs down the spinal cord, out through the nerves, and the muscle pulls.' },
-    { line: 'back', name: 'Sense.', text: 'Fingers and muscles report back: it is smooth, it is heavy, it is up. The brain corrects the grip.' },
+    { line: 'out', name: 'Command.', text: 'The brain says lift. The order runs down the spinal cord and out through the nerves, and the muscle pulls.' },
+    { line: 'back', name: 'Feedback.', text: 'Skin and muscles report back: it is smooth, it is heavy, it is up. The brain adjusts the grip.' },
     {
       line: 'reflex',
-      name: 'Stretch reflex.',
+      name: 'Reflex.',
       text: 'A weight drops in and the arm dips. The spinal cord pulls it back up before the brain knows. After a stroke this shortcut can fire too easily: spasticity.',
     },
   ],
+  // then every study at the part of the loop it works on, in the order of the page below. at: scripts/figures-loop.js knows the places
+  loopMapTitle: 'I work on every part of it.',
+  loopMap: [
+    { program: 'measure', name: 'Measure', items: [
+      { at: 'reflex', part: 'Reflex', ask: 'How easily does it fire?', id: 'res-spasticity' },
+      { at: 'muscles', part: 'Muscles', ask: 'Which ones pull together?', id: 'res-directional-emg' },
+    ] },
+    { program: 'build', name: 'Build', items: [
+      { at: 'movement', part: 'Movement', ask: 'Robots for hand and shoulder', id: 'res-exoskeleton' },
+      { at: 'feedback', part: 'Feedback', ask: 'A game to see, hear and feel', id: 'res-vr-rehab' },
+    ] },
+    { program: 'test', name: 'Test', items: [
+      { at: 'cord', part: 'Spinal cord', ask: 'What does low oxygen change?', id: 'res-aih' },
+      { at: 'brain', part: 'Brain', ask: 'Which robot speed moves it?', id: 'res-cortical' },
+    ] },
+  ],
+  // names of the parts in the picture
   bodyLoop: [
-    { at: 'brain', name: 'Brain', acts: [{ verb: 'Test', what: 'cortical response', id: 'res-cortical' }] },
-    {
-      at: 'cord',
-      name: 'Spinal cord',
-      acts: [
-        { verb: 'Measure', what: 'stretch reflex', id: 'res-spasticity' },
-        { verb: 'Test', what: 'reflex before and after', id: 'res-aih' },
-        { verb: '', what: 'intermittent hypoxia', id: 'res-aih' },
-      ],
-    },
-    { at: 'nerve', name: 'Nerve', acts: [{ verb: 'Measure', what: 'signals to muscle', id: 'res-directional-emg' }] },
-    { at: 'muscle', name: 'Muscle', acts: [{ verb: 'Measure', what: 'force control', id: 'res-directional-emg' }] },
-    { at: 'move', name: 'Movement', acts: [{ verb: 'Build', what: 'robots', id: 'res-exoskeleton' }] },
-    { at: 'sense', name: 'Senses', acts: [{ verb: 'Build', what: 'virtual reality', id: 'res-vr-rehab' }] },
+    { at: 'brain', name: 'Brain' },
+    { at: 'cord', name: 'Spinal cord' },
+    { at: 'nerve', name: 'Nerve' },
+    { at: 'muscle', name: 'Muscle' },
   ],
 
   programs: [

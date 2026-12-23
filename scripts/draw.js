@@ -101,6 +101,10 @@ export function player(render) {
       return undefined;
     },
     end,
+    stop() {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    },
   };
 }
 

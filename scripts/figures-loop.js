@@ -2,7 +2,8 @@
  * The movement loop: a person lifts a cup, feels it, and holds it when a
  * weight drops in. The body and what is inside it are pictures drawn from
  * real anatomy (assets/figures/people); the signals are drawn live on top.
- * Scrolling picks one of three moments; each then plays once, in slow motion.
+ * Scrolling goes through four stops: command, feedback and reflex each play
+ * once, in slow motion; then the picture becomes a map of the studies.
  */
 import { BODY } from '../data/bodies.js?v=20261223d';
 import { clamp, seg, lin, lerp, f1, esc, set, show, parts, player, backdrop, pictures, whenNear, lamp } from './draw.js?v=20261223d';
@@ -42,39 +43,48 @@ const hop = (s, n) => {
   return (i + clamp((x - i) * 1.5) ** 1.4) / n;
 };
 const LONG = [3.5, 3, 4]; // seconds of each moment
+/* where each study works on the loop, once the cup is up */
+const SPOTS = [
+  ['reflex', 330, 452],
+  ['muscles', 392, 316],
+  ['movement', 206, 366],
+  ['feedback', 120, 296],
+  ['cord', 552, 330],
+  ['brain', 578, 78],
+];
+const TURN = 2.4; // seconds on each of them while nobody points
+const AMBER = '#ffb84d';
 
 function scene(kind) {
   const wide = kind === 'wide';
-  const label = (n, { x, y, a = 'start', l }) => `<g data-k="n-${n.at}" class="bl-tag">${l ? `<path d="M${l[0]} ${l[1]}L${l[2]} ${l[3]}" class="bl-lead"/><circle cx="${l[0]}" cy="${l[1]}" r="3.500" class="bl-pin"/>` : ''}
-      <text x="${x}" y="${y}" text-anchor="${a}" class="bl-name">${esc(n.name)}</text>${
-        wide
-          ? n.acts
-              .map((c, i) => `<a href="#${c.id}" data-jump="${c.id}"><text x="${x}" y="${y + 29 + i * 26}" text-anchor="${a}" class="bl-act"><tspan class="bl-verb">${esc(c.verb)}</tspan> ${esc(c.what)}</text></a>`)
-              .join('')
-          : ''
-      }</g>`;
+  const label = (n, { x, y, a = 'start', l }) =>
+    `<g data-k="n-${n.at}" class="bl-tag"><path d="M${l[0]} ${l[1]}L${l[2]} ${l[3]}" class="bl-lead"/><circle cx="${l[0]}" cy="${l[1]}" r="3.500" class="bl-pin"/><text x="${x}" y="${y}" text-anchor="${a}" class="bl-name">${esc(n.name)}</text></g>`;
   const AT = wide
     ? {
-        brain: { x: 706, y: 52, l: [584, 72, 694, 48] },
-        cord: { x: 706, y: 132, l: [553, 188, 694, 128] },
-        nerve: { x: 262, y: 168, a: 'middle', l: [424, 292, 300, 206] },
+        brain: { x: 700, y: 66, l: [584, 78, 688, 60] },
+        cord: { x: 700, y: 150, l: [553, 196, 688, 143] },
+        nerve: { x: 262, y: 196, a: 'middle', l: [424, 292, 296, 206] },
         muscle: { x: 330, y: 574, a: 'middle', l: [356, 404, 334, 546] },
-        move: { x: 26, y: 62 },
-        sense: { x: 26, y: 590 },
       }
     : {
         brain: { x: 650, y: 70, l: [588, 76, 642, 62] },
         cord: { x: 786, y: 176, a: 'end', l: [553, 188, 606, 172] },
         nerve: { x: 262, y: 186, a: 'middle', l: [424, 292, 300, 200] },
-        muscle: { x: 330, y: 590, a: 'middle', l: [356, 404, 334, 556] },
+        muscle: { x: 288, y: 558, a: 'middle', l: [354, 406, 306, 524] },
       };
+  const spot = ([at, x, y]) => `<g data-k="s-${at}" data-spot="${at}" class="bl-spot" transform="translate(${x} ${y})"><circle r="${wide ? 26 : 34}" fill="transparent"/><circle r="${wide ? 15 : 21}" class="bl-ring"/><circle r="${wide ? 7 : 10}" class="bl-dot"/></g>`;
   return {
-    body: (nodes) => `${nodes.filter((n) => AT[n.at]).map((n) => label(n, AT[n.at])).join('')}
+    body: (nodes) => `<g data-k="names">${nodes.map((n) => label(n, AT[n.at])).join('')}</g>
       <circle data-k="ball" r="19" fill="url(#lb${kind})"/><radialGradient id="lb${kind}" cx="0.36" cy="0.3" r="0.8"><stop offset="0" stop-color="#e9eef7"/><stop offset="0.4" stop-color="#8796ae"/><stop offset="1" stop-color="#2a3448"/></radialGradient>
-      <text data-k="say" class="bl-say" text-anchor="start"></text>`,
+      <text data-k="say" class="bl-say" text-anchor="start"></text><g data-k="spots">${SPOTS.map(spot).join('')}</g>`,
     init(svg) {
       const k = parts(svg);
-      const keys = [...(svg.parentElement?.querySelectorAll('.loop-key li') || [])];
+      const holder = svg.parentElement; // before the picture gets its own frame
+      const side = holder?.querySelector('.loop-side');
+      const keys = [...(side?.querySelectorAll('.loop-key li') || [])];
+      const dots = [...(side?.querySelectorAll('.loop-dots button') || [])];
+      const now_ = side?.querySelector('.loop-map-now');
+      const links = SPOTS.map(([at]) => side?.querySelector(`[data-at="${at}"]`));
       const motor = new Path2D(L.motor);
       const sensor = new Path2D(L.sensor);
       let art = null; // the pictures
@@ -226,6 +236,106 @@ function scene(kind) {
           say(words[0], ...spots[words[1]]);
         },
       ];
+      /** The map: one study's part of the loop at work, u seconds in */
+      const work = {
+        reflex: (u) => {
+          const v = u % 1.9;
+          const flash = Math.sin(Math.PI * lin(v, 0.42, 0.72));
+          now = LAST - 1.5 * Math.sin(Math.PI * lin(v, 0.95, 1.4));
+          return {
+            glow: { muscle: 0.25 + 0.75 * Math.sin(Math.PI * lin(v, 0.9, 1.6)), hue: LIT.reflex },
+            on: [['up', lin(v, 0, 0.5), LIT.reflex, { wire: 0.9, size: 1.1 }], ['down', lin(v, 0.55, 1), LIT.reflex, { wire: 0.9, size: 1.1 }]],
+            spots: [[...cordAt, 56, LIT.reflex, flash], [...cordAt, 18, HOT, flash]],
+          };
+        },
+        muscles: (u) => {
+          const [a, b, c] = [0, 2.1, 4.2].map((h) => 0.5 + 0.5 * Math.sin(u * 5 + h));
+          return { glow: { muscle: 0.35 + 0.6 * a, hue: AMBER }, on: [], spots: [[424, 262, 46, AMBER, 0.25 + 0.6 * b], [452, 300, 40, AMBER, 0.2 + 0.55 * c], [300, 440, 34, AMBER, 0.2 + 0.5 * b]] };
+        },
+        movement: (u) => {
+          now = LAST - 8 * (1 - Math.cos((u / TURN) * 2 * Math.PI)) * 0.5;
+          return { glow: { muscle: 0.5 }, on: [['bi', 1, LIT.out, { wire: 0.55 }]] };
+        },
+        feedback: (u) => ({
+          glow: { sensor: 0.35 + 0.55 * seg(u, 1.1, 1.6) },
+          tips: 0.9,
+          on: [0, 0.6, 1.2].flatMap((t, i) => ['index', 'thumb', 'middle'].map((n, j) => [n, lin((u + 1.8 - t) % 1.8, j * 0.05, 1.4 + j * 0.05), LIT.back, { wire: i ? 0 : 0.75, size: j ? 0.7 : 1 }])),
+        }),
+        cord: (u) => ({
+          on: [],
+          glow: {},
+          spots: Array.from({ length: 9 }, (_, i) => [552 - i * 0.4, 196 + i * 34, 34, AMBER, 0.2 + 0.7 * (0.5 + 0.5 * Math.sin(u * 5.2 - i * 0.8)) ** 2]),
+        }),
+        brain: (u) => ({ on: [], glow: { motor: 0.35 + 0.6 * (0.5 + 0.5 * Math.sin(u * 5)), sensor: 0.35 + 0.6 * (0.5 + 0.5 * Math.sin(u * 5 - 1)) } }),
+      };
+      let focus = -1; // the study in front
+      let hand = -1; // the one somebody points at
+      let shown = false;
+      let raf = 0;
+      const front = (i) => {
+        if (i === focus) return;
+        focus = i;
+        SPOTS.forEach(([at], j) => k[`s-${at}`].classList.toggle('is-on', j === i));
+        links.forEach((a, j) => a?.classList.toggle('is-on', j === i));
+        // phones have room for one question at a time
+        if (now_) now_.textContent = i < 0 ? 'Tap a point to see the study.' : links[i].querySelector('.loop-map-ask').textContent;
+      };
+      const rest = () => {
+        front(-1);
+        now = LAST;
+        carry();
+        S = { glow: { motor: 0.25, sensor: 0.25, muscle: 0.3 }, on: [['bi', 1, LIT.out, { wire: 0.4 }], ['index', 1, LIT.back, { wire: 0.3 }]] };
+        again();
+      };
+      // the points on the hand go where the hand goes
+      const carry = () => {
+        const a = Math.min(LAST, Math.floor(now));
+        const tip = (f) => f.index[f.index.length - 1];
+        const [p, q, o] = [tip(FR[a]), tip(FR[Math.min(LAST, a + 1)]), tip(FR[LAST])];
+        const by = [0, 1].map((i) => lerp(p[i], q[i], now - a) - o[i]);
+        SPOTS.forEach(([at, x, y]) => {
+          const m = { movement: 0.8, feedback: 1 }[at];
+          if (m) set(k[`s-${at}`], { transform: `translate(${f1(x + by[0] * m)} ${f1(y + by[1] * m)})` });
+        });
+      };
+      let began = 0;
+      const tour = (ms) => {
+        raf = 0;
+        if (step !== 3 || !shown) return;
+        began = began || ms;
+        const t = (ms - began) / 1000;
+        const i = hand >= 0 ? hand : Math.floor(t / TURN);
+        if (i >= SPOTS.length) return void rest(); // once round, then quiet
+        front(i);
+        now = LAST;
+        S = work[SPOTS[i][0]](hand >= 0 ? t : t % TURN);
+        carry();
+        again();
+        raf = requestAnimationFrame(tour);
+      };
+      const run = () => {
+        if (!raf && step === 3 && shown) raf = requestAnimationFrame(tour);
+      };
+      const point = (i) => {
+        hand = i;
+        began = 0;
+        if (i < 0 && step === 3) rest();
+        else run();
+      };
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      [...links, ...SPOTS.map(([at]) => k[`s-${at}`])].forEach((el, i) => {
+        if (!el || calm) return;
+        const j = i % SPOTS.length;
+        ['pointerenter', 'focus'].forEach((n) => el.addEventListener(n, () => point(j)));
+        ['pointerleave', 'blur'].forEach((n) => el.addEventListener(n, () => hand === j && point(-1)));
+      });
+      SPOTS.forEach(([at], i) => k[`s-${at}`].addEventListener('click', () => links[i]?.click()));
+      if (!calm && 'IntersectionObserver' in window)
+        new IntersectionObserver(([e]) => {
+          shown = e.isIntersecting;
+          run();
+        }).observe(svg);
+
       function render(s) {
         if (step < 0) {
           now = 0;
@@ -249,16 +359,38 @@ function scene(kind) {
       );
       render(0);
       return {
-        scroll(p) {
-          const next = p <= 0.004 ? -1 : Math.min(2, Math.floor(p * 3 * 0.9999));
+        stops: 4,
+        finish() {
+          this.step(3);
+        },
+        dwell: (n) => [1.9, 1.6, 2.6, 0.8][n], // seconds before the next one may begin
+        step(next) {
           if (next === step) return;
           step = next;
+          dots.forEach((b, i) => b.classList.toggle('is-on', i === Math.max(0, step)));
           keys.forEach((li, i) => {
             li.classList.toggle('is-on', i === Math.max(0, step));
             li.classList.toggle('is-past', i < step);
           });
-          if (step < 0) clip.end(0);
-          else clip.play(LONG[step]);
+          const map = step === 3;
+          holder?.classList.toggle('is-map', map);
+          side?.querySelector('.loop-map').toggleAttribute('inert', !map);
+          side?.querySelector('.loop-key').toggleAttribute('inert', map);
+          show(k.names, map ? 0 : 1);
+          show(k.spots, map ? 1 : 0);
+          k.spots.style.pointerEvents = map ? 'auto' : 'none';
+          if (map) {
+            clip.stop();
+            show(k.ball, 0);
+            say('');
+            [hand, began] = [-1, 0];
+            if (calm) rest();
+            else run();
+          } else {
+            front(-1);
+            if (step < 0) clip.end(0);
+            else clip.play(LONG[step]);
+          }
         },
       };
     },

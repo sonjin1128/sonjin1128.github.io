@@ -1,0 +1,201 @@
+/**
+ * Stepped figures: one push of the scroll, one step.
+ *
+ * The figure waits in its place over a long stretch of empty page. A push (a
+ * flick, a turn of the wheel, a key) shows the next step, however far it
+ * carries, and a step plays to its end before the next one begins. Between two
+ * pushes the page is put back to the start of the empty stretch, which nobody
+ * can see. After the last step the next push leads on. Nothing is ever blocked:
+ * one long scroll passes through, and every step can be pressed as well.
+ */
+const NARROW = 680;
+const quick = { passive: true };
+
+export function initSteps(items, screen) {
+  if (!items.length) return { place() {}, update() {} };
+  let way = 1; // the last push: 1 down, -1 up
+  let finger = false; // a finger is on the screen
+  let pushed = false; // the page moves because somebody pushed it
+  let resting = 0;
+
+  items.forEach((it) => {
+    it.last = it.api.stops - 1;
+    it.step = it.want = -1;
+    it.wait = 0;
+    it.track.querySelectorAll('[data-stop]').forEach((b) => b.addEventListener('click', () => press(it, +b.dataset.stop)));
+  });
+
+  const into = (it) => it.top - it.track.getBoundingClientRect().top; // px since the figure came to its place
+  const free = (it) => it.track.classList.contains('is-free');
+  const held = () =>
+    items.find((it) => {
+      if (!it.box.offsetHeight || free(it) || it.top === undefined) return false;
+      const p = into(it);
+      return p >= -12 && p <= it.pin + 12;
+    });
+
+  function show(it, n) {
+    clearTimeout(it.wait);
+    it.wait = 0;
+    it.step = n;
+    it.track.dataset.step = n;
+    it.api.step(n);
+    if (n < 0) return;
+    it.wait = setTimeout(() => {
+      it.wait = 0;
+      if (n < it.last) return void next(it);
+      it.done = true;
+      soon();
+    }, it.api.dwell(n) * 1000);
+  }
+  function next(it) {
+    if (!it.wait && it.step < it.want) show(it, it.step + 1);
+  }
+  function ask(it, n) {
+    it.want = Math.min(it.last, Math.max(it.want, n));
+    next(it);
+  }
+  function press(it, n) {
+    it.want = n;
+    show(it, n);
+  }
+
+  function push(d, it) {
+    way = d;
+    pushed = true;
+    // while a step plays, one more can wait its turn
+    if (d > 0 && it && it.step >= 0 && !it.done) ask(it, Math.min(it.want, it.step) + 1);
+  }
+
+  /** Put the page where the next push has all the room, or where it leads on */
+  function rewind(it) {
+    if (!it) return;
+    const p = into(it);
+    const [low, high] = [it.top, it.top + it.room];
+    if (p < low - 1 || p > high + 1) return; // the neighbours are in view
+    const goal = way > 0 && it.done ? high : low;
+    if (Math.abs(goal - p) > 2) window.scrollBy({ top: goal - p, behavior: 'instant' });
+  }
+  function settle() {
+    if (finger) return;
+    pushed = false;
+    rewind(held());
+  }
+  function soon() {
+    clearTimeout(resting);
+    resting = setTimeout(settle, 150);
+  }
+
+  // a finger
+  let y0 = 0;
+  let from = null;
+  let counted = false;
+  window.addEventListener(
+    'touchstart',
+    (e) => {
+      finger = true;
+      counted = e.touches.length > 1;
+      y0 = e.touches[0].clientY;
+      from = held();
+      rewind(from);
+      clearTimeout(resting);
+    },
+    quick
+  );
+  window.addEventListener(
+    'touchmove',
+    (e) => {
+      if (counted) return;
+      const d = y0 - e.touches[0].clientY;
+      if (Math.abs(d) < 14) return;
+      counted = true;
+      push(Math.sign(d), from);
+    },
+    quick
+  );
+  ['touchend', 'touchcancel'].forEach((n) =>
+    window.addEventListener(
+      n,
+      (e) => {
+        finger = e.touches.length > 0;
+        soon();
+      },
+      quick
+    )
+  );
+
+  // a wheel or a trackpad: one swipe is a long run of events that fades out
+  let last = 0;
+  let turn = 0;
+  let mean = 0;
+  window.addEventListener(
+    'wheel',
+    (e) => {
+      const size = Math.abs(e.deltaY) * (e.deltaMode ? 33 : 1);
+      if (!size || e.ctrlKey) return;
+      const t = performance.now();
+      const d = Math.sign(e.deltaY);
+      const gap = t - last > 180;
+      const again = t - turn > 320 && size > 24 && size > mean * 1.9; // a new swipe inside the old one
+      const still = t - turn > 1100 && size > 40; // a wheel that keeps turning
+      last = t;
+      mean = gap ? size : mean * 0.7 + size * 0.3;
+      pushed = true;
+      if (!gap && !again && !still && d === way) return;
+      turn = t;
+      const it = held();
+      push(d, it);
+      if (it && d > 0) rewind(it);
+    },
+    quick
+  );
+
+  // the keys that scroll
+  window.addEventListener('keydown', (e) => {
+    const d = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, ' ': e.shiftKey ? -1 : 1 }[e.key];
+    if (!d || e.target.closest?.('button, a, input, summary')) return;
+    const t = performance.now();
+    if (e.repeat && t - turn < 900) return;
+    turn = t;
+    push(d, held());
+  });
+
+  window.addEventListener('scroll', soon, quick);
+
+  return {
+    /** The figure has its size and place: lay out the empty stretch */
+    place(it) {
+      it.top = +it.track.dataset.top || 0;
+      it.room = Math.round(screen() * (window.innerWidth <= NARROW ? 4 : 1.8));
+      it.pin = it.room + Math.max(0, screen() - it.box.offsetHeight);
+      it.track.style.setProperty('--pin', `${it.pin}px`);
+    },
+    update(it) {
+      if (free(it)) {
+        // no room to hold it, such as a phone on its side: the steps follow the scroll
+        const r = it.box.getBoundingClientRect();
+        const share = Math.min(1, Math.max(0, (screen() * 0.85 - r.top) / Math.max(1, r.height - 40)));
+        const n = Math.min(it.last, Math.floor(share * (it.last + 2)) - 1);
+        if (n > it.want) ask(it, n);
+        return;
+      }
+      const p = into(it);
+      if (p > it.pin + it.box.offsetHeight * 0.6) {
+        // scrolled past
+        if (it.done) return;
+        clearTimeout(it.wait);
+        it.wait = 0;
+        it.step = it.want = it.last;
+        it.done = true;
+        it.api.finish();
+      } else if (p > screen() * -0.18) {
+        if (it.step < 0) ask(it, 0);
+        // the page moves without a push, such as a dragged scroll bar
+        else if (!pushed && !finger && !it.done && p > it.top) ask(it, Math.floor(((p - it.top) / it.room) * (it.last + 1)));
+      } else if (p < screen() * -1.5 && it.step >= 0 && !it.done) {
+        it.want = -1;
+        show(it, -1);
+      }
+    },
+  };
+}
