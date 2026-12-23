@@ -100,10 +100,14 @@ function initSignal() {
   box.append(beam);
   root.classList.add('is-opening');
   root.classList.remove('will-open');
-  const RUN = 1.15; // seconds from the first letter to the last
-  const END = RUN + 1.1;
+  const small = window.matchMedia('(max-width: 680px)').matches;
+  const RUN = small ? 2.5 : 1.35; // seconds from the first letter to the last
+  const END = RUN + (small ? 1.7 : 1.1);
+  const [tall, calm, wave] = small ? [2.1, 4.4, 8.5] : [1.25, 7.5, 13]; // height of the spikes, and how they settle
 
-  fontsReady().then(() => {
+  // a phone is still putting the page together: wait for that, then for the eye
+  const settled = small ? Promise.race([new Promise((r) => (document.readyState === 'complete' ? r() : window.addEventListener('load', r, { once: true }))), new Promise((r) => setTimeout(r, 2500))]).then(() => new Promise((r) => setTimeout(r, 350))) : Promise.resolve();
+  Promise.all([fontsReady(), settled]).then(() => {
     const frame = box.getBoundingClientRect();
     const em = parseFloat(getComputedStyle(title).fontSize);
     // lines of the headline as the screen shows them
@@ -131,8 +135,8 @@ function initSignal() {
           b.style.opacity = 0;
           return;
         }
-        const spike = 0.35 + 1.25 * Math.abs(Math.sin(i * 2.39 + t * 21)); // the height of this spike
-        const q = u < 0.03 ? 0 : 1 - Math.exp(-7.5 * (u - 0.03)) * Math.cos(13 * (u - 0.03));
+        const spike = 0.35 + tall * Math.abs(Math.sin(i * 2.39 + t * (small ? 15 : 21))); // the height of this spike
+        const q = u < 0.03 ? 0 : 1 - Math.exp(-calm * (u - 0.03)) * Math.cos(wave * (u - 0.03));
         b.style.opacity = 1;
         b.style.transform = q > 0.999 && u > 0.8 ? '' : `scale(${(0.1 + 0.9 * q).toFixed(3)}, ${(spike + (1 - spike) * clamp(q, 0, 1.1)).toFixed(3)})`;
         b.classList.toggle('is-spike', q < 0.35);
@@ -760,149 +764,95 @@ function initVisionLetters() {
   start();
 }
 
-/* ── 8. Rail: the page as a muscle recording down the left margin ───────── */
+/* ── 8. Rail: a dot for every part of the page; the part being read is a pill
+      that fills up. Under the pointer it opens like a dock. ────────────── */
 function initRail() {
+  const PARTS = [
+    ['top', 'Top'],
+    ['about', 'Philosophy'],
+    ['gaps', 'Gaps'],
+    ['research', 'Research'],
+    ['prog-measure', 'Measure', true],
+    ['prog-build', 'Build', true],
+    ['prog-test', 'Test', true],
+    ['journey', 'Journey'],
+    ['vision', 'Vision'],
+    ['publications', 'Publications'],
+    ['support', 'Projects'],
+    ['contact', 'Contact'],
+  ].filter(([id]) => document.getElementById(id));
   const rail = document.createElement('div');
   rail.className = 'rail';
-  rail.setAttribute('aria-hidden', 'true');
-  rail.innerHTML = '<canvas></canvas><p class="rail-here"><b></b><span></span></p><span class="rail-name"></span>';
+  rail.setAttribute('aria-hidden', 'true'); // the menu above says the same to a screen reader
+  rail.innerHTML = PARTS.map(([, name, sub]) => `<button type="button" tabindex="-1" class="rail-stop${sub ? ' is-sub' : ''}"><i class="rail-mark"></i><span class="rail-name">${name}</span></button>`).join('');
   document.body.append(rail);
-  const [canvas, here, name] = ['canvas', '.rail-here', '.rail-name'].map((q) => rail.querySelector(q));
-  const pen = canvas.getContext('2d');
-  const PARTS = [
-    ['top', 'Top', 0.75],
-    ['about', 'Philosophy', 0.8],
-    ['gaps', 'Gaps', 0.7],
-    ['research', 'Research', 1],
-    ['prog-measure', 'Measure', 0.85],
-    ['prog-build', 'Build', 0.95],
-    ['prog-test', 'Test', 0.85],
-    ['journey', 'Journey', 0.75],
-    ['vision', 'Vision', 0.8],
-    ['publications', 'Publications', 0.95],
-    ['support', 'Projects', 0.7],
-    ['contact', 'Contact', 0.85],
-  ].filter(([id]) => document.getElementById(id));
+  const stops = [...rail.children];
   const darks = ['contact', 'vision-panel'].map((id) => document.getElementById(id)).filter(Boolean);
-  const STEP = 1.6; // px between two samples of the recording
-  let [wide, high, long, ratio] = [0, 0, 0, 1];
   let marks = [];
-  let wave = []; // the recording itself, -1 … 1
-  let [shown, energy, raf, was] = [-1, 0, 0, 0];
-
+  let long = 0;
+  let now = -1;
   function measure() {
-    [wide, high] = [rail.offsetWidth, rail.offsetHeight];
-    if (!high) return;
-    ratio = Math.min(2, window.devicePixelRatio || 1);
-    [canvas.width, canvas.height] = [wide * ratio, high * ratio];
     long = document.documentElement.scrollHeight - window.innerHeight;
-    marks = PARTS.map(([id]) => (id === 'top' ? 0 : clamp((pageTop(document.getElementById(id)) - 80) / Math.max(1, long))));
-    // a quiet hum, and a burst of spikes at the start of every part
-    let seed = 7;
-    const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    wave = Array.from({ length: Math.ceil(high / STEP) + 1 }, (_, i) => {
-      const y = i * STEP;
-      const burst = marks.reduce((most, v, n) => {
-        const d = y - (6 + v * (high - 12)) - 5;
-        return Math.max(most, PARTS[n][2] * Math.exp(-((d / (d < 0 ? 5 : 11)) ** 2)));
-      }, 0);
-      return (i % 2 ? 1 : -1) * (0.05 + 0.07 * rand() + burst * (0.35 + 0.65 * rand()));
+    marks = PARTS.map(([id]) => (id === 'top' ? 0 : Math.min(long, pageTop(document.getElementById(id)) - 80)));
+    now = -1;
+  }
+  const goTo = (i, behavior) => window.scrollTo({ top: marks[i] + (i ? 1 : 0), behavior });
+  const nearest = (y) =>
+    stops.reduce((best, s, i) => {
+      const r = s.getBoundingClientRect();
+      const d = Math.abs(r.top + r.height / 2 - y);
+      return d < best[0] ? [d, i] : best;
+    }, [Infinity, 0])[1];
+  // the dock: what is under the pointer swells, its neighbours a little
+  const swell = (y) => {
+    const near = nearest(y);
+    stops.forEach((s, i) => {
+      const r = s.getBoundingClientRect();
+      const d = (r.top + r.height / 2 - y) / 30;
+      s.style.setProperty('--mag', reducedMotion ? 0 : Math.exp(-d * d).toFixed(3));
+      s.classList.toggle('is-near', i === near);
     });
-    shown = -1;
-  }
-  const placeOf = (p) => 6 + p * (high - 12);
-  function draw(p) {
-    const mid = wide / 2;
-    const amp = Math.min(24, wide / 2 - 4);
-    const at = placeOf(p);
-    const top = rail.getBoundingClientRect().top;
-    const dark = darks.map((d) => d.getBoundingClientRect()).filter((r) => r.left < mid && r.width);
-    const isDark = (y) => dark.some((r) => y + top > r.top && y + top < r.bottom);
-    pen.setTransform(ratio, 0, 0, ratio, 0, 0);
-    pen.clearRect(0, 0, wide, high);
-    pen.lineJoin = 'round';
-    pen.lineWidth = 1.5;
-    const x = (i) => {
-      const near = Math.exp(-(((i * STEP - at) / 16) ** 2)) * energy; // scrolling makes the muscle fire here
-      return mid + amp * clamp(wave[i] + (i % 2 ? 1 : -1) * near * (0.45 + 0.55 * Math.abs(Math.sin(i * 2.3 + was * 0.05))), -1, 1);
-    };
-    // one stroke for every run of the same colour
-    let tone = '';
-    wave.forEach((_, i) => {
-      const y = i * STEP;
-      const next = y <= at ? (isDark(y) ? '#7fb0f5' : '#1f5fbf') : isDark(y) ? '#4d5b72' : '#b4bdcb';
-      if (next === tone) return pen.lineTo(x(i), y);
-      if (tone) {
-        pen.lineTo(x(i), y);
-        pen.stroke();
-      }
-      tone = next;
-      pen.strokeStyle = next;
-      pen.beginPath();
-      pen.moveTo(x(i), y);
-      return undefined;
-    });
-    pen.stroke();
-    const night = isDark(at);
-    pen.beginPath();
-    pen.arc(mid, at, 9.5, 0, 7);
-    pen.fillStyle = night ? '#0f1524' : '#fff';
-    pen.fill();
-    pen.beginPath();
-    pen.arc(mid, at, 6 + 1.5 * Math.min(1, energy), 0, 7);
-    pen.fillStyle = night ? '#7fb0f5' : '#1f5fbf';
-    pen.fill();
-    rail.classList.toggle('on-dark', night);
-    const n = marks.reduce((k, v, i) => (v <= p + 0.002 ? i : k), 0);
-    const left = Math.round((1 - p) * 100);
-    here.firstElementChild.textContent = PARTS[n][1];
-    here.lastElementChild.textContent = left ? `${left}% left` : 'The end';
-    here.style.transform = `translateY(calc(${at.toFixed(1)}px - 50%))`;
-  }
-  function calmDown() {
-    energy *= 0.9;
-    if (energy < 0.02) energy = 0;
-    draw(shown);
-    raf = energy ? requestAnimationFrame(calmDown) : 0;
-  }
-
-  const nearest = (y) => marks.reduce((k, v, i) => (Math.abs(placeOf(v) - y) < Math.abs(placeOf(marks[k]) - y) ? i : k), 0);
-  const localY = (e) => e.clientY - rail.getBoundingClientRect().top;
-  let held = false;
-  const goTo = (y, behavior) => {
-    const n = nearest(y);
-    const p = !held && Math.abs(placeOf(marks[n]) - y) < 14 ? marks[n] : clamp((y - 6) / (high - 12));
-    window.scrollTo({ top: p * long, behavior });
   };
-  const point = (e) => {
-    const n = nearest(localY(e));
-    name.textContent = PARTS[n][1];
-    name.style.transform = `translateY(calc(${placeOf(marks[n]).toFixed(1)}px - 50%))`;
-    rail.classList.add('is-over');
-  };
-  rail.addEventListener('pointerdown', (e) => {
-    rail.setPointerCapture(e.pointerId);
-    goTo(localY(e), reducedMotion ? 'instant' : 'smooth');
-    held = true;
-  });
+  let held = -1;
+  rail.addEventListener('pointerenter', () => rail.classList.add('is-over'));
   rail.addEventListener('pointermove', (e) => {
-    point(e);
-    if (held && e.buttons) goTo(localY(e), 'instant');
+    swell(e.clientY);
+    const n = nearest(e.clientY);
+    if (held >= 0 && e.buttons && n !== held) goTo((held = n), reducedMotion ? 'instant' : 'smooth');
   });
-  ['pointerup', 'pointercancel'].forEach((n) => rail.addEventListener(n, () => (held = false)));
-  rail.addEventListener('pointerleave', () => rail.classList.remove('is-over'));
-
+  rail.addEventListener('pointerdown', (e) => {
+    held = nearest(e.clientY);
+    goTo(held, reducedMotion ? 'instant' : 'smooth');
+  });
+  ['pointerup', 'pointercancel'].forEach((n) => window.addEventListener(n, () => (held = -1)));
+  rail.addEventListener('pointerleave', () => {
+    rail.classList.remove('is-over');
+    stops.forEach((s) => {
+      s.style.setProperty('--mag', 0);
+      s.classList.remove('is-near');
+    });
+  });
   reshaped.push(measure);
   return function update() {
     if (!rail.offsetHeight) return;
-    if (long !== document.documentElement.scrollHeight - window.innerHeight || high !== rail.offsetHeight || wide !== rail.offsetWidth) measure();
-    const p = clamp(window.scrollY / Math.max(1, long));
-    if (p === shown) return;
-    if (!reducedMotion && shown >= 0) energy = Math.min(1, energy + Math.abs(window.scrollY - was) / 900);
-    was = window.scrollY;
-    shown = p;
-    draw(p);
-    if (energy && !raf) raf = requestAnimationFrame(calmDown);
+    if (long !== document.documentElement.scrollHeight - window.innerHeight) measure();
+    const y = window.scrollY;
+    const n = marks.reduce((k, m, i) => (m <= y + 2 ? i : k), 0);
+    const end = n + 1 < marks.length ? marks[n + 1] : long;
+    stops[n].style.setProperty('--read', end > marks[n] ? clamp((y - marks[n]) / (end - marks[n])).toFixed(3) : 1);
+    if (n !== now) {
+      now = n;
+      stops.forEach((s, i) => {
+        s.classList.toggle('is-now', i === n);
+        s.classList.toggle('is-read', i < n);
+        if (i !== n) s.style.setProperty('--read', 0);
+      });
+    }
+    const [x, night] = [rail.getBoundingClientRect(), darks.map((d) => d.getBoundingClientRect())];
+    stops.forEach((s, i) => {
+      const mid = x.top + ((i + 0.5) / stops.length) * x.height;
+      s.classList.toggle('on-dark', night.some((r) => r.left < x.left + 18 && r.width && mid > r.top && mid < r.bottom));
+    });
   };
 }
 

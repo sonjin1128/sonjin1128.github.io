@@ -57,7 +57,7 @@ function boot() {
     patent: PROFILE.publications.filter((p) => p.type === 'patent').length,
   };
 
-  document.getElementById('hero-meta-left').textContent = `${PROFILE.role} · ${PROFILE.affiliation} · Chicago`;
+  document.getElementById('hero-meta-left').textContent = `${PROFILE.role}, ${PROFILE.affiliation}, Chicago`;
   document.getElementById('hero-title').innerHTML = `${escapeHtml(
     PROFILE.heroHeadline.line1
   )} <br />${escapeHtml(PROFILE.heroHeadline.line2Prefix)}<span class="hero-title-accent">${escapeHtml(
@@ -355,33 +355,59 @@ function boot() {
 
   // Email: tap to reveal the address with a Copy button; tap elsewhere to close
   const emailWidgets = [...document.querySelectorAll('.email-reveal')];
-  /** Lets the pill grow or shrink from the width it has to the width it needs */
-  function resizeEmail(w, change) {
-    const from = w.offsetWidth;
-    w.style.width = '';
-    change();
-    const to = w.offsetWidth;
-    if (reducedMotion || from === to) return;
-    w.style.transition = 'none';
-    w.style.width = `${from}px`;
-    w.getBoundingClientRect();
-    w.style.transition = '';
-    w.style.width = `${to}px`;
+  /** The pill grows out of its own place and back into it, over whatever stands beside it: nothing else moves */
+  function openEmail(w) {
+    const box = w.firstElementChild;
+    const row = w.closest('[data-email-row]') || w.parentElement;
+    const [slot, room] = [w.getBoundingClientRect(), row.getBoundingClientRect()];
+    w.style.width = `${slot.width}px`;
+    box.style.width = `${slot.width}px`;
+    w.classList.add('is-open');
+    const fits = Math.ceil(w.querySelector('.email-panel').scrollWidth) + 8;
+    const need = fits > room.width * 0.8 ? room.width : fits; // nearly the whole row: take all of it
+    const shift = Math.min(0, room.right - slot.left - need); // no room on the right: grow to the left as well
+    box.getBoundingClientRect();
+    box.style.width = `${need}px`;
+    box.style.marginLeft = `${shift}px`;
+    const [from, to] = [slot.left + shift, slot.left + shift + need];
+    [...row.children].flatMap((c) => (c.children.length && c !== w ? [...c.children] : [c])).forEach((c) => {
+      const r = c.getBoundingClientRect();
+      const under = !c.contains(w) && !w.contains(c) && r.right > from && r.left < to && r.bottom > slot.top && r.top < slot.bottom;
+      if (!under) return;
+      c.classList.add('is-under');
+      c.setAttribute('inert', '');
+    });
   }
   function closeEmail(w) {
     if (!w.classList.contains('is-open')) return;
-    resizeEmail(w, () => w.classList.remove('is-open'));
+    const box = w.firstElementChild;
+    w.classList.remove('is-open');
+    box.style.width = w.style.width;
+    box.style.marginLeft = '0px';
+    (w.closest('[data-email-row]') || w.parentElement).querySelectorAll('.is-under').forEach((c) => {
+      c.classList.remove('is-under');
+      c.removeAttribute('inert');
+    });
     w.querySelector('.email-label').setAttribute('aria-expanded', 'false');
     w.querySelector('.email-panel').setAttribute('inert', '');
+    if (reducedMotion) settle(w);
   }
+  /** closed and at rest: back to sizes that follow the page */
+  const settle = (w) => !w.classList.contains('is-open') && [w, w.firstElementChild].forEach((n) => n.removeAttribute('style'));
+  let wide = window.innerWidth;
+  window.addEventListener('resize', () => {
+    if (wide === window.innerWidth) return; // a phone's address bar coming and going
+    wide = window.innerWidth;
+    emailWidgets.forEach((w) => (closeEmail(w), settle(w)));
+  });
   emailWidgets.forEach((w) => {
     const label = w.querySelector('.email-label');
     const panel = w.querySelector('.email-panel');
     const copy = w.querySelector('.email-copy');
-    w.addEventListener('transitionend', (e) => e.target === w && e.propertyName === 'width' && (w.style.width = ''));
+    w.firstElementChild.addEventListener('transitionend', (e) => e.propertyName === 'width' && settle(w));
     label.addEventListener('click', () => {
       emailWidgets.forEach((o) => o !== w && closeEmail(o));
-      resizeEmail(w, () => w.classList.add('is-open'));
+      openEmail(w);
       label.setAttribute('aria-expanded', 'true');
       panel.removeAttribute('inert');
       copy.focus({ preventScroll: true });
