@@ -7,7 +7,7 @@ export const FIG_INFO = {
   'res-spasticity': [
     {
       scene: 'tap',
-      box: [560, 644],
+      box: [560, 664],
       pin: 190,
       label:
         'A seated person with the right forearm in a cast. A linear motor on a stage presses its thin tip on the biceps tendon in the elbow crease, at 0, 4, 8, 12, 16 and 20 millimeters, and taps at each depth. A stretch signal travels from the muscle up to the spinal cord every time. Up to 12 millimeters nothing comes back. At 16 and 20 millimeters the spinal cord answers, the biceps contracts and pushes the tip back, and a burst appears in the EMG, the electrical signal of the muscle.',
@@ -33,7 +33,7 @@ export const FIG_INFO = {
   'res-directional-emg': [
     {
       scene: 'direction',
-      box: [480, 476],
+      box: [480, 492],
       pin: 120,
       label:
         'A person seen from the front, pushing a fist toward the viewer in eight directions. Mean angular error in eight stroke survivors: inward 8.8 degrees, 45 degrees 7.6, up 17.8, 135 degrees 24.5, outward 46.6, 225 degrees 21.8, down 24.3, 315 degrees 11.8.',

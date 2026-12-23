@@ -235,7 +235,6 @@ button {
   padding: 72px 0 64px;
 }
 
-
 .hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 260px;
@@ -292,28 +291,6 @@ button {
   transform: translateY(-1px);
 }
 
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 16px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
-  color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
-}
-
-.btn-secondary:hover {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--bg);
-}
-
 /* Portrait Identity Frame */
 .hero-portrait-card {
   border: 1px solid var(--line);
@@ -329,7 +306,6 @@ button {
   border-radius: 9px;
   display: block;
 }
-
 
 /* Textbook Spec Strip */
 
@@ -368,11 +344,6 @@ button {
 }
 
 /* ── Story / Research Profile (Light Phone Scroll Fill) ─────────────────────── */
-
-.story-line {
-  color: var(--ink-faint);
-  transition: color 0.45s var(--ease-out);
-}
 
 /* ── Research Spec Modules (Analogue Pocket Style) ──────────────────────────── */
 
@@ -829,9 +800,7 @@ button {
   html {
     scroll-behavior: auto;
   }
-  .story-line {
-    color: var(--ink);
-  }
+
 }
 
 /* ============================================================================
@@ -845,7 +814,6 @@ button {
 /* Normal-case sans text instead of uppercase mono labels */
 .brand-mark,
 .btn-primary,
-.btn-secondary,
 .module-inst,
 .module-specs dt,
 .filter-btn,
@@ -879,10 +847,6 @@ button {
   font-size: 15px;
   padding: 11px 22px;
 }
-.btn-secondary {
-  font-size: 15px;
-  padding: 10px 18px;
-}
 
 /* Section headers: just the title */
 .section-header {
@@ -890,9 +854,6 @@ button {
 }
 
 /* Research statement: fully readable from the start */
-.story-line{
-  color: var(--ink);
-}
 
 /* Small labels at reading size */
 .module-inst {
@@ -1168,24 +1129,8 @@ article[id] {
 .odo-instant .odo-col {
   transition: none;
 }
-#spec-pub-count {
-  font-variant-numeric: tabular-nums;
-}
 
 /* ── Statement lines: masked reveal ────────────────────────────────────── */
-.story-line.will-reveal {
-  overflow: hidden;
-  padding-bottom: 0.08em;
-}
-.story-line.will-reveal .line-inner {
-  display: block;
-  transform: translateY(105%);
-  transition: transform 0.8s var(--ease-out);
-  transition-delay: inherit;
-}
-.story-line.will-reveal.is-in .line-inner {
-  transform: none;
-}
 
 /* ── Research story ────────────────────────────────────────────────────── */
 .story {
@@ -1370,26 +1315,6 @@ article[id] {
 }
 
 /* ── CV timeline ───────────────────────────────────────────────────────── */
-#cv .cv-row {
-  position: relative;
-}
-#cv .cv-row::before {
-  content: '';
-  position: absolute;
-  left: -24px;
-  top: 19px;
-  z-index: 1;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--bg);
-  border: 2px solid var(--line-strong);
-  transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.3s var(--ease-out);
-}
-#cv .cv-row.is-passed::before {
-  background: var(--accent-ink);
-  border-color: var(--accent-ink);
-}
 
 /* ── Phone: action bar, origin-aware menu, icon crossfade ─────────────── */
 .nav-icons {
@@ -1618,11 +1543,6 @@ body {
 .hero-portrait-img {
   border-radius: 20px;
 }
-.section-lead {
-  margin: -20px 0 40px;
-  font-size: 19px;
-  color: var(--ink-secondary);
-}
 
 /* Philosophy */
 .philo-list {
@@ -1638,9 +1558,7 @@ body {
   line-height: 1.12;
   color: var(--ink);
 }
-.philo-item:nth-child(3) .line-inner {
-  color: var(--accent);
-}
+
 .identity {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2061,9 +1979,6 @@ body {
 }
 
 /* Philosophy: reveal sooner and faster */
-.story-line.will-reveal .line-inner {
-  transition-duration: 0.55s;
-}
 
 /* Gaps → programs */
 
@@ -2216,7 +2131,6 @@ body {
   border-radius: calc(40px * (1 - var(--vp, 1)));
   transform: scale(calc(0.84 + 0.16 * var(--vp, 1)), calc(0.9 + 0.1 * var(--vp, 1)));
 }
-
 
 /* ============================================================================
    v7 — figures redrawn from the papers; gaps joined by the research program
@@ -2489,39 +2403,9 @@ body {
 .bl-wide .bl-act {
   font-size: 18px;
 }
-.bl-list {
-  display: none;
-  margin: 24px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.bl-list li {
-  display: grid;
-  grid-template-columns: 108px minmax(0, 1fr);
-  gap: 2px 12px;
-  padding: 12px 0;
-  border-top: 1px solid var(--line);
-}
-.bl-list strong {
-  grid-row: span 3;
-  font-size: 17px;
-}
-.bl-list a {
-  grid-column: 2;
-  padding: 2px 0;
-  color: var(--ink-secondary);
-  font-size: 16px;
-  text-decoration: none;
-}
-.bl-list b {
-  color: var(--accent);
-}
 @media (max-width: 680px) {
   .bl-phone .bl-name {
     font-size: 16px;
-  }
-  .bl-list {
-    display: block;
   }
 }
 .paper-figure img,
@@ -2909,6 +2793,9 @@ text.bl-tag.is-on {
 }
 .sg-beam.is-ball::before {
   opacity: 0;
+}
+.will-open .hero-title {
+  visibility: hidden;
 }
 .is-opening .hero-title b {
   opacity: 0;

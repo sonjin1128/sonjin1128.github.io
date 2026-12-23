@@ -3,7 +3,7 @@
  * remove it. Native scrolling only; scrolling back reverses each effect;
  * reduced-motion users see the finished state.
  */
-import { reducedMotion } from './motion.js?v=20261223a';
+import { reducedMotion } from './motion.js?v=20261223b';
 
 export const FX = {
   signal: true, // opening: the headline grows out of a muscle signal
@@ -87,15 +87,18 @@ const fontsReady = () => Promise.race([document.fonts?.ready, new Promise((r) =>
 function initSignal() {
   const title = document.getElementById('hero-title');
   if (!title) return;
+  const root = document.documentElement;
   const box = toLetters(title);
-  const done = () => document.documentElement.classList.remove('is-opening');
-  if (reducedMotion || window.scrollY > 200 || window.location.hash.length > 1) return done();
+  const done = () => root.classList.remove('is-opening', 'will-open');
+  // index.html keeps the headline back for this; once it has been shown as plain text, leave it
+  if (reducedMotion || window.scrollY > 200 || !root.classList.contains('will-open')) return done();
   const letters = [...box.querySelectorAll('b')];
   const stop = box.querySelector('.lt-stop');
   const beam = document.createElement('i');
   beam.className = 'sg-beam';
   box.append(beam);
-  document.documentElement.classList.add('is-opening');
+  root.classList.add('is-opening');
+  root.classList.remove('will-open');
   const RUN = 1.15; // seconds from the first letter to the last
   const END = RUN + 1.1;
 
@@ -411,10 +414,11 @@ function initGaps() {
     const vh = screenH;
     const view = list.getBoundingClientRect();
     if (view.bottom < 0 || view.top > vh) return void rows.forEach((r) => r.on && empty(r));
-    if (view.height < vh - 90) {
-      // all of them on screen: together
-      if (view.bottom < vh * 0.97 && !rows[0].on) play();
-    } else rows.forEach((r) => !r.on && r.el.getBoundingClientRect().bottom < vh * 0.94 && close(r, 0));
+    const name = rows.map((r) => r.to.getBoundingClientRect());
+    if (name[2].bottom - name[0].top < vh - 110) {
+      // the third one has come on screen: all of them together
+      if (name[2].bottom < vh - 8 && !rows[0].on) play();
+    } else rows.forEach((r, i) => !r.on && name[i].bottom < vh * 0.88 && close(r, 0)); // a very low screen
     return undefined;
   };
 }
@@ -532,7 +536,7 @@ function initFigures(loopNodes) {
     }
   }
 
-  import('./figures.js?v=20261223a').then(({ SCENES, THUMBS }) => {
+  import('./figures.js?v=20261223b').then(({ SCENES, THUMBS }) => {
     document.querySelectorAll('[data-thumb]').forEach((svg) => (svg.innerHTML = THUMBS[svg.dataset.thumb]()));
     items = [...document.querySelectorAll('.fig-track')].map((track) => {
       const svg = track.querySelector('[data-scene]');

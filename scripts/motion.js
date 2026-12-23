@@ -114,28 +114,6 @@ export function odometer(el, text) {
   io.observe(el);
 }
 
-/* ── Reveal on enter (statement lines, CV rows) ─────────────────────────── */
-export function revealOnEnter(selector, { stagger = 90, rootMargin = '0px 0px -12% 0px' } = {}) {
-  const els = [...document.querySelectorAll(selector)];
-  if (reducedMotion || !('IntersectionObserver' in window)) {
-    els.forEach((e) => e.classList.add('is-in'));
-    return;
-  }
-  els.forEach((e) => e.classList.add('will-reveal'));
-  const io = new IntersectionObserver(
-    (entries) => {
-      const entering = entries.filter((e) => e.isIntersecting);
-      entering.forEach((e, i) => {
-        e.target.style.transitionDelay = `${i * stagger}ms`;
-        e.target.classList.add('is-in');
-        io.unobserve(e.target);
-      });
-    },
-    { rootMargin }
-  );
-  els.forEach((e) => io.observe(e));
-}
-
 /* ── CV timeline fill ───────────────────────────────────────────────────── */
 export function initTimelines(groups, rowSelector = '.cv-row') {
   const items = groups.map((g) => ({ g, rows: [...g.querySelectorAll(rowSelector)] }));

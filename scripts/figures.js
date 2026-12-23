@@ -8,11 +8,11 @@
  * - Colour separates movements. Red, blue and green are the colours the VR
  *   game itself uses for its three gestures.
  */
-import { ART } from '../data/art.js?v=20261223a';
+import { ART } from '../data/art.js?v=20261223b';
 import {
   INK, SEC, MUTED, GRID, BLUE, RED, GREEN, BRAIN, VIVID, TONE,
   clamp, seg, lin, lerp, rad, f1, esc, set, show, poly, parts, t, TYPE, wrap180, mixer, line, layers, brain, scale, fade, along, draw, player,
-} from './draw.js?v=20261223a';
+} from './draw.js?v=20261223b';
 
 /* ══ The movement loop on a person ═══════════════════════════════════════
    The command leaves the left side of the brain, crosses in the brainstem and
@@ -165,10 +165,11 @@ const tapperPart = (g) => `<g data-k="${g}">${Object.entries(TAPPER[g]).map(([n,
 /* one clip, in seconds: press in, tap, up the nerve, through the cord, back, contract */
 const BEAT = { press: [0.05, 0.6], tap: [0.75, 0.87], up: [0.87, 1.3], in: [1.3, 1.62], out: [1.62, 1.82], down: [1.82, 2.1], pull: [2.1, 2.35], ease: [2.75, 3.3] };
 const CLIP = [2.3, 3.4]; // without and with a reflex
-const EMG = [10, 550, 529]; // left, right, baseline of the recording
+const EMG = [10, 550, 538]; // left, right, baseline of the recording
 const EMG_TAP = 96;
-const EMG_REF = 330;
+const EMG_REF = 372;
 const stepX = (i) => 40 + i * 94;
+const STEP_Y = 625; // the row of depths
 const tap = {
   body() {
     const cordBox = `<g transform="translate(206 8)"><clipPath id="cb"><rect x="1" y="1" width="164" height="168" rx="15"/></clipPath><rect width="166" height="170" rx="16" fill="#fff" stroke="${GRID}" stroke-width="2"/>
@@ -216,13 +217,13 @@ const tap = {
       <circle data-k="sig" r="6" stroke="#fff" stroke-width="2.500"/>
       ${cordBox}${zoom}
       ${t(330, 358, 'Cast', { c: '#fff', w: 600, size: 16 })}${t(392, 204, 'Linear motor', { a: 'start' })}
-      ${t(552, 258, '', { a: 'end', size: 26, w: 700, c: INK, k: 'mm' })}${t(552, 284, '', { a: 'end', size: 17, w: 700, k: 'say' })}
+      ${t(552, 258, '', { a: 'end', size: 26, w: 700, c: INK, k: 'mm' })}${t(552, 284, '', { a: 'end', size: 19, w: 700, k: 'say' })}
       ${key(425, GREEN, 'kup', 'Stretch signal', 'from the muscle, up to the spinal cord')}${key(449, BLUE, 'kdown', 'Answer', 'from the spinal cord, back to the muscle')}
-      ${t(x0, 480, TYPE > 1 ? 'EMG, the electrical signal of the biceps' : 'EMG, the electrical signal of the biceps muscle', { a: 'start', size: 15.500 })}
-      <path d="M${x0} ${y0}H${x1}" stroke="${GRID}" stroke-width="1.500"/><g data-k="tapped"><path d="M${EMG_TAP} ${y0 - 34}V${y0 + 34}" stroke="${INK}" stroke-width="1.500" stroke-dasharray="3 4"/>${t(EMG_TAP + 7, y0 - 23, 'tap', { a: 'start', size: 15, c: INK, w: 600 })}</g>
-      <path data-k="emg" fill="none" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/><g data-k="burst">${t(EMG_REF + 52, y0 - 22, 'reflex', { a: 'start', size: 16, c: RED, w: 700 })}</g>
-      <path d="M${stepX(0)} 604H${stepX(5)}" stroke="${GRID}" stroke-width="3"/><path d="M${f1(stepX(START / 4))} 593V615" stroke="${RED}" stroke-width="2" stroke-dasharray="3 3"/>${t(f1(stepX(START / 4)), 586, 'the reflex starts here', { size: 14, c: RED, w: 600 })}
-      ${TAPS.map(([mm], i) => `<circle data-k="c${i}" cx="${stepX(i)}" cy="604" r="8" stroke-width="2.500"/>${t(stepX(i), 634, i === 5 ? `${mm} mm` : mm, { size: 16, k: `w${i}` })}`).join('')}`;
+      ${t(x0, 479, 'EMG, the electrical signal of the biceps', { a: 'start', size: 15.500 })}
+      <path d="M${x0} ${y0}H${x1}" stroke="${GRID}" stroke-width="1.500"/><g data-k="tapped"><path d="M${EMG_TAP} ${y0 - 36}V${y0 + 36}" stroke="${INK}" stroke-width="1.500" stroke-dasharray="3 4"/>${t(EMG_TAP + 7, y0 - 23, 'tap', { a: 'start', size: 15, c: INK, w: 600 })}</g>
+      <path data-k="emg" fill="none" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/><g data-k="burst">${t(EMG_REF + 56, y0 - 24, 'reflex', { a: 'start', size: 17, c: RED, w: 700 })}</g>
+      <path d="M${stepX(0)} ${STEP_Y}H${stepX(5)}" stroke="${GRID}" stroke-width="3"/><path d="M${f1(stepX(START / 4))} ${STEP_Y - 11}V${STEP_Y + 11}" stroke="${RED}" stroke-width="2" stroke-dasharray="3 3"/>${t(f1(stepX(START / 4)), STEP_Y - 18, 'the reflex starts here', { size: 14, c: RED, w: 600 })}
+      ${TAPS.map(([mm], i) => `<circle data-k="c${i}" cx="${stepX(i)}" cy="${STEP_Y}" r="8" stroke-width="2.500"/>${t(stepX(i), STEP_Y + 30, i === 5 ? `${mm} mm` : mm, { size: 16, k: `w${i}` })}`).join('')}`;
   },
   init(svg) {
     const k = parts(svg);
@@ -234,8 +235,8 @@ const tap = {
       const out = [];
       for (let x = x0; x <= x1; x += 2) {
         const hum = 1.1 * Math.sin(x * 1.7 + n) * Math.sin(x * 0.63 + 2 * n);
-        const blip = 7 * Math.exp(-(((x - EMG_TAP - 5) / 4) ** 2)) * Math.sin((x - EMG_TAP) * 0.9);
-        const env = 42 * r ** 0.7 * Math.exp(-(((x - EMG_REF) / 27) ** 2));
+        const blip = 8 * Math.exp(-(((x - EMG_TAP - 5) / 4) ** 2)) * Math.sin((x - EMG_TAP) * 0.9);
+        const env = 55 * r ** 0.7 * Math.exp(-(((x - EMG_REF) / 30) ** 2));
         out.push([x, y0 + hum + blip + env * Math.sin(x * 0.92) * (0.72 + 0.28 * Math.sin(x * 0.37))]);
       }
       return out;
@@ -317,11 +318,11 @@ const tap = {
       k.mm.textContent = `${depth.toFixed(0)} mm deep`;
       const fired = r && s > BEAT.pull[0] + 0.05;
       const quiet = level >= 0 && !r && s > 1.75;
-      k.say.textContent = fired ? 'Reflex: it pushes back' : quiet ? 'No reflex' : '';
+      k.say.textContent = fired ? 'Reflex' : quiet ? 'No reflex' : '';
       k.say.setAttribute('fill', fired ? RED : MUTED);
 
       // The recording runs from the tap on
-      const x = level < 0 ? 0 : s < BEAT.tap[1] ? lerp(x0, EMG_TAP + 14, lin(s, 0.05, BEAT.tap[1])) : s < BEAT.pull[0] ? lerp(EMG_TAP + 14, EMG_REF - 62, lin(s, BEAT.tap[1], BEAT.pull[0])) : lerp(EMG_REF - 62, x1, lin(s, BEAT.pull[0], r ? 3 : 2.3));
+      const x = level < 0 ? 0 : s < BEAT.tap[1] ? lerp(x0, EMG_TAP + 14, lin(s, 0.05, BEAT.tap[1])) : s < BEAT.pull[0] ? lerp(EMG_TAP + 14, EMG_REF - 68, lin(s, BEAT.tap[1], BEAT.pull[0])) : lerp(EMG_REF - 68, x1, lin(s, BEAT.pull[0], r ? 3 : 2.3));
       const n = Math.max(0, Math.round((x - x0) / 2));
       const w = wave[Math.max(0, level)];
       k.emg.setAttribute('d', n > 1 ? poly(w.slice(0, n + 1)) : '');
@@ -509,7 +510,7 @@ const direction = {
       ${t(70, 250, 'Outward', { a: 'end', c: INK, halo: true, w: 600, size: 16, k: 'lo' })}${t(332, 250, 'Inward', { a: 'start', c: INK, halo: true, w: 600, size: 16 })}
       ${t(CX, 106, 'Up', { c: INK, halo: true })}${t(CX, 432, 'Down', { c: INK, halo: true })}
       ${t(0, 24, '', { a: 'start', size: 19, w: 600, c: INK, k: 'ask', halo: true })}${t(0, 70, '', { a: 'start', size: 44, w: 700, k: 'got' })}
-      ${t(480, 442, '', { a: 'end', size: 19, w: 700, c: RED, k: 'end1', halo: true })}${t(480, 464, '', { a: 'end', size: 16, k: 'end2', halo: true })}`;
+      ${t(480, 462, '', { a: 'end', size: 19, w: 700, c: RED, k: 'end1', halo: true })}${t(480, 484, '', { a: 'end', size: 16, k: 'end2', halo: true })}`;
   },
   init(svg) {
     const k = parts(svg);
@@ -760,7 +761,7 @@ const aih = {
     const pose = () => {
       const b = lin(p, 0.04, 0.6) * BOUTS; // bouts breathed so far
       k.air.setAttribute('transform', `translate(${f1(-b * 2 * SEG)} 0)`);
-      const low = b > 0 && b < BOUTS && b % 1 >= 0.5;
+      const low = b % 1 >= 0.5 && b % 1 < 0.96; // what reaches the mask
       k.now.textContent = low ? '9% oxygen' : '21% oxygen';
       k.now.setAttribute('fill', low ? RED : INK);
       k.kind.textContent = low ? 'low-oxygen air' : 'room air';
@@ -940,7 +941,7 @@ const solid = (name, live) => ({
     let api = null;
     let p = 0;
     const load = () =>
-      import('./figures3d.js?v=20261223a')
+      import('./figures3d.js?v=20261223b')
         .then((m) => {
           api = m[name](svg);
           api.scroll(p);
