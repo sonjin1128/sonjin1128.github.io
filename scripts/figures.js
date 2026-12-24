@@ -8,14 +8,14 @@
  * - Colour separates movements. Red, blue and green are the colours the VR
  *   game itself uses for its three gestures.
  */
-import { ART } from '../data/art.js?v=20261223d';
-import { BODY } from '../data/bodies.js?v=20261223d';
-import { teams } from './figures-teams.js?v=20261223d';
-import { air } from './figures-air.js?v=20261223d';
-import { loopWide, loopPhone } from './figures-loop.js?v=20261223d';
+import { ART } from '../data/art.js?v=20261224a';
+import { BODY } from '../data/bodies.js?v=20261224a';
+import { teams } from './figures-teams.js?v=20261224a';
+import { air } from './figures-air.js?v=20261224a';
+import { loopWide, loopPhone } from './figures-loop.js?v=20261224a';
 import {
   INK, SEC, MUTED, GRID, BLUE, RED, GREEN, VIVID, TONE,
-  clamp, seg, lin, lerp, rad, f1, set, show, poly, parts, t, TYPE, wrap180, mixer, line, layers, brain, scale, fade, along, draw, player, pic, pictures, } from './draw.js?v=20261223d';
+  clamp, seg, lin, lerp, rad, f1, set, show, poly, parts, t, TYPE, wrap180, mixer, line, layers, brain, scale, fade, along, draw, player, pic, pictures, } from './draw.js?v=20261224a';
 
 /** The belly shortens toward the shoulder and thickens */
 const contract = ([[ax, ay], [bx, by]], f, thick = 0.16, short = 0.045) => {
@@ -955,7 +955,7 @@ const solid = (name, live) => ({
     let api = null;
     let p = 0;
     const load = () =>
-      import('./figures3d.js?v=20261223d')
+      import('./figures3d.js?v=20261224a')
         .then((m) => {
           api = m[name](svg);
           api.scroll(p);

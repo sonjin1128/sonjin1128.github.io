@@ -1,14 +1,15 @@
-import { PROFILE } from '../data/profile.js?v=20261223d';
-import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261223d';
-import { FIG_INFO } from './figures-info.js?v=20261223d';
-import { initFX } from './fx.js?v=20261223d';
-import { initPubs } from './pubs.js?v=20261223d';
+import { PROFILE } from '../data/profile.js?v=20261224a';
+import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261224a';
+import { FIG_INFO } from './figures-info.js?v=20261224a';
+import { initFX } from './fx.js?v=20261224a';
+import { initPubs } from './pubs.js?v=20261224a';
+import { storyAt } from './steps.js?v=20261224a';
 import {
   reducedMotion,
   initLoop,
   toast,
   initTimelines,
-} from './motion.js?v=20261223d';
+} from './motion.js?v=20261224a';
 
 function escapeHtml(str) {
   return String(str)
@@ -471,7 +472,7 @@ function boot() {
   function onScroll() {
     if (currentMode !== 'human') return;
     const docH = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+    const pct = docH > 0 ? Math.min(100, Math.max(0, (storyAt(window.scrollY) / storyAt(docH)) * 100)) : 0;
     progressBar.style.width = `${pct}%`;
 
     const vh = window.innerHeight;

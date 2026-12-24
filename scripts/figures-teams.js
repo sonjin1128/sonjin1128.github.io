@@ -4,8 +4,8 @@
  * (Spearman r of 0.70 or more). One body: the left half seen from the front, the
  * right half from behind, so that all eight show. Body and muscles are pictures.
  */
-import { BODY } from '../data/bodies.js?v=20261223d';
-import { BLUE, RED, INK, SEC, MUTED, TYPE, clamp, seg, lin, lerp, f1, show, parts, player, pic, t } from './draw.js?v=20261223d';
+import { BODY } from '../data/bodies.js?v=20261224a';
+import { RED, INK, SEC, MUTED, TYPE, seg, lin, lerp, f1, show, parts, player, pic, t } from './draw.js?v=20261224a';
 
 const M = BODY.team;
 const TOP = 34; // where the body picture begins

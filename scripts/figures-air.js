@@ -4,8 +4,8 @@
  * and where all seven people stood 90 minutes later. Strength and reflex
  * threshold changes are the poster's numbers; the neuron is a sketch.
  */
-import { BODY } from '../data/bodies.js?v=20261223d';
-import { BLUE, RED, INK, SEC, MUTED, GRID, TONE, TYPE, seg, lin, lerp, f1, set, show, parts, player, pic, poly, t } from './draw.js?v=20261223d';
+import { BODY } from '../data/bodies.js?v=20261224a';
+import { BLUE, RED, INK, SEC, MUTED, GRID, TONE, seg, lin, lerp, f1, set, show, parts, player, pic, poly, t } from './draw.js?v=20261224a';
 
 const A = BODY.breath;
 const BOUTS = 15;

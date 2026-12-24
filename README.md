@@ -27,7 +27,7 @@ Personal academic & rehabilitation robotics website for **Sungjin Bae, Ph.D.** �
    - 빨강과 초록은 그림 안에서만 뜻(반사, 감각)을 가지고 쓰며 `scripts/draw.js`에 있습니다.
 
 5. **CSS/JS를 고친 뒤 (캐시 갱신)**:
-   - `index.html`, `scripts/app.js`, `scripts/fx.js`, `scripts/figures.js`, `scripts/figures3d.js`에 있는 `?v=20261223d` 값을 새 날짜로 모두 바꿔 주세요. 휴대폰이 예전 파일을 계속 쓰는 것을 막아 줍니다. (`data/profile.js` 내용만 바꿀 때도 바꿔 주면 즉시 반영됩니다.)
+   - `index.html`, `scripts/app.js`, `scripts/fx.js`, `scripts/figures.js`, `scripts/figures3d.js`에 있는 `?v=20261224a` 값을 새 날짜로 모두 바꿔 주세요. 휴대폰이 예전 파일을 계속 쓰는 것을 막아 줍니다. (`data/profile.js` 내용만 바꿀 때도 바꿔 주면 즉시 반영됩니다.)
 
 ---
 

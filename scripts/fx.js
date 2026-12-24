@@ -3,9 +3,9 @@
  * remove it. Native scrolling only; scrolling back reverses each effect;
  * reduced-motion users see the finished state.
  */
-import { reducedMotion } from './motion.js?v=20261223d';
-import { whenNear } from './draw.js?v=20261223d';
-import { initSteps } from './steps.js?v=20261223d';
+import { reducedMotion } from './motion.js?v=20261224a';
+import { whenNear } from './draw.js?v=20261224a';
+import { initSteps, storyAt } from './steps.js?v=20261224a';
 
 export const FX = {
   signal: true, // opening: the headline grows out of a muscle signal
@@ -554,7 +554,7 @@ function initFigures(loopNodes) {
     }
   }
 
-  Promise.all([import('./figures.js?v=20261223d'), import('./cards.js?v=20261223d')]).then(([{ SCENES }, { THUMBS }]) => {
+  Promise.all([import('./figures.js?v=20261224a'), import('./cards.js?v=20261224a')]).then(([{ SCENES }, { THUMBS }]) => {
     document.querySelectorAll('[data-thumb]').forEach((svg) => (svg.innerHTML = THUMBS[svg.dataset.thumb]()));
     const list = document.getElementById('pub-list');
     const wait = list ? [...list.querySelectorAll('[data-src]')] : [];
@@ -854,7 +854,8 @@ function initRail() {
     const y = window.scrollY;
     const n = marks.reduce((k, m, i) => (m <= y + 2 ? i : k), 0);
     const end = n + 1 < marks.length ? marks[n + 1] : long;
-    stops[n].style.setProperty('--read', end > marks[n] ? clamp((y - marks[n]) / (end - marks[n])).toFixed(3) : 1);
+    const [from, at, to] = [marks[n], y, end].map(storyAt);
+    stops[n].style.setProperty('--read', to > from ? clamp((at - from) / (to - from)).toFixed(3) : 1);
     if (n !== now) {
       now = n;
       stops.forEach((s, i) => {

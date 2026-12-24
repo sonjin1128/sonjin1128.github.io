@@ -3,11 +3,11 @@
  * somebody who has never heard of the study should see what it is about.
  * Parts with a class .pc-… move slowly while the card is on screen (styles/main.css).
  */
-import { ART } from '../data/art.js?v=20261223d';
-import { BODY } from '../data/bodies.js?v=20261223d';
-import { INK, SEC, BLUE, RED, GREEN, VIVID, f1, rad, t, pic, brain } from './draw.js?v=20261223d';
-import { CUBES, NOTE, P_ } from './figures.js?v=20261223d';
-import { teamArt } from './figures-teams.js?v=20261223d';
+import { ART } from '../data/art.js?v=20261224a';
+import { BODY } from '../data/bodies.js?v=20261224a';
+import { INK, BLUE, RED, GREEN, VIVID, f1, rad, t, pic, brain } from './draw.js?v=20261224a';
+import { CUBES, NOTE, P_ } from './figures.js?v=20261224a';
+import { teamArt } from './figures-teams.js?v=20261224a';
 
 const small = (x, y, s, o = {}) => t(x, y, s, { size: 13, fixed: true, ...o });
 const card = (name, x = 0, w = 320) => pic(`card-${name}`, x, 0, w, 180);
@@ -56,10 +56,10 @@ export const THUMBS = {
     const { a, b, c, d } = C.us;
     const speck = Array.from({ length: 95 }, (_, i) => `M${f1(178 + ((i * 67.3) % 134))} ${f1(14 + ((i * 41.7) % 98))}h${f1(2 + (i % 5) * 1.2)}`).join('');
     const tendon = 'M172 66C196 64 212 52 246 51S298 64 318 66L318 74C298 74 280 72 246 72S196 74 172 74Z';
-    return `${card('us')}<linearGradient id="cb" gradientUnits="userSpaceOnUse" x1="${f1((a[0] + b[0]) / 2)}" y1="${f1((a[1] + b[1]) / 2)}" x2="${f1((c[0] + d[0]) / 2)}" y2="${f1((c[1] + d[1]) / 2)}"><stop offset="0" stop-color="#ffd84d" stop-opacity="0.95"/><stop offset="1" stop-color="#ffd84d" stop-opacity="0.1"/></linearGradient>
-      <path d="M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}L${f1(d[0])} ${f1(d[1])}L${f1(c[0])} ${f1(c[1])}Z" fill="url(#cb)"/>
-      <path d="M176 10H308A8 8 0 0 1 316 18V108A8 8 0 0 1 308 116H176A8 8 0 0 1 168 108V18A8 8 0 0 1 176 10Z" fill="#101828" stroke="#fff" stroke-width="3"/><clipPath id="us"><rect x="170" y="12" width="144" height="102" rx="6"/></clipPath>
-      <g clip-path="url(#us)"><path d="${speck}" stroke="#8ea2c6" stroke-opacity="0.4" stroke-width="1.500" stroke-linecap="round"/><path d="M168 24C210 21 270 21 316 25" stroke="#c7d3e8" stroke-width="2" fill="none" stroke-opacity="0.6"/><path d="M168 104C200 91 288 91 316 105" stroke="#fff" stroke-width="5" fill="none"/><path d="M172 74C196 73 212 70 246 70S298 73 318 74L318 82C298 82 280 81 246 81S196 82 172 82Z" fill="#9fb2d4" fill-opacity="0.35"/>
+    return `${card('us')}<linearGradient id="pcb" gradientUnits="userSpaceOnUse" x1="${f1((a[0] + b[0]) / 2)}" y1="${f1((a[1] + b[1]) / 2)}" x2="${f1((c[0] + d[0]) / 2)}" y2="${f1((c[1] + d[1]) / 2)}"><stop offset="0" stop-color="#ffd84d" stop-opacity="0.95"/><stop offset="1" stop-color="#ffd84d" stop-opacity="0.1"/></linearGradient>
+      <path d="M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}L${f1(d[0])} ${f1(d[1])}L${f1(c[0])} ${f1(c[1])}Z" fill="url(#pcb)"/>
+      <path d="M176 10H308A8 8 0 0 1 316 18V108A8 8 0 0 1 308 116H176A8 8 0 0 1 168 108V18A8 8 0 0 1 176 10Z" fill="#101828" stroke="#fff" stroke-width="3"/><clipPath id="pcu"><rect x="170" y="12" width="144" height="102" rx="6"/></clipPath>
+      <g clip-path="url(#pcu)"><path d="${speck}" stroke="#8ea2c6" stroke-opacity="0.4" stroke-width="1.500" stroke-linecap="round"/><path d="M168 24C210 21 270 21 316 25" stroke="#c7d3e8" stroke-width="2" fill="none" stroke-opacity="0.6"/><path d="M168 104C200 91 288 91 316 105" stroke="#fff" stroke-width="5" fill="none"/><path d="M172 74C196 73 212 70 246 70S298 73 318 74L318 82C298 82 280 81 246 81S196 82 172 82Z" fill="#9fb2d4" fill-opacity="0.35"/>
         <g class="pc-hop"><path d="${tendon}" fill="#f7faff"/><path d="M174 70C198 69 214 62 246 61S296 69 316 70" stroke="#8fa2c4" stroke-width="1.200" fill="none"/></g></g>
       <path d="M224 78V87" stroke="#ffd84d" stroke-width="2.600"/><path d="M224 73l-5 8h10ZM224 92l-5 -8h10Z" fill="#ffd84d"/>
       ${small(180, 48, 'Tendon', { a: 'start', c: '#fff', w: 600, size: 12.5 })}${small(246, 110, 'Bone', { c: '#fff', w: 600, size: 12.5 })}${small(234, 87, 'it jumps', { a: 'start', c: '#ffd84d', w: 700, size: 12.5 })}`;
@@ -98,8 +98,8 @@ export const THUMBS = {
   // Bae 2020, Brain and Behavior: ten sessions, ten different pictures
   sessions() {
     const SPOTS = [[-34, -8, 24], [38, -30, 20], [-14, 46, 21], [12, -52, 18], [46, 20, 23], [-48, 26, 18], [2, 4, 26], [-36, -46, 19], [34, 52, 20], [52, -4, 17]];
-    return `<radialGradient id="sp"><stop offset="0" stop-color="#b3221a"/><stop offset="0.45" stop-color="#f08a2c" stop-opacity="0.85"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>
-      ${SPOTS.map(([x, y, r], i) => `<g transform="translate(${25 + (i % 5) * 35.5} ${34 + Math.floor(i / 5) * 50}) scale(0.218)">${brain(ART.brainT, '', `<circle class="pc-blink" style="--i:${i}" cx="${x}" cy="${y}" r="${r * 2.1}" fill="url(#sp)"/>`)}</g>`).join('')}
+    return `<radialGradient id="pcs"><stop offset="0" stop-color="#b3221a"/><stop offset="0.45" stop-color="#f08a2c" stop-opacity="0.85"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>
+      ${SPOTS.map(([x, y, r], i) => `<g transform="translate(${25 + (i % 5) * 35.5} ${34 + Math.floor(i / 5) * 50}) scale(0.218)">${brain(ART.brainT, '', `<circle class="pc-blink" style="--i:${i}" cx="${x}" cy="${y}" r="${r * 2.1}" fill="url(#pcs)"/>`)}</g>`).join('')}
       ${small(308, 58, '0.002', { a: 'end', size: 38, w: 700, c: RED })}${small(308, 80, 'out of 1', { a: 'end', size: 15, w: 600, c: INK })}
       <path d="M18 134H302" stroke="#cdd7e5" stroke-width="8" stroke-linecap="round"/><circle cx="19" cy="134" r="8" fill="${RED}" stroke="#fff" stroke-width="2"/>
       ${small(12, 162, '0: never the same', { a: 'start', w: 600, c: RED, size: 13.5 })}${small(308, 162, '1: always the same', { a: 'end', size: 13.5, w: 600 })}`;

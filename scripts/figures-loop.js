@@ -5,8 +5,8 @@
  * Scrolling goes through four stops: command, feedback and reflex each play
  * once, in slow motion; then the picture becomes a map of the studies.
  */
-import { BODY } from '../data/bodies.js?v=20261223d';
-import { clamp, seg, lin, lerp, f1, esc, set, show, parts, player, backdrop, pictures, whenNear, lamp } from './draw.js?v=20261223d';
+import { BODY } from '../data/bodies.js?v=20261224a';
+import { clamp, seg, lin, lerp, f1, esc, set, show, parts, player, backdrop, pictures, whenNear, lamp } from './draw.js?v=20261224a';
 
 const L = BODY.loop;
 const LAST = L.frames.length - 1; // the cup is up
@@ -268,7 +268,7 @@ function scene(kind) {
         }),
         brain: (u) => ({ on: [], glow: { motor: 0.35 + 0.6 * (0.5 + 0.5 * Math.sin(u * 5)), sensor: 0.35 + 0.6 * (0.5 + 0.5 * Math.sin(u * 5 - 1)) } }),
       };
-      let focus = -1; // the study in front
+      let focus = -2; // the study in front
       let hand = -1; // the one somebody points at
       let shown = false;
       let raf = 0;

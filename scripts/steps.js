@@ -10,14 +10,29 @@
  */
 const NARROW = 680;
 const quick = { passive: true };
+const stretches = []; // all figures with an empty stretch
+let way = 1; // the last push: 1 down, -1 up
+
+/**
+ * How far somebody has read, for progress marks: the page position without the
+ * empty stretches. A figure with steps counts as one screen, filled step by step.
+ */
+export const storyAt = (y) =>
+  stretches.reduce((sum, it) => {
+    if (!it.pin || !it.track.offsetHeight || it.track.classList.contains('is-free')) return sum;
+    const start = it.track.getBoundingClientRect().top + window.scrollY - it.top;
+    if (y <= start) return sum;
+    const passed = y >= start + it.pin ? 1 : it.done && way < 0 ? (y - start) / it.pin : (it.step + 1) / (it.last + 1);
+    return sum - Math.min(y - start, it.pin) + passed * window.innerHeight;
+  }, y);
 
 export function initSteps(items, screen) {
   if (!items.length) return { place() {}, update() {} };
-  let way = 1; // the last push: 1 down, -1 up
   let finger = false; // a finger is on the screen
   let pushed = false; // the page moves because somebody pushed it
   let resting = 0;
 
+  stretches.push(...items);
   items.forEach((it) => {
     it.last = it.api.stops - 1;
     it.step = it.want = -1;
@@ -40,6 +55,7 @@ export function initSteps(items, screen) {
     it.step = n;
     it.track.dataset.step = n;
     it.api.step(n);
+    requestAnimationFrame(() => window.dispatchEvent(new Event('scroll'))); // the progress marks move on
     if (n < 0) return;
     it.wait = setTimeout(() => {
       it.wait = 0;

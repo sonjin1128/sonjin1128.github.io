@@ -12,7 +12,7 @@ export const FIG_INFO = {
       label:
         'A seated person with the right forearm in a cast. A linear motor on a stage presses its thin tip on the biceps tendon in the elbow crease, at 0, 4, 8, 12, 16 and 20 millimeters, and taps at each depth. A stretch signal travels from the muscle up to the spinal cord every time. At 0, 4 and 8 millimeters nothing comes back. From 12 millimeters on the spinal cord answers: first a burst appears in the EMG, the electrical signal of the muscle, and a moment later the muscle pulls and the force sensor behind the tip feels the push. Both grow at 16 and at 20 millimeters.',
       caption:
-        'The tip presses on the biceps tendon, 4 mm deeper each time, and taps. Deep enough, the spinal cord answers: first the muscle fires, then it pulls. Slow motion, schematic signals.',
+        'Each tap goes 4 mm deeper. Deep enough, the spinal cord answers: first the muscle fires, then it pulls. Slow motion, schematic signals.',
       refs: [
         ['Yang 2026, Fig. 1', 'https://doi.org/10.1109/TNSRE.2026.3705277'],
         ['Bae 2025, Figs. 2, 3', 'https://doi.org/10.3389/fstro.2025.1534600'],
