@@ -5,8 +5,10 @@
  * flick, a turn of the wheel, a key) shows the next step, however far it
  * carries, and a step plays to its end before the next one begins. Between two
  * pushes the page is put back towards the start of the empty stretch, which
- * nobody can see. After the last step the next push leads on. Nothing is ever blocked:
- * one long scroll passes through, and every step can be pressed as well.
+ * nobody can see. After the last step the next push leads on. Nothing is ever
+ * blocked: one long scroll passes through, and every step can be pressed as
+ * well. A figure that was only passed by shows its last step, and starts again
+ * when the reader comes back to it from above.
  */
 const NARROW = 680;
 const quick = { passive: true };
@@ -61,6 +63,7 @@ export function initSteps(items, screen) {
       it.wait = 0;
       if (n < it.last) return void next(it);
       it.done = true;
+      it.passed = false;
       soon();
     }, it.api.dwell(n) * 1000);
   }
@@ -204,13 +207,14 @@ export function initSteps(items, screen) {
         clearTimeout(it.wait);
         it.wait = 0;
         it.step = it.want = it.track.dataset.step = it.last;
-        it.done = true;
+        it.done = it.passed = true;
         it.api.finish();
       } else if (p > screen() * -0.18) {
         if (it.step < 0) ask(it, 0);
         // the page moves without a push, such as a dragged scroll bar
         else if (!pushed && !finger && !it.done && p > it.top) ask(it, Math.floor(((p - it.top) / it.room) * (it.last + 1)));
-      } else if (p < screen() * -1.5 && it.step >= 0 && !it.done) {
+      } else if (p < screen() * -1.5 && it.step >= 0 && (!it.done || it.passed)) {
+        it.done = it.passed = false;
         it.want = -1;
         show(it, -1);
       }
