@@ -36,6 +36,11 @@ precision highp float;
 in vec3 vN; flat in vec4 vA; in float vF,vO;
 uniform vec3 uMat[36]; uniform vec4 uTint[24]; uniform vec3 uL;
 layout(location=0) out vec4 c0; layout(location=1) out vec4 c1; layout(location=2) out vec4 c2;
+/* a square window of light, mirrored in glossy plastic */
+float window(vec3 r, vec3 l, vec2 h){
+  vec3 u=normalize(cross(vec3(0.,1.,0.),l)), v=cross(l,u); float d=dot(r,l); if(d<.1) return 0.;
+  vec2 q=smoothstep(vec2(-.03),vec2(.03),h-abs(vec2(dot(r,u),dot(r,v))/d)); return q.x*q.y;
+}
 void main(){
   vec3 N=normalize(vN); int m=int(vA.x+.5)*3; float l=dot(N,uL), lit=smoothstep(.2,.26,l);
   vec3 c=mix(mix(uMat[m+2],uMat[m+1],smoothstep(-.42,-.36,l)),uMat[m],lit);
@@ -44,6 +49,10 @@ void main(){
     float d=clamp((dot(U,K)+.42)/1.42,0.,1.), x=(.26+.1*U.y)*o+.58*d*(.35+.65*o)+.1*max(dot(U,normalize(vec3(.75,.1,.45))),0.)*o;
     x+=.09*pow(max(dot(U,normalize(K+vec3(0.,0.,1.))),0.),28.)*o; x*=1.-.42*pow(1.-clamp(U.z,0.,1.),3.2); x=clamp(x*1.08,0.,1.);
     c=mix(uMat[m+2]*.62,uMat[m+2],smoothstep(0.,.5,x)); c=mix(c,uMat[m+1],smoothstep(.42,.72,x)); c=mix(c,uMat[m],smoothstep(.66,.98,x));
+    if(vA.x>7.5&&vA.x<8.5){                    // the round toy is glossy
+      vec3 r=vec3(2.*U.z*U.xy,2.*U.z*U.z-1.);
+      c+=(1.-c)*(.72*window(r,normalize(vec3(-.62,.6,.62)),vec2(.26,.34))+.3*window(r,normalize(vec3(.9,.16,.42)),vec2(.17,.34)))*o;
+    }
   }
   vec4 t=uTint[int(vA.y+.5)]; c=mix(c,t.rgb*mix(.74,1.,lit),t.a);
   c0=vec4(c,vF);

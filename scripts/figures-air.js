@@ -1,47 +1,57 @@
 /**
- * Acute intermittent hypoxia — pilot study, SfN 2026 poster. Four steps: the
- * protocol, the idea behind it, the reflex measured three times in one person,
- * and where all seven people stood 90 minutes later. Strength and reflex
- * threshold changes are the poster's numbers; the neuron is a sketch.
+ * Acute intermittent hypoxia — pilot study, SfN 2026 poster. Four steps: the air
+ * that turns between normal and low oxygen, how it may work, the reflex measured
+ * before and after in one person, and where all seven people stood 90 minutes
+ * later. Strength and reflex changes are the poster's numbers. The way from the
+ * neck to the spinal cord after Vose 2022 (Exp Neurol 347:113891).
  */
-import { BODY } from '../data/bodies.js?v=20261224a';
-import { BLUE, RED, INK, SEC, MUTED, GRID, TONE, seg, lin, lerp, f1, set, show, parts, player, pic, poly, t } from './draw.js?v=20261224a';
+import { BODY } from '../data/bodies.js?v=20261224b';
+import { skinView } from './skin.js?v=20261224b';
+import { BLUE, RED, GREEN, INK, SEC, clamp, seg, lin, lerp, rad, f1, set, show, parts, player, pic, poly, along, draw, t } from './draw.js?v=20261224b';
 
 const A = BODY.breath;
-const BOUTS = 15;
-const [LOW, ROOM] = ['#22406f', '#dbe8fa']; // the two kinds of air
+const [DX, DY] = [-10, 4]; // where the person stands
+const on = ([x, y]) => [x + DX, y + DY];
+const ROUNDS = 15;
+const [LOW, ROOM] = ['#22406f', '#cfe2fb']; // the two kinds of air
 const SERO = '#c2378f'; // serotonin
-const [HX, HY] = [A.hose[0] - 8, A.hose[1] - 15];
-const SEG = 52;
-const [CX0, CX1, C21, C9] = [262, 552, 274, 352]; // the oxygen curve
-// one stretch of room air and one of low oxygen, fifteen times
-const LEVEL = Array.from({ length: BOUTS }, (_, i) => {
-  const w = (CX1 - CX0) / (BOUTS + 0.5);
-  const x = CX0 + i * w;
-  return [[x, C21], [x + w * 0.5, C21], [x + w * 0.5, C9], [x + w, C9]];
-}).flat();
-LEVEL.push([LEVEL[LEVEL.length - 1][0], C21], [CX1, C21]);
+const AMBER = '#e08a00';
 
-/* the cell in the spinal cord that drives the muscle, around (0, 0) */
-const NEURON = [
-  ['M0 0C-20 -14 -38 -28 -62 -34M-44 -30C-50 -20 -62 -18 -72 -18', 9],
-  ['M0 0C-26 0 -44 1 -70 -2M-42 0C-52 10 -64 12 -74 14', 9],
-  ['M0 0C-20 16 -34 30 -58 36', 8],
-  ['M0 0C-5 -20 -9 -36 -2 -52M-6 -34C-14 -42 -19 -48 -21 -55', 8],
-  ['M0 0C-2 20 -7 34 0 52M-4 34C-12 42 -17 48 -19 55', 8],
+/* ── the wheel of air: half of it normal, half of it low, a dot for every percent of oxygen ── */
+const [WX, WY, R1, R0] = [414, 156, 104, 66];
+const at = (deg, r) => [WX + Math.cos(rad(deg)) * r, WY + Math.sin(rad(deg)) * r];
+const half = (a0) => {
+  const [p, q, u, v] = [at(a0 + 2, R1), at(a0 + 178, R1), at(a0 + 177, R0), at(a0 + 3, R0)];
+  return `M${f1(p[0])} ${f1(p[1])}A${R1} ${R1} 0 0 1 ${f1(q[0])} ${f1(q[1])}L${f1(u[0])} ${f1(u[1])}A${R0} ${R0} 0 0 0 ${f1(v[0])} ${f1(v[1])}Z`;
+};
+const dots = (n, a0, c) => {
+  const rows = n > 12 ? [[78, 9], [92, 12]] : [[78, 4], [92, 5]];
+  return rows.flatMap(([r, m]) => Array.from({ length: m }, (_, i) => at(a0 + 12 + ((i + 0.5) * 156) / m, r))).map(([x, y]) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="4.600" fill="${c}"/>`).join('');
+};
+const [HX, HY] = on(A.hose);
+const HOSE = `M${f1(HX)} ${f1(HY)}C${f1(HX + 34)} ${f1(HY + 30)} ${f1(HX + 58)} ${f1(HY + 58)} ${f1(HX + 88)} ${f1(HY + 48)}S${WX - R1 - 44} ${WY} ${WX - R1 - 4} ${WY}`;
+const BUBBLES = 22;
+const SLOW = 1.5; // seconds for each of the first rounds
+/** rounds done after s seconds: three slow ones, then the rest in fast motion */
+const roundsAt = (s) => (s < 3 * SLOW ? s / SLOW : 3 + 12 * seg(s, 3 * SLOW, 6.6));
+
+/* ── how it may work ── */
+const CORD = A.cord.map(on);
+const STEM = on(A.stem);
+const NECK = on(A.car);
+const WHY = [
+  ['The neck notices.', 'It feels the low oxygen.', AMBER],
+  ['The brainstem answers.', 'It sends down serotonin.', SERO],
+  ['Nerve cells wake up.', 'The same order does more.', BLUE],
 ];
-const [NX, NY] = [392, 206];
-// where the drops come from and where they settle on the cell
-const DROPS = Array.from({ length: 14 }, (_, i) => {
-  const a = i * 2.4;
-  const r = 20 + ((i * 13) % 22);
-  return [-58 + ((i * 47) % 128), -104 - ((i * 29) % 34), Math.cos(a) * r - 6, Math.sin(a) * r];
-});
+const [KX, KY] = [296, 308]; // the volume knob
 
-// one person of the study: how deep the tip went before the reflex answered (drawn from the poster's curves)
-const VISITS = [['Before', 9.3], ['30 min', 6.3], ['90 min', 5.5]];
-const COL = [306, 404, 502];
-const [SKIN, MM] = [132, 17];
+/* ── measured ── */
+const [MX, MY, MW, MH] = [250, 42, 306, 292];
+const SKIN = MY + 150;
+const K = 6.4;
+const [BEFORE, AFTER] = [9.2, 5.6]; // mm, one person, drawn from the poster's curves
+const view = skinView({ id: 'az', k: K, half: MW / 2 / K + 0.5, floor: 30, bone: 20.5, labels: false });
 
 /* change after 90 minutes, in percent: reflex threshold, elbow strength */
 const PEOPLE = [[-9, 36], [-9, 6], [43, 25], [-25, 7], [-3, -27], [-11, -41], [-18, -20]];
@@ -50,37 +60,48 @@ const place = ([thr, mvc]) => [OX + mvc * 5.1, OY + (thr > 0 ? 24 + thr * 2.3 : 
 const PERSON = 'M-8.500 13C-8.500 4 -5 0.500 0 0.500S8.500 4 8.500 13Z';
 
 const TABS = ['Breathe', 'Why', 'Measure', 'Result'];
-const TAB_Y = 446;
+const TAB_Y = 450;
 const tabX = (i) => 73 + i * 138;
-const LONG = [4.4, 3.9, 3.8, 3.2];
+const LONG = [6.8, 7, 6, 3.2];
 
 export const air = {
   body() {
-    const hose = Array.from({ length: BOUTS * 2 + 9 }, (_, i) => {
-      const low = i % 2 === 1 && i < BOUTS * 2;
-      return `<g><rect x="${f1(HX + i * SEG)}" y="${f1(HY)}" width="${SEG + 0.5}" height="30" fill="${low ? LOW : ROOM}"/>${t(f1(HX + (i + 0.5) * SEG), f1(HY + 20.5), low ? '9%' : '21%', { size: 14.5, c: low ? '#fff' : '#3b5f97', w: 700, fixed: true })}</g>`;
-    }).join('');
-    const nerve = (w, c) => NEURON.map(([d, k]) => `<path d="${d}" stroke-width="${k + w}" stroke="${c}"/>`).join('');
-    const col = ([n], i) => `<g transform="translate(${COL[i]} 0)"><clipPath id="ac${i}"><rect x="-43" y="${SKIN - 64}" width="86" height="252" rx="12"/></clipPath><rect x="-43" y="${SKIN - 64}" width="86" height="252" rx="12" fill="#fff" stroke="${GRID}" stroke-width="1.500"/>
-        <g clip-path="url(#ac${i})"><path data-k="fl${i}" fill="#f7e9e2"/><path data-k="sk${i}" fill="none" stroke="#8a6a5c" stroke-width="2.500"/><g data-k="tp${i}"><path d="M-10 -280V-10A10 10 0 0 0 10 -10V-280Z" fill="#414b5c" stroke="${INK}" stroke-width="2"/></g><circle data-k="fx${i}" r="30" fill="${RED}"/></g>
-        <path data-k="dl${i}" stroke="${RED}" stroke-width="2.500" stroke-linecap="round"/>${t(0, SKIN + 212, n, { size: 16, c: INK, w: 600 })}${i ? t(0, SKIN + 231, 'after', { size: 15 }) : ''}</g>`;
-    const who = PEOPLE.map((p, i) => `<g data-k="p${i}"><circle r="19" fill="#fff" stroke="${p[0] < 0 ? RED : BLUE}" stroke-width="2.500"/><g fill="${p[0] < 0 ? RED : BLUE}"><circle cy="-5.500" r="5.200"/><path d="${PERSON}"/></g></g>`).join('');
-    return `<g data-k="man"><g transform="translate(-8 0)">${pic('breath', 0, 0, 250, 400)}<path data-k="cns" d="${A.cns}" fill="${SERO}" stroke="${SERO}" stroke-width="3" stroke-linejoin="round" opacity="0"/></g></g>
-      <g data-k="g0"><clipPath id="ah"><rect x="${f1(HX)}" y="${f1(HY)}" width="${f1(556 - HX)}" height="30" rx="5"/></clipPath><g clip-path="url(#ah)"><g data-k="flow">${hose}</g></g><rect x="${f1(HX)}" y="${f1(HY)}" width="${f1(556 - HX)}" height="30" rx="5" fill="none" stroke="${INK}" stroke-width="2"/>
-        ${t(556, 46, '', { a: 'end', size: 34, w: 700, k: 'o2' })}${t(556, 74, '', { a: 'end', size: 18, k: 'kind' })}
-        ${t(CX0, 232, '', { a: 'start', size: 18, w: 700, c: INK, k: 'count' })}
-        ${t(CX0 - 8, C21 + 5, '21%', { a: 'end', size: 15 })}${t(CX0 - 8, C9 + 5, '9%', { a: 'end', size: 15 })}<path d="M${CX0} ${C21}H${CX1}M${CX0} ${C9}H${CX1}" stroke="${GRID}" stroke-width="1.500"/><path data-k="curve" fill="none" stroke="${LOW}" stroke-width="3" stroke-linejoin="round"/>
-        ${t((CX0 + CX1) / 2, 382, 'About 30 minutes', { size: 16 })}</g>
-      <g data-k="g1"><path data-k="lead" d="M${f1(A.neck[0] + 4)} ${f1(A.neck[1] + 6)}L298 178" stroke="${MUTED}" stroke-width="1.500"/><circle cx="${f1(A.neck[0] - 6)}" cy="${f1(A.neck[1] + 6)}" r="10" fill="none" stroke="${MUTED}" stroke-width="1.500"/>
-        <path d="M300 ${NY}H${NX - 70}" stroke="${TONE.nerve}" stroke-width="4" stroke-linecap="round"/><path d="M${NX + 20} ${NY}H484" stroke="${TONE.nerve}" stroke-width="5" stroke-linecap="round"/>
-        <g transform="translate(${NX} ${NY})"><circle data-k="halo" r="66" fill="${SERO}"/><g fill="none" stroke-linecap="round" stroke-linejoin="round">${nerve(0, TONE.cordL)}</g><circle r="24" fill="${TONE.cordL}"/><g fill="none" stroke-linecap="round">${nerve(-3.6, TONE.cord)}</g><circle r="22" fill="${TONE.cord}"/><circle r="7" fill="#fff" fill-opacity="0.8" stroke="${TONE.cordL}" stroke-width="1.400"/>
-          ${DROPS.map((_, i) => `<circle data-k="d${i}" r="5" fill="${SERO}" stroke="#fff" stroke-width="1.200"/>`).join('')}</g>
-        <g transform="translate(520 ${NY})"><g data-k="mus"><path d="M-34 0C-22 -19 16 -21 36 -3C39 0 39 3 36 4C16 21 -22 19 -34 0Z" fill="${TONE.bi}" stroke="${TONE.biL}" stroke-width="2"/><path d="M-22 -5C-5 -11 14 -11 28 -4M-22 5C-5 11 14 11 28 5M-25 0H30" fill="none" stroke="${TONE.biL}" stroke-width="1.100" stroke-opacity="0.6"/></g></g>
-        ${[0, 1, 2].map((i) => `<circle data-k="in${i}" cy="${NY}" r="6" fill="${BLUE}" stroke="#fff" stroke-width="1.500"/><circle data-k="out${i}" cy="${NY}" r="6" fill="${BLUE}" stroke="#fff" stroke-width="1.500"/>`).join('')}
-        ${t(556, 46, 'The idea', { a: 'end', size: 28, w: 700, c: INK })}${t(NX, NY - 114, '', { size: 16.5, w: 700, c: SERO, k: 'sero', halo: true })}
-        ${t(250, NY + 26, 'From', { a: 'start', size: 15 })}${t(250, NY + 44, 'the brain', { a: 'start', size: 15 })}${t(520, NY + 44, 'Muscle', { size: 15 })}
-        ${[['Low oxygen releases', 'serotonin in the spinal cord.'], ['Nerve cells there', 'may fire more easily.']].map((two, i) => `<g data-k="y${i}">${two.map((line, j) => t(262, 312 + i * 50 + j * 22, line, { a: 'start', size: 17, c: INK, w: 600 })).join('')}</g>`).join('')}</g>
-      <g data-k="g2">${t(556, 32, 'Depth of the reflex', { a: 'end', size: 25, w: 700, c: INK })}${t(556, 56, 'one person', { a: 'end', size: 16 })}${VISITS.map(col).join('')}${t(552, 392, '', { a: 'end', size: 17, w: 700, c: RED, k: 'sooner' })}</g>
+    const wheel = `<g data-k="wheel"><path d="${half(0)}" fill="${ROOM}"/><path d="${half(180)}" fill="${LOW}"/>${dots(21, 0, BLUE)}${dots(9, 180, '#fff')}</g>
+      <circle cx="${WX}" cy="${WY}" r="${R1}" fill="none" stroke="#8fa8cc" stroke-width="1.500"/><circle cx="${WX}" cy="${WY}" r="${R0}" fill="#fff" stroke="#8fa8cc" stroke-width="1.500"/>`;
+    const hose = `<path d="${HOSE}" fill="none" stroke="#aebdd2" stroke-width="25"/><path d="${HOSE}" fill="none" stroke="#f3f7fc" stroke-width="22"/><path d="${HOSE}" fill="none" stroke="#c4d1e3" stroke-width="22" stroke-dasharray="2.500 5"/>
+      <g data-k="air">${Array.from({ length: BUBBLES }, (_, i) => `<circle data-k="b${i}" r="4.600" fill="${BLUE}" stroke="#fff" stroke-width="1"/>`).join('')}</g><path data-k="hose" d="${HOSE}" fill="none"/>
+      <rect x="${WX - R1 - 16}" y="${WY - 18}" width="24" height="36" rx="7" fill="#33435e"/>`;
+    const who = PEOPLE.map((p, i) => `<g data-k="p${i}"><circle r="19" fill="#fff" stroke="${p[0] < 0 ? RED : BLUE}" stroke-width="2.500"/><g fill="${p[0] < 0 ? RED : BLUE}"><circle cy="-5.500" r="5.600"/><path d="${PERSON}"/></g></g>`).join('');
+    const down = poly(CORD.slice(1, 15));
+    const mark = (a, r, l) => `<path d="M${f1(Math.cos(rad(a)) * r)} ${f1(Math.sin(rad(a)) * r)}L${f1(Math.cos(rad(a)) * (r + l))} ${f1(Math.sin(rad(a)) * (r + l))}"/>`;
+    const text = (n, i) => `<g data-k="y${i}"><circle cx="266" cy="${44 + i * 66}" r="14" fill="${n[2]}"/>${t(266, 50 + i * 66, i + 1, { size: 17, c: '#fff', w: 700, fixed: true })}${t(290, 46 + i * 66, n[0], { a: 'start', size: 18, c: INK, w: 700 })}${t(290, 68 + i * 66, n[1], { a: 'start', size: 15 })}</g>`;
+    return `<g data-k="manA">${pic('breath', DX, DY, A.size[0], A.size[1])}</g><g data-k="manB">${pic('breath-x', DX, DY, A.size[0], A.size[1])}</g>
+      <g data-k="g0">${hose}${wheel}
+        ${t(WX, WY + 10, '', { size: 46, w: 700, k: 'o2', fixed: true })}${t(WX, WY + 32, 'oxygen', { size: 16, k: 'ox', fixed: true })}
+        ${t(WX, 296, '', { size: 21, w: 700, k: 'kind' })}
+        ${Array.from({ length: ROUNDS }, (_, i) => `<circle data-k="q${i}" cx="${f1(WX - 112 + i * 16)}" cy="324" r="5.500" fill="#dbe4f1"/>`).join('')}
+        ${t(WX, 356, '', { size: 16, k: 'count' })}</g>
+      <g data-k="g1">
+        <path data-k="up" pathLength="1" d="M${f1(NECK[0])} ${f1(NECK[1])}Q${f1(NECK[0] + 3)} ${f1((NECK[1] + STEM[1]) / 2)} ${f1(STEM[0])} ${f1(STEM[1])}" fill="none" stroke="${AMBER}" stroke-width="5" stroke-linecap="round"/>
+        <path data-k="flood" pathLength="1" d="${down}" fill="none" stroke="${SERO}" stroke-width="13" stroke-linecap="round" stroke-opacity="0.75"/><path data-k="run" d="${down}" fill="none"/>
+        ${Array.from({ length: 9 }, (_, i) => `<circle data-k="s${i}" r="4" fill="#fff"/>`).join('')}
+        <circle data-k="ping" cx="${f1(NECK[0])}" cy="${f1(NECK[1])}" fill="none" stroke="${AMBER}" stroke-width="3"/><circle data-k="sensor" cx="${f1(NECK[0])}" cy="${f1(NECK[1])}" r="7" fill="${AMBER}" stroke="#fff" stroke-width="2.500"/>
+        <circle data-k="glow" cx="${f1(STEM[0])}" cy="${f1(STEM[1])}" r="24" fill="${SERO}"/><circle data-k="stem" cx="${f1(STEM[0])}" cy="${f1(STEM[1])}" r="9" fill="${SERO}" stroke="#fff" stroke-width="2.500"/>
+        ${WHY.map(text).join('')}
+        <g data-k="amp"><g transform="translate(${KX} ${KY})"><g stroke="#b5c2d6" stroke-width="3" stroke-linecap="round">${[-220, -180, -140, -100, -60, -20, 20, 40].map((a) => mark(a, 46, 6)).join('')}</g>
+            <path data-k="arc" pathLength="1" d="M${f1(Math.cos(rad(-220)) * 52)} ${f1(Math.sin(rad(-220)) * 52)}A52 52 0 1 1 ${f1(Math.cos(rad(40)) * 52)} ${f1(Math.sin(rad(40)) * 52)}" fill="none" stroke="${SERO}" stroke-width="6" stroke-linecap="round"/>
+            <circle r="37" fill="#0b1b3a" fill-opacity="0.10" cy="4"/><circle r="36" fill="#fff" stroke="#93a4bf" stroke-width="2"/><g data-k="knob"><path d="M14 0H29" stroke="${INK}" stroke-width="7" stroke-linecap="round"/></g></g>${t(KX, KY + 66, 'Volume', { size: 15.5, w: 600, c: INK })}
+          ${t(370, 258, 'Command to move', { a: 'start', size: 15.5, w: 700, c: BLUE })}<path data-k="w0" fill="none" stroke="${BLUE}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+          ${t(370, 326, 'Stretch reflex', { a: 'start', size: 15.5, w: 700, c: GREEN })}<path data-k="w1" fill="none" stroke="${GREEN}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+          <g data-k="ask">${t(556, 410, 'Is the reflex turned up too?', { a: 'end', size: 17, w: 700, c: RED })}</g></g></g>
+      <g data-k="g2">${t(556, 27, 'How deep until the reflex fires?', { a: 'end', size: 17, w: 700, c: INK })}
+        <clipPath id="awin"><rect x="${MX}" y="${MY}" width="${MW}" height="${MH}" rx="18"/></clipPath><g clip-path="url(#awin)"><rect x="${MX}" y="${MY}" width="${MW}" height="${MH}" fill="#f3f7fd"/><g transform="translate(${MX + MW / 2} ${SKIN})">${view.body}</g>
+          <path data-k="l0" stroke="${INK}" stroke-width="2.500" stroke-dasharray="6 5" d="M${MX} ${f1(SKIN + BEFORE * K)}H${MX + MW}"/><path data-k="l1" stroke="${RED}" stroke-width="3" d="M${MX} ${f1(SKIN + AFTER * K)}H${MX + MW}"/></g>
+        <rect x="${MX + 1}" y="${MY + 1}" width="${MW - 2}" height="${MH - 2}" rx="17" fill="none" stroke="#c9d4e4" stroke-width="2"/>
+        ${t(MX + 14, MY + MH - 14, '', { a: 'start', size: 18, w: 700, k: 'when', halo: true })}${t(MX + 12, SKIN + 20, 'Skin', { a: 'start', size: 14, c: '#6b4a3c', w: 600, halo: true, k: 'skinT' })}${t(MX + 12, f1(SKIN + AFTER * K - 8), '90 min after', { a: 'start', size: 14.5, w: 700, c: RED, k: 't1', halo: true })}
+        ${t(MX + 12, f1(SKIN + BEFORE * K + 20), 'Before', { a: 'start', size: 16, w: 700, c: INK, k: 't0', halo: true })}
+        <g data-k="gap"><path d="M${MX + MW - 34} ${f1(SKIN + AFTER * K + 4)}V${f1(SKIN + BEFORE * K - 4)}" stroke="${RED}" stroke-width="4"/><path d="M${MX + MW - 42} ${f1(SKIN + AFTER * K + 11)}L${MX + MW - 34} ${f1(SKIN + AFTER * K + 2)}L${MX + MW - 26} ${f1(SKIN + AFTER * K + 11)}" fill="none" stroke="${RED}" stroke-width="4" stroke-linejoin="round"/></g>
+        ${t(556, 362, '3.6 mm sooner: a touchier reflex', { a: 'end', size: 18, w: 700, c: RED, k: 'sooner' })}${t(556, 388, 'One person. Elbow strength was measured too.', { a: 'end', size: 15, k: 'also' })}</g>
       <g data-k="g3"><rect x="4" y="38" width="552" height="${OY - 38}" rx="16" fill="${RED}" fill-opacity="0.07"/><rect x="4" y="${OY}" width="552" height="168" rx="16" fill="${BLUE}" fill-opacity="0.06"/>
         <path d="M14 ${OY}H546M${OX} 48V382" stroke="#8a97ab" stroke-width="1.500" stroke-dasharray="4 5"/>
         ${t(16, 62, 'More spastic', { a: 'start', size: 17, w: 700, c: RED })}${t(16, 380, 'Less spastic', { a: 'start', size: 17, w: 700, c: BLUE })}
@@ -91,84 +112,92 @@ export const air = {
   },
   init(svg) {
     const k = parts(svg);
+    const [inHose, inCord] = [along(k.hose), along(k.run)];
     let now = -1;
     let old = 0;
-    const dent = (z) => `M-60 ${SKIN}C-34 ${SKIN} -20 ${SKIN} -14 ${f1(lerp(SKIN, z, 0.6))}C-11 ${f1(z - 4)} -8 ${f1(z)} 0 ${f1(z)}S11 ${f1(z - 4)} 14 ${f1(lerp(SKIN, z, 0.6))}C20 ${SKIN} 34 ${SKIN} 60 ${SKIN}`;
+    /** a train of pulses, h high, from x0 to x1 */
+    const wave = (x0, x1, y, h, ph) => {
+      const p = [];
+      for (let x = x0; x <= x1; x += 3) p.push([x, y - h * Math.max(0, Math.sin((x - x0) * 0.105 - ph)) ** 3]);
+      return poly(p);
+    };
     const show_ = [
-      // breathe: fifteen dips in thirty minutes
+      // breathe: the wheel of air turns, fifteen times
       (s) => {
-        const b = lin(s, 0.35, 4) * BOUTS;
-        k.flow.setAttribute('transform', `translate(${f1(-b * 2 * SEG)} 0)`);
-        const low = b < BOUTS && b % 1 >= 0.5;
-        k.o2.textContent = low ? '9% oxygen' : '21% oxygen';
-        k.o2.setAttribute('fill', low ? LOW : '#5f86bd');
-        k.kind.textContent = low ? 'low-oxygen air' : 'room air';
-        const x = CX0 + ((CX1 - CX0) / (BOUTS + 0.5)) * b + (b >= BOUTS ? 99 : 0);
-        const done = LEVEL.filter((q) => q[0] <= x + 0.01);
-        const last = done[done.length - 1] || LEVEL[0];
-        k.curve.setAttribute('d', poly([...done, [Math.min(CX1, x), last[1]]]));
-        const n = Math.min(BOUTS, Math.floor(b + 0.5));
-        k.count.textContent = n ? `${n} short dip${n > 1 ? 's' : ''}` : '';
-      },
-      // the idea: serotonin settles on the cell, and more signals get through
-      (s) => {
-        const fall = lin(s, 0.5, 1.9);
-        show(k.sero, seg(s, 0.4, 0.8));
-        k.sero.textContent = 'Serotonin';
-        DROPS.forEach(([x0, y0, x1, y1], i) => {
-          const u = seg(s, 0.45 + i * 0.07, 1.25 + i * 0.07);
-          set(k[`d${i}`], { cx: f1(lerp(x0, x1, u)), cy: f1(lerp(y0, y1, u)) });
-          show(k[`d${i}`], lin(s, 0.4 + i * 0.07, 0.6 + i * 0.07));
-        });
-        const wake = seg(fall, 0.4, 1);
-        show(k.halo, (0.18 * wake).toFixed(3));
-        k.cns.setAttribute('opacity', (0.5 * wake).toFixed(2));
-        let twitch = 0;
-        for (let i = 0; i < 3; i++) {
-          // before: one of three gets through; afterwards all of them
-          [0, 1].forEach((late) => {
-            const at = (late ? 2.25 : 0.05) + i * 0.3;
-            const inn = lin(s, at, at + 0.45);
-            const out = lin(s, at + 0.45, at + 0.85);
-            const passes = late || i === 0;
-            if (late === (s > 2.2 ? 1 : 0)) {
-              k[`in${i}`].setAttribute('cx', f1(lerp(302, NX - 26, inn)));
-              show(k[`in${i}`], inn > 0 && inn < 1 ? 1 : 0);
-              k[`out${i}`].setAttribute('cx', f1(lerp(NX + 26, 484, out)));
-              show(k[`out${i}`], passes && out > 0 && out < 1 ? 1 : 0);
-            }
-            if (passes) twitch = Math.max(twitch, (late ? 1 : 0.5) * Math.sin(Math.PI * lin(s, at + 0.8, at + 1.15)));
-          });
+        const b = clamp(roundsAt(s), 0, ROUNDS);
+        const fast = s > 3 * SLOW;
+        const turn = fast ? 3 + (s - 3 * SLOW) * 1.5 : b; // fast motion counts faster than the wheel turns
+        k.wheel.setAttribute('transform', `rotate(${f1(90 + turn * 360)} ${WX} ${WY})`);
+        const low = turn % 1 >= 0.5;
+        const over = seg(s, 3 * SLOW, 3 * SLOW + 0.3);
+        k.o2.textContent = over > 0.5 ? '15×' : low ? '9%' : '21%';
+        k.ox.textContent = over > 0.5 ? 'in 30 minutes' : 'oxygen';
+        k.o2.setAttribute('fill', over > 0.5 ? INK : low ? LOW : '#3f7ad0');
+        k.kind.textContent = over > 0.5 ? 'Low and normal in turn' : low ? 'Low oxygen' : 'Normal air';
+        k.kind.setAttribute('fill', over > 0.5 ? INK : low ? LOW : '#3f7ad0');
+        const n = Math.min(ROUNDS, Math.floor(b + 0.5));
+        for (let i = 0; i < ROUNDS; i++) k[`q${i}`].setAttribute('fill', i < n ? LOW : '#dbe4f1');
+        k.count.textContent = `Round ${Math.max(1, Math.min(ROUNDS, Math.ceil(b + 0.001)))} of ${ROUNDS}`;
+        // the air on its way: what left the wheel a moment ago; three of seven bubbles are left when oxygen is low
+        for (let i = 0; i < BUBBLES; i++) {
+          const u = (i / BUBBLES + s * 0.62) % 1; // 0 at the wheel, 1 at the mask
+          const left = turn - (u / 0.62) * (fast ? 1.5 : 1 / SLOW);
+          const thin = ((left % 1) + 1) % 1 >= 0.5;
+          const p = inHose(1 - u);
+          set(k[`b${i}`], { cx: f1(p.x), cy: f1(p.y + 3 * Math.sin(i * 2.4)) });
+          show(k[`b${i}`], (thin && (i * 3) % 7 > 2 ? 0 : 1) * Math.min(1, (1 - u) * 12));
         }
-        k.mus.setAttribute('transform', `scale(${(1 - 0.1 * twitch).toFixed(3)} ${(1 + 0.3 * twitch).toFixed(3)})`);
-        [0.6, 2.2].forEach((a, i) => show(k[`y${i}`], seg(s, a, a + 0.4)));
       },
-      // measure: press until the reflex answers, three times
+      // how it may work: neck, brainstem, spinal cord
       (s) => {
-        VISITS.forEach(([, mm], i) => {
-          const at = 0.3 + i * 0.95;
-          const d = mm * seg(s, at, at + 0.62);
-          const hit = lin(s, at + 0.62, at + 0.74);
-          const z = SKIN + d * MM + (s > at + 0.62 ? 5 * Math.sin(Math.PI * hit) : 0) - (s < at ? 14 : 0) * (1 - lin(s, at - 0.2, at));
-          k[`tp${i}`].setAttribute('transform', `translate(0 ${f1(z)})`);
-          const c = dent(Math.max(SKIN + 0.5, z));
-          k[`sk${i}`].setAttribute('d', c);
-          k[`fl${i}`].setAttribute('d', `${c}V400H-60Z`);
-          const f = s > at + 0.68 ? Math.max(0.16, 0.5 * Math.sin(Math.PI * lin(s, at + 0.68, at + 1.1))) : 0;
-          set(k[`fx${i}`], { cy: f1(z + 4), opacity: f.toFixed(2) });
-          k[`dl${i}`].setAttribute('d', s > at + 0.7 ? `M-36 ${f1(SKIN + mm * MM)}H36` : '');
-        });
-        const e = seg(s, 3, 3.4);
-        k.sooner.textContent = 'The reflex starts 3.6 mm sooner';
-        show(k.sooner, e);
+        const [a, b, c] = [seg(s, 0.3, 0.7), seg(s, 1.6, 2), seg(s, 3.1, 3.5)];
+        [a, b, c].forEach((v, i) => show(k[`y${i}`], v));
+        show(k.sensor, a);
+        const ping = lin((s - 0.4) % 0.9, 0, 0.9);
+        set(k.ping, { r: f1(8 + 18 * ping) });
+        show(k.ping, s > 0.4 && s < 3 ? (1 - ping).toFixed(2) : 0);
+        draw(k.up, seg(s, 1.1, 1.6));
+        show(k.up, s > 1.1 ? 1 : 0);
+        show(k.stem, b);
+        show(k.glow, (b * (0.22 + 0.12 * Math.sin(s * 7))).toFixed(2));
+        const flood = seg(s, 1.9, 3.3);
+        draw(k.flood, flood);
+        show(k.flood, flood > 0 ? 1 : 0);
+        for (let i = 0; i < 9; i++) {
+          const u = (i / 9 + s * 0.35) % 1;
+          const p = inCord(u);
+          set(k[`s${i}`], { cx: f1(p.x), cy: f1(p.y) });
+          show(k[`s${i}`], u < flood ? 0.95 : 0);
+        }
+        const loud = seg(s, 3.6, 5);
+        show(k.amp, seg(s, 3.2, 3.6));
+        k.knob.setAttribute('transform', `rotate(${f1(lerp(-200, 10, loud))})`);
+        draw(k.arc, lerp(0.08, 0.88, loud));
+        k.w0.setAttribute('d', wave(370, 552, 296, lerp(7, 25, loud), s * 9));
+        k.w1.setAttribute('d', wave(370, 552, 364, lerp(7, 25, loud), s * 9 + 1.4));
+        show(k.ask, seg(s, 5.2, 5.6));
+      },
+      // measure: the tip goes in until the reflex answers, before and 90 minutes after
+      (s) => {
+        const dip = (a, mm) => [lin(s, a, a + 1.1), seg(s, a + 1.9, a + 2.35), mm, Math.sin(Math.PI * lin(s, a + 1.12, a + 1.8)) ** 0.8];
+        const first = s < 2.75;
+        const [go, out, mm, jump] = first ? dip(0.3, BEFORE) : dip(2.9, AFTER);
+        const d = lerp(lerp(-5.5, mm, go), first ? -5.5 : mm, out);
+        view.move(k, { d, pull: 0.9 * jump, hot: jump });
+        k.when.textContent = first ? 'Before' : '90 minutes after';
+        k.when.setAttribute('fill', first ? INK : RED);
+        [k.l0, k.t0].forEach((e) => show(e, seg(s, 1.4, 1.6)));
+        show(k.l1, seg(s, 4, 4.2));
+        const e = seg(s, 4.5, 4.9);
+        [k.gap, k.sooner, k.also, k.t1].forEach((q) => show(q, e));
+        [k.when, k.skinT].forEach((q) => show(q, 1 - e));
       },
       // seven people leave the middle
       (s) => {
-        const [up, right] = [0, 0].map(() => 0);
-        let [a, b] = [up, right];
+        let [a, b] = [0, 0];
         PEOPLE.forEach((p, i) => {
-          const at = 0.45 + i * 0.16;
-          const u = seg(s, at, at + 0.7);
+          const at_ = 0.45 + i * 0.16;
+          const u = seg(s, at_, at_ + 0.7);
           const [x, y] = place(p);
           const start = [OX + (i - 3) * 15, OY];
           k[`p${i}`].setAttribute('transform', `translate(${f1(lerp(start[0], x, u))} ${f1(lerp(start[1], y, u))}) scale(${f1(lerp(0.8, 1, u))})`);
@@ -178,13 +207,12 @@ export const air = {
         k.r2.textContent = b ? `${b} of 7` : '';
       },
     ];
+    const MAN = [[1, 0], [0, 1], [0, 1], [0, 0]]; // with the mask, or seen through
     function render(s) {
       const step = Math.max(0, now);
       const g = seg(s, 0, 0.4);
       [0, 1, 2, 3].forEach((i) => show(k[`g${i}`], now < 0 ? (i ? 0 : 1) : i === now ? (old === now ? 1 : g) : i === old ? 1 - g : 0));
-      const there = (i) => (i === 3 ? 0 : 1);
-      show(k.man, f1(lerp(there(Math.max(0, old)), there(step), g)));
-      if (now !== 1) k.cns.setAttribute('opacity', old === 1 ? (0.5 * (1 - g)).toFixed(2) : 0);
+      ['manA', 'manB'].forEach((n, i) => show(k[n], f1(lerp(MAN[Math.max(0, old)][i], MAN[step][i], g))));
       k.thumb.setAttribute('transform', `translate(${f1(lerp(tabX(Math.max(0, old)), tabX(step), g))} 0)`);
       show(k.thumb, now < 0 ? 0 : 1);
       TABS.forEach((_, i) => {
@@ -204,7 +232,7 @@ export const air = {
     );
     return {
       stops: 4,
-      dwell: (n) => [3.6, 3.4, 3.2, 1.9][n],
+      dwell: (n) => [4.6, 5.2, 4.6, 1.9][n],
       step(n) {
         old = now < 0 ? Math.max(0, n) : now;
         now = n;

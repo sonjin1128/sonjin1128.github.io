@@ -60,6 +60,31 @@ export const PROFILE = {
     'I am a postdoctoral scholar with Dr. William Z. Rymer at Northwestern University and Shirley Ryan AbilityLab, where I study spasticity and impaired motor control after stroke using force, EMG and ultrasound. Before that, I designed patented upper-limb rehabilitation robots during my Ph.D. at DGIST and built an immersive VR hand-rehabilitation system at KAIST.',
   ],
 
+  // ── The story after the opening: a cup, and the chain behind it ───────
+  story: {
+    titles: ['Picking up a cup takes a second.', 'Behind it runs a long chain.', 'One broken link can stop it.', 'I want to help make it simple again.'],
+    first: { name: 'Easy.', text: 'Nobody thinks about it.' },
+    // in the order in which the dominoes fall
+    chain: [
+      { name: 'Think.', color: '#6d4fd0', text: 'I want that cup.' },
+      { name: 'Plan.', color: '#6d4fd0', text: 'How far is it? How heavy?' },
+      { name: 'Command.', color: '#6d4fd0', text: 'The brain says go.' },
+      { name: 'Spinal cord.', color: '#a87400', text: 'The message travels down.' },
+      { name: 'Nerve.', color: '#b86200', text: 'At over 100 miles an hour.' },
+      { name: 'Muscle.', color: '#c43d3d', text: 'Thousands of fibers pull.' },
+      { name: 'Move.', text: 'Up it goes.' },
+      { name: 'Feel.', color: '#17804a', text: 'Is it slipping?' },
+      { name: 'Correct.', color: '#1f5fbf', text: 'A little more grip.' },
+    ],
+    breaks: [
+      { name: 'Stroke.', text: 'Part of the brain is damaged. The command is lost.' },
+      { name: 'Spinal cord injury.', text: 'The way down is cut. The message does not get through.' },
+      { name: 'Parkinson’s disease.', text: 'Starting is hard. Movements come late and stay small.' },
+      { name: 'Multiple sclerosis.', text: 'The insulation of nerve fibers wears off. Messages slow down or get lost.' },
+    ],
+    last: { name: 'Link by link.', text: '' },
+  },
+
   // ── Research philosophy (v5) ───────────────────────────────────────────
   philosophy: [
     { title: 'Making the complex simple.' },
@@ -109,7 +134,7 @@ export const PROFILE = {
     },
   ],
   // then every study at the part of the loop it works on, in the order of the page below. at: scripts/figures-loop.js knows the places
-  loopMapTitle: 'I work on every part of it.',
+  loopMapTitle: 'One small part at a time.',
   loopMap: [
     { program: 'measure', name: 'Measure', items: [
       { at: 'reflex', part: 'Reflex', ask: 'How easily does it fire?', id: 'res-spasticity' },
@@ -448,7 +473,7 @@ export const PROFILE = {
     {
       id: 'pub-bae-2020-brainbehav',
       picture: 'sessions',
-      line: 'Same robot, same movement, ten sessions, and the brain answered differently every time: repeatability was 0.002 out of 1. Being moved is not enough; taking part may be what counts.',
+      line: 'A robot moved the same hand the same way in ten sessions, and the brain answered differently each time (reliability 0.002 out of 1). The missing part may be the person’s own effort.',
       year: '2020',
       type: 'journal',
       title:

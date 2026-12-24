@@ -79,9 +79,18 @@ export function initSteps(items, screen) {
     show(it, n);
   }
 
+  /** Some figures walk on by themselves: go on from where they are */
+  function catchUp(it) {
+    const n = it.api.at?.() ?? it.step;
+    if (it.step >= 0 && n > it.step) {
+      it.step = n;
+      it.want = Math.max(it.want, n);
+    }
+  }
   function push(d, it) {
     way = d;
     pushed = true;
+    if (it) catchUp(it);
     // while a step plays, one more can wait its turn
     if (d > 0 && it && it.step >= 0 && !it.done) ask(it, Math.min(it.want, it.step) + 1);
   }

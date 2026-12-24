@@ -1,15 +1,15 @@
-import { PROFILE } from '../data/profile.js?v=20261224a';
-import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261224a';
-import { FIG_INFO } from './figures-info.js?v=20261224a';
-import { initFX } from './fx.js?v=20261224a';
-import { initPubs } from './pubs.js?v=20261224a';
-import { storyAt } from './steps.js?v=20261224a';
+import { PROFILE } from '../data/profile.js?v=20261224b';
+import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261224b';
+import { FIG_INFO } from './figures-info.js?v=20261224b';
+import { initFX } from './fx.js?v=20261224b';
+import { initPubs } from './pubs.js?v=20261224b';
+import { storyAt } from './steps.js?v=20261224b';
 import {
   reducedMotion,
   initLoop,
   toast,
   initTimelines,
-} from './motion.js?v=20261224a';
+} from './motion.js?v=20261224b';
 
 function escapeHtml(str) {
   return String(str)
@@ -142,6 +142,19 @@ function boot() {
         </div>
       </div>`;
   };
+
+  // ── The story of a cup ──
+  const { titles, first, chain, breaks, last } = PROFILE.story;
+  const storyLabel =
+    'A round blue toy person at a table picks up a cup: it takes a second. Then a long row of dominoes grows out of the table, from the head of the toy to the cup and back. A thought drops onto the first one, and link by link they fall: think, plan, command, spinal cord, nerve, muscle, move, feel, correct. Then links break. After a stroke three dominoes of the brain are missing; after a spinal cord injury three in the cord: the row stops there and the cup stays on the table. In Parkinson’s disease the row starts slowly and the cup is hardly lifted. In multiple sclerosis the dominoes wear down and the row dies out. At the end blue dominoes fill the gaps, the row runs through, and the toy raises the cup.';
+  const storyNote = (key, n) => `<p class="story-note" data-note="${key}"${n.color ? ` style="--c:${n.color}"` : ''}><strong>${escapeHtml(n.name)}</strong>${n.text ? ` ${escapeHtml(n.text)}` : ''}</p>`;
+  const storyStage = (kind, w, h) => `<div class="fig-track is-pinned story-${kind}"><div class="fig-hold">
+      <div class="story-titles">${titles.map((x) => `<p class="story-title">${escapeHtml(x)}</p>`).join('')}</div>
+      ${sceneSvg('story', w, h, '', 'story-svg')}
+      <div class="story-notes">${storyNote('s0', first)}${chain.map((n, i) => storyNote(`w${i}`, n)).join('')}${breaks.map((n, i) => storyNote(`s${i + 2}`, n)).join('')}${storyNote('s6', last)}</div>
+      <div class="story-dots">${['A cup', 'The chain', ...breaks.map((n) => n.name.replace('.', '')), 'Mended'].map((n, i) => `<button type="button" data-stop="${i}" aria-label="${escapeHtml(n)}"></button>`).join('')}</div>
+    </div></div>`;
+  document.getElementById('story-stage').innerHTML = `${storyStage('wide', 1040, 520)}${storyStage('phone', 350, 344)}<p class="visually-hidden">${escapeHtml(storyLabel)}</p>`;
 
   const loopLabel =
     'The movement loop on a person who lifts a cup. Command: an order leaves the left side of the brain, crosses over, runs down the spinal cord and out through the nerves to the right arm; the hand closes and the arm lifts the cup. Feedback: touch and muscle sense travel from the fingers back to the brain. Reflex: a weight drops into the cup and the arm dips; the spinal cord makes the muscle pull it back up, and the brain hears about it only afterwards. At the end six points light up on the body, one for every study: reflex, muscles, movement, feedback, spinal cord and brain.';

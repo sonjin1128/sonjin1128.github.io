@@ -127,11 +127,6 @@ export function initPubs({ list, tabs, view, counter, toolbar, calm }) {
     }, true);
   });
 
-  // pictures move a little, but only while somebody can see them
-  if (!calm && 'IntersectionObserver' in window) {
-    const eye = new IntersectionObserver((all) => all.forEach((e) => e.target.classList.toggle('is-live', e.isIntersecting && cards())), { threshold: 0.6 });
-    rows.forEach((r) => eye.observe(art(r)));
-  }
   slide();
   window.addEventListener('resize', () => {
     slide();

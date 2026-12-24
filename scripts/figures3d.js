@@ -7,19 +7,20 @@
  * Each scene takes the empty <svg>, puts a canvas behind it, and returns
  * { scroll(p), live(time, dt) }.
  */
-import { ART } from '../data/art.js?v=20261224a';
-import { MODELS } from '../data/models.js?v=20261224a';
-import { studio, solids, skin, unpack, camera, look, mul, shift, turnXY, turnZY, UNIT } from './ink3d.js?v=20261224a';
-import { INK, SEC, MUTED, GRID, BLUE, RED, GREEN, clamp, seg, lerp, rad, f1, set, show, poly, parts, t, brain, scale, tail, drawTail, ang, wrap180, fourBar, rot } from './draw.js?v=20261224a';
+import { ART } from '../data/art.js?v=20261224b';
+import { MODELS } from '../data/models.js?v=20261224b';
+import { studio, solids, skin, unpack, camera, look, mul, shift, turnXY, turnZY, UNIT } from './ink3d.js?v=20261224b';
+import { INK, SEC, MUTED, GRID, BLUE, RED, GREEN, clamp, seg, lerp, rad, f1, set, show, poly, parts, t, brain, scale, tail, drawTail, ang, wrap180, fourBar, rot } from './draw.js?v=20261224b';
 
-const BODYLINE = '#5b6b85'; // the person: pale, softly lit, thin line
+const BODYLINE = '#5b6b85'; // the hand: pale, softly lit, thin line
+const TOYLINE = '#2f63bd'; // the person: the round blue toy
 /* metal, dark metal, black, belt, padding, strap, -, accent, person, hand */
 const MATERIALS = [
   ['#ffffff', '#e2e8f1', '#c4cedc'], ['#dfe6ef', '#c0cbda', '#9fadc1'], ['#414b5c', '#2b3341', '#1b212b'], ['#6b7686', '#515b6a', '#3d4552'],
   ['#dbe6f6', '#bccde6', '#9db3d3'], ['#5b6b84', '#46546a', '#364254'], ['#141a26', '#141a26', '#141a26'], ['#8fb4ea', '#6f9cdd', '#4c7cc4'],
-  ['#ffffff', '#e6ecf5', '#a9b7cb'], ['#ffffff', '#e6ecf5', '#a9b7cb'], ['#ffffff', '#ffffff', '#ffffff'], ['#ffffff', '#ffffff', '#ffffff'],
+  ['#b2d1ff', '#82b1fb', '#5790ef'], ['#ffffff', '#e6ecf5', '#a9b7cb'], ['#ffffff', '#ffffff', '#ffffff'], ['#ffffff', '#ffffff', '#ffffff'],
 ];
-const LINES = [INK, INK, INK, INK, INK, INK, INK, INK, BODYLINE, BODYLINE, INK, INK];
+const LINES = [INK, INK, INK, INK, INK, INK, INK, INK, TOYLINE, BODYLINE, INK, INK];
 const PALE = { blue: [0.62, 0.76, 0.95], red: [0.95, 0.66, 0.64], green: [0.56, 0.8, 0.66] };
 const DEEP = { blue: [0.36, 0.56, 0.86], red: [0.82, 0.38, 0.36], green: [0.3, 0.62, 0.44] };
 

@@ -3,9 +3,9 @@
  * remove it. Native scrolling only; scrolling back reverses each effect;
  * reduced-motion users see the finished state.
  */
-import { reducedMotion } from './motion.js?v=20261224a';
-import { whenNear } from './draw.js?v=20261224a';
-import { initSteps, storyAt } from './steps.js?v=20261224a';
+import { reducedMotion } from './motion.js?v=20261224b';
+import { whenNear } from './draw.js?v=20261224b';
+import { initSteps, storyAt } from './steps.js?v=20261224b';
 
 export const FX = {
   signal: true, // opening: the headline grows out of a muscle signal
@@ -554,7 +554,7 @@ function initFigures(loopNodes) {
     }
   }
 
-  Promise.all([import('./figures.js?v=20261224a'), import('./cards.js?v=20261224a')]).then(([{ SCENES }, { THUMBS }]) => {
+  Promise.all([import('./figures.js?v=20261224b'), import('./cards.js?v=20261224b')]).then(([{ SCENES }, { THUMBS }]) => {
     document.querySelectorAll('[data-thumb]').forEach((svg) => (svg.innerHTML = THUMBS[svg.dataset.thumb]()));
     const list = document.getElementById('pub-list');
     const wait = list ? [...list.querySelectorAll('[data-src]')] : [];

@@ -7,23 +7,23 @@ export const FIG_INFO = {
   'res-spasticity': [
     {
       scene: 'tap',
-      box: [560, 726],
+      box: [560, 678],
       pin: 190,
       label:
-        'A seated person with the right forearm in a cast. A linear motor on a stage presses its thin tip on the biceps tendon in the elbow crease, at 0, 4, 8, 12, 16 and 20 millimeters, and taps at each depth. A stretch signal travels from the muscle up to the spinal cord every time. At 0, 4 and 8 millimeters nothing comes back. From 12 millimeters on the spinal cord answers: first a burst appears in the EMG, the electrical signal of the muscle, and a moment later the muscle pulls and the force sensor behind the tip feels the push. Both grow at 16 and at 20 millimeters.',
+        'A person with the right forearm in a cast. A linear motor presses its short round tip into the skin of the elbow crease, onto the biceps tendon, at 4, 8, 12, 16 and 20 millimeters, and taps at each depth. A lens follows what happens: the skin and the tendon bend under the tip, then a stretch signal runs into the spinal cord and fills a nerve cell. At 4 and 8 millimeters it is too weak and nothing comes back. From 12 millimeters on the cell fires and the spinal cord answers by itself: first a burst appears in the EMG, the electrical signal of the muscle, and a moment later the muscle jumps and the force sensor behind the tip feels the pull. Both grow at 16 and at 20 millimeters.',
       caption:
-        'Each tap goes 4 mm deeper. Deep enough, the spinal cord answers: first the muscle fires, then it pulls. Slow motion, schematic signals.',
+        'Each tap goes 4 mm deeper. At 4 and 8 mm nothing comes back; from 12 mm the spinal cord answers and the muscle jumps. Slow motion, schematic signals.',
       refs: [
-        ['Yang 2026, Fig. 1', 'https://doi.org/10.1109/TNSRE.2026.3705277'],
+        ['Chardon 2014, Fig. 1', 'https://doi.org/10.1109/TNSRE.2014.2299753'],
         ['Bae 2025, Figs. 2, 3', 'https://doi.org/10.3389/fstro.2025.1534600'],
       ],
     },
     {
       scene: 'depth',
-      box: [560, 624],
+      box: [560, 616],
       pin: 170,
       label:
-        'Depth at which the stretch reflex begins in one stroke survivor: 13.8 mm before 4 mg of cyproheptadine, 17.8 mm at 2 hours, 17.6 at 4 hours and 17.7 at 6 hours. Below, the clinical test done at the same four times: a therapist in blue gloves holds the elbow with one hand and snaps the arm straight with the other until it catches. The score, judged by hand, comes out as 3 every time.',
+        'At each visit the tip presses into the skin of the elbow crease until the reflex fires, and the depth goes into a chart. One stroke survivor: 13.8 mm before 4 mg of cyproheptadine, 17.8 mm at 2 hours, 17.6 at 4 hours and 17.7 at 6 hours. Below, the clinical test done at the same four times: a therapist in blue gloves holds the elbow with one hand and snaps the arm straight with the other until it catches. The score, judged by hand, comes out as 3 every time.',
       caption:
         'A shallow number means the muscle is on edge. One dose of cyproheptadine calmed it for hours; the clinical score (Modified Ashworth Scale) did not notice. One stroke survivor.',
       refs: [['Bae 2025, Table 1', 'https://doi.org/10.3389/fstro.2025.1534600']],
@@ -41,12 +41,12 @@ export const FIG_INFO = {
     },
     {
       scene: 'teams',
-      box: [560, 500],
+      box: [560, 540],
       pin: 120,
       label:
-        'One body, the left half seen from the front, the right half from behind, with eight muscles of the right arm: front, side and rear shoulder, chest, biceps, forearm and two parts of the triceps. Lines join muscles that rise and fall together. Pushing up, averaged over eight stroke survivors: 8 pairs. Pushing outward: 4 pairs. In one person with a mild stroke: 9 pairs in two separate teams, biceps, forearm and front shoulder in front, triceps, side and rear shoulder behind. In one person with a severe stroke: 3 pairs.',
+        'The arm affected by the stroke, seen from the side, with the eight muscles that were recorded on it: side, rear and front shoulder, chest, biceps, forearm and two parts of the triceps. A small person beside it shows which arm this is. Lines join muscles that rise and fall together, and muscles joined by lines share a colour: one team. Pushing up, averaged over eight stroke survivors: 8 pairs, one team of six muscles. Pushing outward: 4 pairs in two teams. In one person with a mild stroke: 9 pairs in two teams, biceps, forearm and front shoulder on one side, triceps, side and rear shoulder on the other. In one person with a severe stroke: 3 pairs.',
       caption:
-        'Muscles work in teams. A line joins two that rise and fall together. The team changes with the direction; after a severe stroke few lines are left.',
+        'Muscles work in teams. A line joins two that rise and fall together; one color, one team. The teams change with the direction, and after a severe stroke few lines are left.',
       refs: [['Bae 2026, Figs. 7, 8', 'https://doi.org/10.1186/s12984-026-02165-6']],
     },
   ],
@@ -90,13 +90,13 @@ export const FIG_INFO = {
   'res-aih': [
     {
       scene: 'aih',
-      box: [560, 474],
+      box: [560, 478],
       pin: 130,
       label:
-        'Four steps. Breathe: a person with a mask breathes air with 9 percent oxygen and room air with 21 percent in turn, 15 short dips in about 30 minutes. Why: low oxygen releases serotonin in the spinal cord, and nerve cells there may fire more easily. Measure: in one person the reflex depth is measured before, and 30 and 90 minutes after; the reflex starts 3.6 millimeters sooner. Result: 90 minutes later 6 of 7 people were more spastic and 4 of 7 were stronger; 3 were both.',
+        'Four steps. Breathe: a round blue toy person wears a mask over nose and mouth; a hose leads to a turning wheel, half of it air with 21 percent oxygen, half with 9 percent, so low and normal oxygen take turns, 15 times in 30 minutes. Why, as other studies explain it: sensors in the neck notice the low oxygen, the brainstem answers with serotonin that runs down the spinal cord, and nerve cells there wake up; the command to move gets louder, and the question is whether the stretch reflex gets louder too. Measure: the round tip of the tapper presses into the skin until the reflex fires, before and 90 minutes after; in one person it fired 3.6 millimeters sooner. Result: 90 minutes later 6 of 7 people were more spastic and 4 of 7 were stronger; 3 were both.',
       caption:
         'A pilot study in seven people with chronic stroke. Breathing low-oxygen air made some of them stronger and most of them more spastic, so both have to be measured.',
-      refs: [],
+      refs: [['Mechanism: Vose 2022', 'https://doi.org/10.1016/j.expneurol.2021.113891']],
     },
   ],
   'res-cortical': [

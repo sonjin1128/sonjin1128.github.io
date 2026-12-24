@@ -915,21 +915,6 @@ article[id] {
 
 /* ── Statement lines: masked reveal ────────────────────────────────────── */
 
-/* ── Research story ────────────────────────────────────────────────────── */
-.story {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: 56px;
-  align-items: start;
-}
-
-@media (max-width: 920px) {
-  .story {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-}
-
 /* ── Publications: search, gliding filter, collapse, cite ──────────────── */
 .pub-toolbar {
   align-items: center;
@@ -3223,86 +3208,6 @@ body.is-machine-mode .rail {
   }
 }
 
-/* Publication pictures: small, slow movements while a card is on screen */
-.is-live .pc-hop {
-  animation: pc-hop 3.6s ease-in-out infinite;
-}
-@keyframes pc-hop {
-  0%, 34%, 92%, 100% { transform: translateY(11px); }
-  42%, 74% { transform: none; }
-}
-.is-live .pc-press {
-  animation: pc-press 4.2s ease-in-out infinite;
-}
-@keyframes pc-press {
-  0%, 12% { transform: translateY(-34px); }
-  44%, 80% { transform: none; }
-  100% { transform: translateY(-34px); }
-}
-.is-live .pc-spark {
-  animation: pc-spark 4.2s ease-in-out infinite;
-}
-@keyframes pc-spark {
-  0%, 43% { opacity: 0; }
-  47%, 78% { opacity: 1; }
-  86%, 100% { opacity: 0; }
-}
-.pc-come {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-.is-live .pc-come {
-  animation: pc-come 2.8s cubic-bezier(0.5, 0, 0.9, 0.6) infinite;
-}
-.is-live .pc-come.is-late {
-  animation-delay: -1.4s;
-}
-@keyframes pc-come {
-  0% { opacity: 0; transform: translate(var(--x), var(--y)) scale(0.3); }
-  25% { opacity: 1; }
-  88% { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: translateY(16px) scale(1.12); }
-}
-.is-live .pc-blink {
-  animation: pc-blink 6s ease-in-out infinite;
-  animation-delay: calc(var(--i) * 0.6s - 6s);
-}
-@keyframes pc-blink {
-  0%, 22%, 100% { opacity: 0.35; }
-  8%, 14% { opacity: 1; }
-}
-/* the robot in modules: elbow off and on again, then the hand */
-.is-live .pc-part.pc-elbow {
-  animation: pc-off 9s ease-in-out infinite;
-}
-.is-live .pc-part.pc-hand {
-  animation: pc-off 9s ease-in-out -4.5s infinite;
-}
-.is-live .pc-elbow .pc-on {
-  animation: pc-fade 9s ease-in-out infinite;
-}
-.is-live .pc-hand .pc-on {
-  animation: pc-fade 9s ease-in-out -4.5s infinite;
-}
-.is-live .pc-elbow .pc-knob {
-  animation: pc-knob 9s ease-in-out infinite;
-}
-.is-live .pc-hand .pc-knob {
-  animation: pc-knob 9s ease-in-out -4.5s infinite;
-}
-@keyframes pc-off {
-  0%, 10%, 48%, 100% { opacity: 1; transform: none; }
-  16%, 40% { opacity: 0; transform: translateY(-16px); }
-}
-@keyframes pc-fade {
-  0%, 9%, 46%, 100% { opacity: 1; }
-  13%, 42% { opacity: 0; }
-}
-@keyframes pc-knob {
-  0%, 9%, 46%, 100% { transform: none; }
-  13%, 42% { transform: translateX(-14px); }
-}
-
 /* A word in a drawing that gives way to the next one */
 .fig-word {
   opacity: 0;
@@ -3710,5 +3615,120 @@ body.is-machine-mode .rail {
 @media print {
   .rail {
     display: none;
+  }
+}
+
+/* The story of a cup: headline, the 3D scene, one line of words, page dots */
+.story {
+  padding: 24px 0 8px;
+}
+.story .fig-hold {
+  text-align: center;
+}
+.story-phone {
+  display: none;
+}
+.story-svg {
+  pointer-events: none;
+}
+/* pressing the scene plays the step once more */
+.story-stage {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* the table runs out of the picture softly */
+.story-stage .fig-solid {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent), linear-gradient(transparent, #000 7%, #000 88%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent), linear-gradient(transparent, #000 7%, #000 88%, transparent);
+  mask-composite: intersect;
+}
+.story-titles,
+.story-notes {
+  display: grid;
+  justify-items: center;
+}
+.story-title,
+.story-note {
+  grid-area: 1 / 1;
+  margin: 0;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.28s ease, transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  text-wrap: balance;
+}
+.story-title {
+  color: var(--ink);
+  font-size: clamp(30px, 4.4vw, 58px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+.story-note {
+  max-width: 640px;
+  color: var(--ink-secondary);
+  font-size: clamp(18px, 1.7vw, 22px);
+  line-height: 1.4;
+}
+.story-note strong {
+  display: block;
+  color: var(--c, var(--ink));
+  font-size: 1.24em;
+  letter-spacing: -0.02em;
+}
+.story-title.is-on,
+.story-note.is-on {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.12s;
+}
+.story-dots {
+  display: flex;
+  justify-content: center;
+  margin-top: 4px;
+}
+.story-dots button {
+  width: 28px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.story-dots button::before {
+  content: '';
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin: auto;
+  border-radius: 8px;
+  background: #c3cddb;
+  transition: width 0.35s ease, background-color 0.35s ease;
+}
+.story-dots .is-on::before {
+  width: 22px;
+  background: var(--accent);
+}
+@media (max-width: 680px) {
+  .story-wide {
+    display: none;
+  }
+  .story-phone {
+    display: block;
+  }
+  .story-titles {
+    min-height: 66px;
+    align-items: end;
+  }
+  .story-notes {
+    min-height: 78px;
+    align-items: start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-title,
+  .story-note {
+    transition: none;
   }
 }
