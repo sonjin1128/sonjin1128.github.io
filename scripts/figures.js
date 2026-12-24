@@ -564,7 +564,7 @@ const mine = (n) => {
   const [x0, y0, x1, y1] = P_[n];
   return `<svg data-k="my${n}" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" viewBox="0 0 ${x1 - x0} ${y1 - y0}" overflow="hidden">${pic(`play-${n}`, 0, 0, (x1 - x0) * 7, y1 - y0, `data-k="my${n}-i"`)}</svg>`;
 };
-const activity = (name, w, h, k) => `<image data-k="${k}" href="assets/figures/map-${name}.webp" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}"/>`;
+const activity = (name, w, h, k) => `<image data-k="${k}" data-src="assets/figures/map-${name}.webp" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}"/>`;
 const NOTE = 'M0 0V-19L13 -22.500V-4M0 0A4.600 3.700 -20 1 1 -1 -2.500M13 -3.500A4.600 3.700 -20 1 1 12 -6';
 /* what the player gets back */
 const BACK = [
@@ -792,7 +792,7 @@ const LANDS = {
 /* a landmark for every stop, feet at 0,0: where it stands, and how large */
 const SIGHTS = {
   wide: [[136, 306, 1], [474, 178, 1], [313, 297, 1], [98, 240, 0.95], [58, 180, 0.95], [846, 197, 1.05]],
-  phone: [[70, 191, 0.76], [318, 52, 0.8], [187, 192, 0.72], [57, 146, 0.72], [33, 98, 0.72], [200, 343, 0.8]],
+  phone: [[70, 191, 0.76], [318, 52, 0.8], [186, 196, 0.72], [57, 146, 0.72], [33, 98, 0.72], [200, 343, 0.8]],
 };
 const thin = `stroke="${INK}" stroke-width="1.500" stroke-linejoin="round" stroke-linecap="round"`;
 const LANDMARK = [

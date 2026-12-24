@@ -11,7 +11,7 @@ import { teamArt } from './figures-teams.js?v=20261224a';
 
 const small = (x, y, s, o = {}) => t(x, y, s, { size: 13, fixed: true, ...o });
 const card = (name, x = 0, w = 320) => pic(`card-${name}`, x, 0, w, 180);
-const map = (v, extra = '') => `<image href="assets/figures/map-wrist.webp" x="-100" y="-75" width="200" height="150" opacity="${v}" ${extra}/>`;
+const map = (v, extra = '') => `<image data-src="assets/figures/map-wrist.webp" x="-100" y="-75" width="200" height="150" opacity="${v}" ${extra}/>`;
 const C = BODY.cards;
 
 /* a small speed dial: three zones, the needle on one of them */

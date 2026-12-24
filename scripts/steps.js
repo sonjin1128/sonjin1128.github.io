@@ -4,8 +4,8 @@
  * The figure waits in its place over a long stretch of empty page. A push (a
  * flick, a turn of the wheel, a key) shows the next step, however far it
  * carries, and a step plays to its end before the next one begins. Between two
- * pushes the page is put back to the start of the empty stretch, which nobody
- * can see. After the last step the next push leads on. Nothing is ever blocked:
+ * pushes the page is put back towards the start of the empty stretch, which
+ * nobody can see. After the last step the next push leads on. Nothing is ever blocked:
  * one long scroll passes through, and every step can be pressed as well.
  */
 const NARROW = 680;
@@ -89,7 +89,9 @@ export function initSteps(items, screen) {
     const p = into(it);
     const [low, high] = [it.top, it.top + it.room];
     if (p < low - 1 || p > high + 1) return; // the neighbours are in view
-    const goal = way > 0 && it.done ? high : low;
+    const on = way > 0;
+    if (on && !it.done && p - low < it.room * 0.42) return; // room enough for another push
+    const goal = on && it.done ? high : low;
     if (Math.abs(goal - p) > 2) window.scrollBy({ top: goal - p, behavior: 'instant' });
   }
   function settle() {
@@ -201,7 +203,7 @@ export function initSteps(items, screen) {
         if (it.done) return;
         clearTimeout(it.wait);
         it.wait = 0;
-        it.step = it.want = it.last;
+        it.step = it.want = it.track.dataset.step = it.last;
         it.done = true;
         it.api.finish();
       } else if (p > screen() * -0.18) {

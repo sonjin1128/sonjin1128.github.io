@@ -14,17 +14,20 @@
 ## 2. Motion
 
 - Every movement explains something: the headline grows out of a muscle signal, one dot carries the four lines of the Philosophy, the missing words in Gaps arrive together, and each research figure plays while the page holds it still.
-- The line down the left margin is the page as a muscle recording: a burst for every part, blue for what has been read, and it fires while one scrolls.
+- Dots down the left margin stand for the parts of the page. The part being read is a pill that fills with blue; near the pointer the dots swell and show their names.
+- Figures that tell a story in steps (movement loop, tendon tap, muscle teams, low oxygen) move one step per push of the scroll, however strong the push, and each step plays to its end. The steps can be pressed too. Nothing is blocked: a long scroll passes through.
+- The movement loop ends as a map: six points on the body, one for each study, and six links.
 - With "reduce motion" switched on, everything is shown finished and nothing moves.
 - Without scripts the headline and the main text are still there.
 
 ## 3. Buttons and links
 
-- Filled blue: the one main action (CV). Outlined: a second action (Email). Underlined text: leads to another site.
+- Filled blue: the one main action (CV). Outlined: a second action (Email), which opens over its neighbours in the same row and closes at the same calm pace. Underlined text: leads to another site.
+- A white pill on a pale blue track: one choice out of a few (depths, steps, Pictures or List).
 
 ## 4. Publications
 
-- Every paper and patent has a still sketch and one plain sentence, then the reference. A grid on a computer, a strip to swipe on a phone, and a plain list for those who want only the references.
+- Every paper and patent has a picture that a stranger can read, one plain sentence, then the reference. A grid on a computer, a strip to swipe on a phone, or a list. The switch between them carries every picture from its card to its row and back.
 
 ## 5. Content
 

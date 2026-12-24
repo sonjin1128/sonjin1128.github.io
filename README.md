@@ -18,16 +18,16 @@ Personal academic & rehabilitation robotics website for **Sungjin Bae, Ph.D.** �
    - `assets/Sungjin-Bae-CV.pdf`를 최신 NIH-style CV PDF로 덮어쓰기(파일명 유지)하면 다운로드 버튼에 즉시 반영됩니다.
 3. **그림 대신 실제 사진/영상 넣기**:
    - `assets/media/` 폴더에 `.jpg`, `.png`, `.gif`, `.mp4` 파일을 올린 뒤, `data/profile.js`의 해당 연구 항목에 `mediaSrc: 'assets/media/파일명.mp4'`와 `mediaCaption: '설명'`을 넣으면 움직이는 그림 대신 표시됩니다.
-   - 움직이는 그림은 `scripts/figures.js`(동작), `scripts/figures3d.js`(로봇 세 개의 동작), `scripts/figures-info.js`(설명글, 출처, 멈춰 있는 길이 `pin`), `scripts/figures-loop.js`(맨 처음 컵을 드는 그림), `data/art.js`(뇌, 지도 선 그림), `data/bodies.js`(사람 그림 속 신경과 근육의 위치), `data/models.js`(로봇 입체 모델)에 있습니다. 사람과 손 그림은 `assets/figures/people/`에 있습니다.
+   - 움직이는 그림은 `scripts/figures.js`(동작), `scripts/figures3d.js`(로봇 세 개의 동작), `scripts/figures-info.js`(설명글, 출처, 멈춰 있는 길이 `pin`), `scripts/figures-loop.js`(맨 처음 컵을 드는 그림과 연구 여섯 개로 가는 지도), `scripts/figures-teams.js`(근육 팀), `scripts/figures-air.js`(저산소 연구), `scripts/steps.js`(한 번 밀면 한 단계씩 넘어가는 동작), `data/art.js`(뇌, 지도 선 그림), `data/bodies.js`(사람 그림 속 신경과 근육의 위치), `data/models.js`(로봇 입체 모델)에 있습니다. 사람과 손 그림은 `assets/figures/people/`에 있습니다.
    - `assets/figures/`의 `hand`, `shoulder`, `speed`는 입체 그래픽을 못 쓰는 브라우저에서 로봇 대신 보이는 정지 화면이고, `map-*` 4장은 뇌 위에 겹치는 활성 지도입니다.
-   - 화면 효과(첫 화면 신호, Philosophy 점, 왼쪽 근전도 막대, Vision 글자)는 `scripts/fx.js` 맨 위 `FX` 스위치에서 하나씩 끌 수 있습니다.
-   - 논문과 특허마다 그림과 쉬운 한 줄이 붙어 있습니다. 한 줄은 `data/profile.js`의 `line`, 그림은 `picture`이고, 그림 자체는 `scripts/figures.js` 맨 아래 `THUMBS`에 있습니다. 새 논문을 넣을 때도 이 두 값을 함께 넣어 주세요.
+   - 화면 효과(첫 화면 신호, Philosophy 점, 왼쪽 점 막대, Vision 글자)는 `scripts/fx.js` 맨 위 `FX` 스위치에서 하나씩 끌 수 있습니다.
+   - 논문과 특허마다 그림과 쉬운 한 줄이 붙어 있습니다. 한 줄은 `data/profile.js`의 `line`, 그림은 `picture`이고, 그림 자체는 `scripts/cards.js`에 있습니다. 그림과 목록을 오가는 동작은 `scripts/pubs.js`입니다. 새 논문을 넣을 때도 이 두 값을 함께 넣어 주세요.
 4. **색 바꾸기**:
    - `styles/main.css` 맨 위에 모든 색이 모여 있습니다. 파랑을 바꾸려면 `--accent`(버튼, 링크)와 `--tone-1`, `--tone-2`, `--tone-3`(큰 글자의 진한 파랑, 파랑, 밝은 파랑)을 함께 바꾸세요.
    - 빨강과 초록은 그림 안에서만 뜻(반사, 감각)을 가지고 쓰며 `scripts/draw.js`에 있습니다.
 
 5. **CSS/JS를 고친 뒤 (캐시 갱신)**:
-   - `index.html`, `scripts/app.js`, `scripts/fx.js`, `scripts/figures.js`, `scripts/figures3d.js`에 있는 `?v=20261224a` 값을 새 날짜로 모두 바꿔 주세요. 휴대폰이 예전 파일을 계속 쓰는 것을 막아 줍니다. (`data/profile.js` 내용만 바꿀 때도 바꿔 주면 즉시 반영됩니다.)
+   - `index.html`과 `scripts/` 폴더의 모든 파일에 있는 `?v=20261224a` 값을 새 날짜로 모두 바꿔 주세요. 휴대폰이 예전 파일을 계속 쓰는 것을 막아 줍니다. (`data/profile.js` 내용만 바꿀 때도 바꿔 주면 즉시 반영됩니다.)
 
 ---
 
@@ -36,7 +36,8 @@ Personal academic & rehabilitation robotics website for **Sungjin Bae, Ph.D.** �
 - Numbers and mechanisms: the papers and patents linked under each figure.
 - Robots: solid models built for this site from the drawings in patents KR 10-1866253 and KR 10-2084168 and from Bae et al. 2017, Fig. 1. They show how the mechanisms work; they are not the original CAD.
 - People and hands: posed and rendered for this site from the MakeHuman base mesh (CC0).
-- Anatomy inside them (brain, spinal cord, nerves, bones, muscles): fitted from [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy) (CC BY-SA 4.0), which builds on BodyParts3D, © The Database Center for Life Science, licensed under CC Attribution 4.0 International. The pictures made with them (`loop`, `arm-*`, `exam-*`, `tap*` and `aih` in `assets/figures/people/`, and the paths in `data/bodies.js`) are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- Anatomy inside them (brain, spinal cord, nerves, bones, muscles): fitted from [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy) (CC BY-SA 4.0), which builds on BodyParts3D, © The Database Center for Life Science, licensed under CC Attribution 4.0 International. The pictures made with them (`loop`, `arm-*`, `exam-*`, `tap*`, `team*` and `breath` in `assets/figures/people/`, and the paths in `data/bodies.js`) are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- Low-oxygen study: numbers from the authors' poster at Neuroscience 2026 (LBP070.02).
 - Tendon tapper: modeled after the device in Bae et al. 2025, Fig. 1, with the outside sizes of a LinMot P01-37x120F linear motor.
 - Brain activity maps: redrawn by eye after Bae & Park 2023, Fig. 4a, and scaled to the values in Bae et al. 2017, Fig. 3. Illustrations, not data. The small pictures beside the publications are simplified sketches of each message.
 - Brain: line drawing of the fsaverage cortical surface (FreeSurfer), as packaged with Nilearn.
