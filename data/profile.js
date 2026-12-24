@@ -80,7 +80,7 @@ export const PROFILE = {
       { name: 'Stroke.', text: 'Part of the brain is damaged. The command is weak or lost.' },
       { name: 'Spinal cord injury.', text: 'The road down is damaged. The message gets stuck.' },
       { name: 'Parkinson’s disease.', text: 'Starting is hard. Movements come late and stay small.' },
-      { name: 'Multiple sclerosis.', text: 'The insulation of nerve fibers breaks down. Messages slow down or get lost.' },
+      { name: 'Multiple sclerosis.', text: 'Nerve fibers lose their insulation. Messages slow down or get lost.' },
     ],
     last: { name: 'Link by link.', text: '' },
   },

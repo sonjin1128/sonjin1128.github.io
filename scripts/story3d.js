@@ -434,7 +434,8 @@ export function story(svg) {
     const gap = t - last;
     last = t;
     if (gap > 300 || sharp < 0.55) return;
-    slow = gap > 34 ? slow + 1 : Math.max(0, slow - 1);
+    // a phone that saves power shows 30 pictures a second: that is not slow
+    slow = gap > 42 ? slow + 1 : Math.max(0, slow - 1);
     if (slow < 10) return;
     sharp *= 0.72;
     slow = 0;

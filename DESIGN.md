@@ -18,7 +18,7 @@
 - Dots down the left margin stand for the parts of the page. The part being read is a pill that fills with blue; near the pointer the dots swell and show their names.
 - Figures that tell a story in steps (the cup, movement loop, tendon tap, reflex depth, muscle teams, low oxygen) move one step per push of the scroll, however strong the push, and each step plays to its end. The steps can be pressed too. Nothing is blocked: a long scroll passes through.
 - The movement loop ends as a map: six points on the body, one for each study, and six links.
-- With "reduce motion" switched on, everything is shown finished and nothing moves.
+- With "reduce motion" switched on, everything is shown finished and nothing moves. Only the story of the cup keeps its steps, as still pictures.
 - Without scripts the headline and the main text are still there.
 
 ## 3. Buttons and links
