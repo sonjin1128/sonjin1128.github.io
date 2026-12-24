@@ -785,6 +785,7 @@ function initVisionLetters() {
 function initRail() {
   const PARTS = [
     ['top', 'Top'],
+    ['story', 'Story'],
     ['about', 'Philosophy'],
     ['gaps', 'Gaps'],
     ['research', 'Research'],

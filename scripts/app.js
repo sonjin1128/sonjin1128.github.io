@@ -494,7 +494,7 @@ function boot() {
     updateTimelines();
     updateFX();
 
-    let active = 'about';
+    let active = null; // the opening and the story of the cup are not in the menu
     for (const id of sectionIds) {
       const el = document.getElementById(id);
       if (el && el.getBoundingClientRect().top <= vh * 0.42) active = id;
