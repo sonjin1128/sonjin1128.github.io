@@ -27,9 +27,11 @@ export const story = {
     let step = -1;
     let fast = false;
     let auto = 0;
+    // pictures that do not move: all words of the chain at once
+    const flat = () => calm || svg.dataset.ready === 'still';
     const note = (key) => notes.forEach((e) => e.classList.toggle('is-on', e.dataset.note === key));
     const words = (s) => {
-      if (step === 1) note(`w${WORDS.filter((t) => s >= t).length - 1}`);
+      if (step === 1 && !flat()) note(`w${WORDS.filter((t) => s >= t).length - 1}`);
     };
     const seen = () => {
       const r = hold.getBoundingClientRect();
@@ -42,8 +44,8 @@ export const story = {
       hold.dataset.step = n;
       titles.forEach((e, i) => e.classList.toggle('is-on', i === TITLE[Math.max(0, n)]));
       dots.forEach((e, i) => e.classList.toggle('is-on', i === Math.max(0, n)));
-      note(n === 1 ? (quick || calm ? 'w8' : '') : `s${n}`);
-      api?.play(n, quick);
+      note(n === 1 ? (flat() ? 'all' : '') : `s${n}`);
+      api?.play(n, quick || calm);
       // the four broken links follow one another; a push goes faster
       if (n >= 2 && n < 5 && !quick && !calm) auto = setTimeout(() => seen() && go(n + 1), (LONG[n] + 1.1) * 1000);
     }
@@ -61,6 +63,7 @@ export const story = {
           const { width, height } = svg.viewBox.baseVal;
           svg.innerHTML = `<image href="assets/figures/story.webp" width="${width}" height="${height}" preserveAspectRatio="xMidYMid slice"/>`;
           svg.dataset.ready = 'still';
+          if (step === 1) note('all');
         })
     );
     // pressing the scene plays the step once more
@@ -88,7 +91,8 @@ export const story = {
     }
     return {
       stops: LONG.length,
-      dwell: (n) => [1.7, 5.4, 2.2, 2.4, 3.4, 2.9, 2.4][n],
+      told: true, // the steps are the story: they stay without motion too
+      dwell: (n) => (calm ? 0.5 : [1.7, 5.4, 2.2, 2.4, 3.4, 2.9, 2.4][n]),
       at: () => step,
       step: (n) => go(n),
       finish: () => go(LONG.length - 1, true),

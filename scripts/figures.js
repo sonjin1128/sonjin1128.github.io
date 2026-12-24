@@ -378,7 +378,7 @@ const LIFT = [0.13, 0.1, 0.3, 0.1]; // how high each way arches
 const WHEN_ = [0.1, 0.27, 0.42, 0.6, 0.74, 0.965]; // departure, then the arrival at every stop
 const MAPS = {
   wide: { asia: [1.12, 6, 34], us: [1, 606, 40], mid: [560, -46], size: [18, 15], box: [1080, 498], bag: [456, 26, (i) => [30, 204, 420, 634, 848][i]], fades: [[452, 0, 526, 0, 0], [646, 0, 712, 0, 1]], me: 1.1 },
-  phone: { asia: [0.727, 0, 6], us: [0.6, 62, 246], mid: [20, 300], size: [14.5, 12.5], box: [342, 562], bag: [496, 23, (i) => 34 + i * 68.500], fades: null, me: 0.76 },
+  phone: { asia: [0.727, 0, 6], us: [0.6, 62, 246], mid: [20, 300], size: [14.5, 12.5], box: [342, 562], bag: [496, 23, (i) => 34 + i * 68.500], fades: null, me: 0.9 },
 };
 /* name offsets: x, y, side */
 const NAMES = {
@@ -417,28 +417,18 @@ const PACK = [
   ['Virtual', 'reality', `<path d="M-13 -6Q-13 -9 -10 -9H10Q13 -9 13 -6V6Q13 9 10 9H5L2 4.500H-2L-5 9H-10Q-13 9 -13 6Z" fill="none"/><path d="M-7 -2H7" fill="none"/>`],
   ['Stroke', 'rehabilitation', `<circle cy="-9" r="4" fill="none"/><path d="M-11 -11L-5 -2.500H5L11 -11M-5 -2.500V4M5 -2.500V4M-5 13L-3.500 4H3.500L5 13" fill="none"/>`],
 ];
-/* The traveller, feet at 0,0, facing right: walks on land, flies a small plane over the sea,
-   and wears the cap after the Ph.D. */
-const HEAD = `<circle r="12" fill="#fff" stroke="${INK}" stroke-width="1.800"/><ellipse cx="1.500" cy="4" rx="2.400" ry="1.500" fill="#f2b1aa"/><ellipse cx="10" cy="4" rx="1.700" ry="1.500" fill="#f2b1aa"/><circle cx="3" cy="-0.500" r="1.700" fill="${INK}"/><circle cx="9" cy="-0.500" r="1.600" fill="${INK}"/><path d="M4.600 4.200q1.700 1.900 3.400 0" fill="none" stroke="${INK}" stroke-width="1.400" stroke-linecap="round"/>`;
-const CAP = (n) => `<g data-k="cap${n}"><path d="M-7.500 -9.500V-14H7.500V-9.500C4 -7.600 -4 -7.600 -7.500 -9.500Z" fill="#22324f"/><path d="M-14 -14.500L0 -19.500L14 -14.500L0 -9.800Z" fill="#33425e" stroke="${INK}" stroke-width="1.400" stroke-linejoin="round"/><path d="M0 -14.600L-10.500 -12V-6.500" fill="none" stroke="#e2b04a" stroke-width="1.600" stroke-linecap="round"/><circle cx="-10.500" cy="-6" r="1.700" fill="#e2b04a"/></g>`;
-const WALKER = `<g data-k="me"><g data-k="man"><ellipse cy="0.500" rx="11" ry="2.500" fill="${INK}" fill-opacity="0.13"/><g data-k="hop" stroke-linecap="round" stroke-linejoin="round">
-      <path data-k="lg0" fill="none" stroke="#1b2a45" stroke-width="5.400"/><path data-k="arm0" fill="none" stroke="#174a96" stroke-width="4.400"/>
-      <rect x="-15.500" y="-26" width="11" height="16.500" rx="4.500" fill="#e2b04a" stroke="${INK}" stroke-width="1.600"/><path d="M-15 -19H-6" stroke="${INK}" stroke-width="1.200"/>
-      <path data-k="lg1" fill="none" stroke="#33425e" stroke-width="5.400"/><path d="M-7 -21C-7 -25.500 7 -25.500 7 -21L8 -11.500C8 -7.500 -8 -7.500 -8 -11.500Z" fill="${BLUE}" stroke="${INK}" stroke-width="1.600"/><path d="M-3.500 -23.500C-5.500 -19 -5.500 -15 -5 -11" fill="none" stroke="#e2b04a" stroke-width="2.600"/>
-      <g transform="translate(1 -33)">${HEAD}${CAP(0)}</g><path data-k="arm1" fill="none" stroke="#3f7ad0" stroke-width="4.400"/></g></g>
-    <g data-k="plane" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(3 -15) scale(0.86)">${HEAD}${CAP(1)}</g>
-      <path d="M-24 -6L-34 -21H-27L-15 -8Z" fill="${BLUE}" stroke="${INK}" stroke-width="1.700"/><path d="M-31 -5C-26 -11 -14 -12.500 6 -12.500C20 -12.500 29 -8 30 -1C30 6 20 10 4 10C-12 10 -26 4 -31 -5Z" fill="#fff" stroke="${INK}" stroke-width="1.800"/><path d="M-29 -2.500C-20 3.500 8 5 29.500 1.500C28 7 18 10 4 10C-10 10 -23 5 -29 -2.500Z" fill="#cfe0f8"/>
-      <path d="M-8 -1H9L-3 15H-13Z" fill="${BLUE}" stroke="${INK}" stroke-width="1.700"/><circle cx="18" cy="-4" r="2.700" fill="#9dc0f0" stroke="${INK}" stroke-width="1.300"/><circle cx="24.500" cy="-3" r="1.800" fill="#9dc0f0" stroke="${INK}" stroke-width="1.200"/></g></g>`;
-/** One moment of the walk: legs and arms swing, the body hops */
-const stride = (k, a, go) => {
-  const [s, c] = [Math.sin(a), Math.cos(a)];
-  const leg = (x, v, up) => `M${x} -10L${f1(x + v * 5.500)} ${f1(-2.500 - Math.max(0, up) * 4)}h1.500`;
-  k.lg0.setAttribute('d', leg(-2.500, -s * go, -c * go));
-  k.lg1.setAttribute('d', leg(2.500, s * go, c * go));
-  k.arm0.setAttribute('d', `M3 -20L${f1(6 + s * 4.500 * go)} -13`);
-  k.arm1.setAttribute('d', `M1 -20L${f1(3 - s * 5.500 * go)} -12.500`);
-  const up = Math.abs(c) * go;
-  k.hop.setAttribute('transform', `translate(0 ${f1(-up * 3.200)}) rotate(${f1(s * 2.500 * go)}) scale(${(1 - up * 0.03).toFixed(3)} ${(1 + up * 0.03).toFixed(3)})`);
+/* The traveller is the blue toy, feet at 0,0, facing right: walks on land, flies a small plane over
+   the sea, and wears the cap after the Ph.D. A sheet of pictures: standing, then eight moments of a
+   step; the second row with the cap. */
+const [WW, WH] = [60, 78]; // one picture
+const [AW, AH] = [100, 74]; // the plane
+const WALKER = `<g data-k="me"><g data-k="man"><ellipse cy="1" rx="13" ry="3" fill="${INK}" fill-opacity="0.13"/><g transform="scale(0.98)"><svg x="-31" y="-73" width="${WW}" height="${WH}" viewBox="0 0 ${WW} ${WH}" overflow="hidden">${pic('walker', 0, 0, WW * 9, WH * 2, 'data-k="walk"')}</svg></g></g>
+    <g data-k="plane"><g transform="scale(0.98)"><svg x="-50" y="-46" width="${AW}" height="${AH}" viewBox="0 0 ${AW} ${AH}" overflow="hidden">${pic('walker-plane', 0, 0, AW * 2, AH, 'data-k="fly"')}</svg></g></g></g>`;
+/** One moment of the walk: a is how far the legs have turned, 0 stands still */
+const stride = (k, a, doctor) => {
+  k.walk.setAttribute('x', a ? -WW * (1 + (Math.floor((a / (2 * Math.PI)) * 8) % 8)) : 0);
+  k.walk.setAttribute('y', doctor ? -WH : 0);
+  k.fly.setAttribute('x', doctor ? -AW : 0);
 };
 const mapScene = (kind) => {
   const M = MAPS[kind];
@@ -512,14 +502,12 @@ const mapScene = (kind) => {
           k.me.setAttribute('transform', `translate(${f1(me[0])} ${f1(me[1])}) scale(${(M.me * grown).toFixed(3)})`);
           show(k.man, air > 0.5 ? 0 : 1);
           k.man.setAttribute('transform', `translate(0 -3) scale(${f1(face)} 1)`);
-          stride(k, steps, steps ? 1 : 0);
           show(k.plane, air > 0.5 ? 1 : 0);
           // the plane never flies upside down: flying left, it is mirrored first
           const nose = face < 0 ? wrap180(180 - turn) : turn;
           k.plane.setAttribute('transform', `translate(0 ${f1(-14 * air)}) scale(${(face * lerp(0.7, 1.12, air)).toFixed(2)} ${lerp(0.7, 1.12, air).toFixed(2)}) rotate(${f1(nose * 0.8)})`);
           const doctor = p > cut[3] ? 1 : 0; // from the Ph.D. in Daegu on
-          show(k.cap0, doctor);
-          show(k.cap1, doctor);
+          stride(k, steps, doctor);
           pts.forEach((_, i) => {
             const v = i === 0 ? 1 : 0.3 + 0.7 * seg(p, cut[i] - 0.05, cut[i]);
             show(k[`stop${i}`], v);

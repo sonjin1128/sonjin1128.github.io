@@ -82,7 +82,7 @@ export const tap = {
       ${t(-2, -72, 'Spinal cord', { size: 16, c: INK, w: 700, fixed: true })}${t(-46, 88, 'In', { a: 'start', size: 16, c: GREEN, w: 700, k: 'win', fixed: true })}${t(46, 88, 'Out', { a: 'end', size: 16, c: BLUE, w: 700, k: 'wout', fixed: true })}</g>`;
     const skin = `<g data-k="l1"><rect x="-110" y="-110" width="220" height="220" fill="#f3f7fd"/><g transform="translate(-8 ${SKIN_Y})">${view.body}</g>
       <g data-k="dim"><path data-k="dimv" stroke="${INK}" stroke-width="2"/><path data-k="dimh" stroke="${INK}" stroke-width="2"/></g>
-      ${t(-92, SKIN_Y + 18, 'Skin', { a: 'start', size: 14.5, c: '#6b4a3c', w: 600, fixed: true })}${t(-88, SKIN_Y + 50, 'Tendon', { a: 'start', size: 14.5, c: '#6b4a3c', w: 600, fixed: true })}</g>`;
+      ${t(-92, SKIN_Y + 18, 'Skin', { a: 'start', size: 14.5, c: '#6b4a3c', w: 600, fixed: true })}${t(-91, SKIN_Y + 50, 'Tendon', { a: 'start', size: 13, c: '#6b4a3c', w: 600, fixed: true })}</g>`;
     return `${spr('mot')}${spr('rod')}${pic('tap', 0, 0, 560, 440)}
       ${Array.from({ length: T_.n - 1 }, (_, i) => pic(`tap-${i + 1}`, bx, by, bx1 - bx, by1 - by, `data-k="arm${i + 1}" visibility="hidden"`)).join('')}
       <g data-k="shock" stroke="${RED}" stroke-width="5" stroke-linecap="round">${[-62, -31, 0, 31].map((a) => `<path d="M0 -50V-66" transform="rotate(${a})"/>`).join('')}</g>

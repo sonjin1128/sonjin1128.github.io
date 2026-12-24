@@ -571,22 +571,23 @@ function initFigures(loopNodes) {
       const it = { track, box, bar: box.classList.contains('paper-figure') ? 128 : 72, api: scene.init(svg), now: 0, goal: 1 };
       if (it.api.stops) {
         it.goal = 0;
-        if (reducedMotion) it.api.finish();
+        if (reducedMotion && !it.api.told) it.api.finish();
         else it.api.step(-1);
       } else apply(it, reducedMotion ? 1 : 0);
       return it;
     });
     document.documentElement.classList.add('figures-ready');
     if (reducedMotion) {
-      items.forEach((it) => it.track.querySelectorAll('[data-stop]').forEach((b) => b.addEventListener('click', () => it.api.step(+b.dataset.stop))));
-      const still = items;
+      // pictures that stand still; only a story goes on step by step
+      const still = items.filter((it) => !it.api.told);
+      still.forEach((it) => it.track.querySelectorAll('[data-stop]').forEach((b) => b.addEventListener('click', () => it.api.step(+b.dataset.stop))));
       const refit = () => still.forEach(fit);
       reshaped.push(refit);
       refit();
-      items = [];
-      return;
+      items = items.filter((it) => it.api.told);
+      items.forEach((it) => it.track.classList.add('is-told'));
     }
-    items.filter((it) => it.api.live).forEach(goLive);
+    if (!reducedMotion) items.filter((it) => it.api.live).forEach(goLive);
     steps = initSteps(items.filter((it) => it.api.stops), () => screenH);
     const refit = () => {
       items.forEach((it) => {

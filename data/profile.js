@@ -77,10 +77,10 @@ export const PROFILE = {
       { name: 'Correct.', color: '#1f5fbf', text: 'A little more grip.' },
     ],
     breaks: [
-      { name: 'Stroke.', text: 'Part of the brain is damaged. The command is lost.' },
-      { name: 'Spinal cord injury.', text: 'The way down is cut. The message does not get through.' },
+      { name: 'Stroke.', text: 'Part of the brain is damaged. The command is weak or lost.' },
+      { name: 'Spinal cord injury.', text: 'The road down is damaged. The message gets stuck.' },
       { name: 'Parkinson’s disease.', text: 'Starting is hard. Movements come late and stay small.' },
-      { name: 'Multiple sclerosis.', text: 'The insulation of nerve fibers wears off. Messages slow down or get lost.' },
+      { name: 'Multiple sclerosis.', text: 'The insulation of nerve fibers breaks down. Messages slow down or get lost.' },
     ],
     last: { name: 'Link by link.', text: '' },
   },

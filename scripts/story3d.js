@@ -457,7 +457,7 @@ export function story(svg) {
       if (n < 0) clip.end(0);
       else if (fast) {
         from = null;
-        clip.end(LONG[n]);
+        clip.end(n === 1 ? T1 - 0.15 : LONG[n]); // the chain is best seen before it falls
       } else clip.play(LONG[n]);
     },
     /** Tells how far the step has come */

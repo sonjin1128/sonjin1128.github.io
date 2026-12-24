@@ -1837,7 +1837,7 @@ body {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fig-track.is-pinned::after {
+  .fig-track.is-pinned:not(.is-told)::after {
     height: 0;
   }
 }
@@ -1974,7 +1974,7 @@ text.bl-tag.is-on {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fig-track.is-pinned::after {
+  .fig-track.is-pinned:not(.is-told)::after {
     height: 0;
   }
 }

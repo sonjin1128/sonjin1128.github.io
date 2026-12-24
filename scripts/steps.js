@@ -107,9 +107,18 @@ export function initSteps(items, screen) {
     if (Math.abs(goal - p) > 2) window.scrollBy({ top: goal - p, behavior: 'instant' });
   }
   function settle() {
-    if (finger) return;
-    pushed = false;
-    rewind(held());
+    const y = window.scrollY;
+    // a busy moment looks like the end of a move: two more pictures must show the same place
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (finger) return;
+        if (Math.abs(window.scrollY - y) > 1) return void soon();
+        pushed = false;
+        const it = held();
+        rewind(it);
+        if (it) it.rest = into(it); // the page was put down here
+      })
+    );
   }
   function soon() {
     clearTimeout(resting);
@@ -221,10 +230,12 @@ export function initSteps(items, screen) {
       } else if (p > screen() * -0.18) {
         if (it.step < 0) ask(it, 0);
         // the page moves without a push, such as a dragged scroll bar
-        else if (!pushed && !finger && !it.done && p > it.top) ask(it, Math.floor(((p - it.top) / it.room) * (it.last + 1)));
-      } else if (p < screen() * -1.5 && it.step >= 0 && (!it.done || it.passed)) {
+        else if (!pushed && !finger && !it.done && p > it.top && Math.abs(p - (it.rest ?? it.top)) > 3) ask(it, Math.floor(((p - it.top) / it.room) * (it.last + 1)));
+      } else if (it.step >= 0 && (!it.done || it.passed) && (p < screen() * -1.5 || (window.scrollY < 2 && it.top - p > screen() * 0.45))) {
+        // far above it, or back at the top of the page
         it.done = it.passed = false;
         it.want = -1;
+        it.rest = undefined;
         show(it, -1);
       }
     },
