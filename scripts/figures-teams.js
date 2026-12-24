@@ -38,24 +38,31 @@ const wire = (p) => {
   const w = BOW[given] || 0;
   return `M${a[0]} ${a[1]}Q${f1((a[0] + b[0]) / 2 - (b[1] - a[1]) * w)} ${f1((a[1] + b[1]) / 2 + (b[0] - a[0]) * w)} ${b[0]} ${b[1]}`;
 };
+/** One muscle, red, cut out of the sheet of all eight */
+const lit = (n, v = 0) => {
+  const { box, at } = M.m[n];
+  const [x, y, x1, y1] = box;
+  return `<svg${v ? '' : ` data-k="m-${n}"`} x="${x}" y="${y}" width="${f1(x1 - x)}" height="${f1(y1 - y)}" viewBox="${at[0]} ${at[1]} ${f1(x1 - x)} ${f1(y1 - y)}" opacity="${v}">${pic('team-lit', 0, 0, M.w, M.h)}</svg>`;
+};
+/** The body with one team switched on, for a small picture; w: how much heavier the lines are */
+export const teamArt = (n, w = 1) => {
+  const on = SETS[n];
+  const busy = new Set(on.flatMap((p) => p.split('-')));
+  return `${pic('team', 0, 0, 560, 392)}${Object.keys(M.m).filter((m) => busy.has(m)).map((m) => lit(m, 1)).join('')}${on.map((p) => `<path d="${wire(p)}" fill="none" stroke="#fff" stroke-opacity="0.8" stroke-width="${7 * w}" stroke-linecap="round"/><path d="${wire(p)}" fill="none" stroke="#0b1b3a" stroke-width="${3 * w}" stroke-linecap="round"/>`).join('')}${[...busy].map((m) => `<circle cx="${NODE[m].at[0]}" cy="${NODE[m].at[1]}" r="${6 * w}" fill="#fff" stroke="#0b1b3a" stroke-width="${2.5 * w}"/>`).join('')}`;
+};
 const TABS = [[4, 112], [116, 112], [256, 150], [406, 150]]; // x and width of the four places
 const TAB_Y = 474;
 const LONG = 2.8;
 
 export const teams = {
   body() {
-    const lit = (n) => {
-      const { box, at } = M.m[n];
-      const [x, y, x1, y1] = box;
-      return `<svg data-k="m-${n}" x="${x}" y="${y}" width="${f1(x1 - x)}" height="${f1(y1 - y)}" viewBox="${at[0]} ${at[1]} ${f1(x1 - x)} ${f1(y1 - y)}" opacity="0">${pic('team-lit', 0, 0, M.w, M.h)}</svg>`;
-    };
     const name = (n) => {
       const { name: lines, x, y, a } = NODE[n];
       return `<text data-k="n-${n}" x="${x}" y="${y}" text-anchor="${a}" font-size="${f1(15 * TYPE)}" font-weight="600" fill="${MUTED}" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${lines.map((l, i) => `<tspan x="${x}" dy="${i ? f1(16 * TYPE) : 0}">${l}</tspan>`).join('')}</text>`;
     };
     const tab = ([x, w], i) =>
       `<g data-stop="${i}" class="tap-stop" role="button" tabindex="0" aria-label="${STATES[i].head}"><rect x="${x}" y="${TAB_Y - 40}" width="${w}" height="72" fill="transparent"/>${t(x + w / 2, TAB_Y + 6, STATES[i].tab, { size: 16.5, k: `t${i}` })}</g>`;
-    return `<g transform="translate(0 ${TOP})">${pic('team', 0, 0, 560, 392)}${Object.keys(M.m).map(lit).join('')}
+    return `<g transform="translate(0 ${TOP})">${pic('team', 0, 0, 560, 392)}${Object.keys(M.m).map((n) => lit(n)).join('')}
         ${ALL.map((p) => `<path data-k="h-${p}" pathLength="1" d="${wire(p)}" fill="none" stroke="#fff" stroke-opacity="0.8" stroke-width="7" stroke-linecap="round"/><path data-k="l-${p}" pathLength="1" d="${wire(p)}" fill="none" stroke="#0b1b3a" stroke-width="3" stroke-linecap="round"/>`).join('')}
         ${Object.keys(NODE).map((n) => `<circle data-k="c-${n}" cx="${NODE[n].at[0]}" cy="${NODE[n].at[1]}" r="6" fill="#fff" stroke="#0b1b3a" stroke-width="2.500"/>${name(n)}`).join('')}
         ${t(104, 366, 'Front', { size: 16, a: 'start', w: 500 })}${t(456, 366, 'Back', { size: 16, a: 'end', w: 500 })}

@@ -328,7 +328,7 @@ export const PROFILE = {
     {
       id: 'pub-bae-2026-jner',
       picture: 'direction',
-      line: 'After a stroke, some directions are far harder than others. Pushing outward missed the target by 47° on average, pushing inward by only 9°.',
+      line: 'After a stroke, pushing outward missed the target by 47° on average, pushing inward by only 9°. The arm’s muscles work in teams, and the team changes with the direction and the severity of the stroke.',
       year: '2026',
       type: 'journal',
       title:
@@ -350,7 +350,7 @@ export const PROFILE = {
     {
       id: 'pub-yang-2026-tnsre',
       picture: 'ultrasound',
-      line: 'When a tapped muscle answers, its tendon moves. Ultrasound in the tip of the tapper watches the gap between tendon and bone, and shows how deep the reflex begins.',
+      line: 'The tapper films what it taps. An ultrasound head knocks on the elbow and watches the tendon inside: when the reflex fires, the tendon jumps away from the bone. Spasticity becomes something one can see.',
       year: '2026',
       type: 'journal',
       title:
@@ -376,7 +376,7 @@ export const PROFILE = {
     {
       id: 'pub-bae-2025-stroke',
       picture: 'depth',
-      line: 'In one stroke survivor, a single dose calmed the spastic muscle for hours. Tendon tapping saw it; the clinical score did not.',
+      line: 'Press on a tendon and at some depth the muscle jumps. The shallower that trigger, the touchier the muscle. In one stroke survivor a single pill moved it 4 mm deeper for hours; the clinical score never changed.',
       year: '2025',
       type: 'journal',
       title:
@@ -402,7 +402,7 @@ export const PROFILE = {
     {
       id: 'pub-kibria-2024-ismr',
       picture: 'forces',
-      line: 'If the tip slides off the tendon, the test goes wrong. Feeling the push in three directions instead of one gives the slip away.',
+      line: 'If the tip slides off the tendon, the test goes wrong. A sensor that feels the push in three directions, not just one, notices the slip.',
       year: '2024',
       type: 'conference',
       title: 'Characterizing 3D Force Vectors to Improve the Assessment of Spasticity',
@@ -448,7 +448,7 @@ export const PROFILE = {
     {
       id: 'pub-bae-2020-brainbehav',
       picture: 'sessions',
-      line: 'A robot moved the same hands in ten sessions, and the brain answered differently every time. Being moved is not enough; taking part may be what counts.',
+      line: 'Same robot, same movement, ten sessions, and the brain answered differently every time: repeatability was 0.002 out of 1. Being moved is not enough; taking part may be what counts.',
       year: '2020',
       type: 'journal',
       title:
@@ -548,7 +548,7 @@ export const PROFILE = {
     {
       id: 'pub-lee-2017-icorr',
       picture: 'exo',
-      line: 'A robot that stretches a stiff arm can also feel how stiff it is. The stiffer of two patients pushed back twice as hard.',
+      line: 'A robot arm that comes in modules. Therapists put on the hand, the elbow or all of it, whatever a patient needs, and it stays strong enough for stiff, spastic arms.',
       year: '2017',
       type: 'conference',
       title:
@@ -572,7 +572,7 @@ export const PROFILE = {
     {
       id: 'pub-bae-2017-icorr',
       picture: 'speedStroke',
-      line: 'After a stroke the best pace may be a different one. In a first test with nine patients, the brain map lit up most at the fastest movement.',
+      line: 'Healthy brains answered most to a medium pace. In nine stroke survivors the map was strongest at the fast one. One speed does not fit everyone.',
       year: '2017',
       type: 'conference',
       title:

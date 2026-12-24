@@ -2618,40 +2618,57 @@ text.bl-tag.is-on {
 
 /* Publications. Pictures: a grid on a computer, a strip to swipe on a phone.
    List: years down the side, nothing but the references. */
+/* Pictures or list: a switch whose white part slides over */
 .pub-view {
+  position: relative;
   display: flex;
-  gap: 18px;
+  padding: 3px;
+  border-radius: 24px;
+  background: #e8eef7;
+}
+.pub-view-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 21px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(11, 27, 58, 0.12), 0 3px 10px rgba(11, 27, 58, 0.1);
+  transition: transform 0.45s cubic-bezier(0.3, 0.75, 0.15, 1), width 0.45s cubic-bezier(0.3, 0.75, 0.15, 1);
 }
 .pub-view button {
-  min-height: 44px;
-  padding: 0;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 17px 0 14px;
   border: 0;
+  border-radius: 21px;
   background: none;
   color: var(--ink-secondary);
   font: inherit;
   font-size: 15px;
+  font-weight: 500;
   cursor: pointer;
+  transition: color 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.pub-view svg {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
 }
 .pub-view button[aria-pressed='true'] {
   color: var(--ink);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 7px;
+}
+.pub-view button[aria-pressed='true'] svg {
+  fill: var(--accent);
 }
 .pub-row {
   position: relative;
-  animation: pub-in 0.45s var(--ease-out);
 }
 .pub-row.is-filtered {
   display: none;
-}
-@keyframes pub-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
 }
 .pub-line {
   margin: 0;
@@ -2754,17 +2771,27 @@ text.bl-tag.is-on {
 }
 .pub-list:not(.is-cards) .pub-row {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
-  gap: 4px 24px;
+  grid-template-columns: 160px 104px minmax(0, 1fr);
+  gap: 4px 28px;
   padding: 22px 0;
   border-bottom: 1px solid var(--line);
 }
 .pub-list:not(.is-cards) .pub-row.is-filtered {
   display: none;
 }
-.pub-list:not(.is-cards) .pub-art,
 .pub-list:not(.is-cards) .pub-line {
   display: none;
+}
+.pub-list:not(.is-cards) .pub-art {
+  border-radius: 10px;
+}
+/* a picture on its way from the list to the strip of cards */
+.pub-art.is-flying {
+  position: fixed;
+  z-index: 60;
+  margin: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
 }
 .pub-list:not(.is-cards) .pub-when {
   display: grid;
@@ -2817,7 +2844,14 @@ text.bl-tag.is-on {
     font-variant-numeric: tabular-nums;
   }
   .pub-swipe span {
-    margin-right: 6px;
+    margin-right: 2px;
+    white-space: nowrap;
+  }
+  .pub-view button {
+    padding: 0 15px;
+  }
+  .pub-view svg {
+    display: none;
   }
   .pub-swipe button {
     width: 44px;
@@ -2830,16 +2864,27 @@ text.bl-tag.is-on {
     line-height: 1;
   }
   .pub-list:not(.is-cards) .pub-row {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 0 14px;
+    padding: 18px 0;
+  }
+  .pub-list:not(.is-cards) .pub-art {
+    grid-area: 1 / 1 / 3 / 2;
+    align-self: start;
+    margin-top: 3px;
+    border-radius: 9px;
   }
   .pub-list:not(.is-cards) .pub-when {
     display: block;
+    grid-area: 1 / 2;
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pub-row {
-    animation: none;
+  .pub-list:not(.is-cards) .pub-text {
+    grid-area: 2 / 2;
+  }
+  .pub-list:not(.is-cards) .pub-title {
+    margin-top: 2px;
+    font-size: 16px;
+    line-height: 1.4;
   }
 }
 
@@ -3175,6 +3220,86 @@ body.is-machine-mode .rail {
   .scroll-progress {
     display: none;
   }
+}
+
+/* Publication pictures: small, slow movements while a card is on screen */
+.is-live .pc-hop {
+  animation: pc-hop 3.6s ease-in-out infinite;
+}
+@keyframes pc-hop {
+  0%, 34%, 92%, 100% { transform: translateY(11px); }
+  42%, 74% { transform: none; }
+}
+.is-live .pc-press {
+  animation: pc-press 4.2s ease-in-out infinite;
+}
+@keyframes pc-press {
+  0%, 12% { transform: translateY(-34px); }
+  44%, 80% { transform: none; }
+  100% { transform: translateY(-34px); }
+}
+.is-live .pc-spark {
+  animation: pc-spark 4.2s ease-in-out infinite;
+}
+@keyframes pc-spark {
+  0%, 43% { opacity: 0; }
+  47%, 78% { opacity: 1; }
+  86%, 100% { opacity: 0; }
+}
+.pc-come {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.is-live .pc-come {
+  animation: pc-come 2.8s cubic-bezier(0.5, 0, 0.9, 0.6) infinite;
+}
+.is-live .pc-come.is-late {
+  animation-delay: -1.4s;
+}
+@keyframes pc-come {
+  0% { opacity: 0; transform: translate(var(--x), var(--y)) scale(0.3); }
+  25% { opacity: 1; }
+  88% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(16px) scale(1.12); }
+}
+.is-live .pc-blink {
+  animation: pc-blink 6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.6s - 6s);
+}
+@keyframes pc-blink {
+  0%, 22%, 100% { opacity: 0.35; }
+  8%, 14% { opacity: 1; }
+}
+/* the robot in modules: elbow off and on again, then the hand */
+.is-live .pc-part.pc-elbow {
+  animation: pc-off 9s ease-in-out infinite;
+}
+.is-live .pc-part.pc-hand {
+  animation: pc-off 9s ease-in-out -4.5s infinite;
+}
+.is-live .pc-elbow .pc-on {
+  animation: pc-fade 9s ease-in-out infinite;
+}
+.is-live .pc-hand .pc-on {
+  animation: pc-fade 9s ease-in-out -4.5s infinite;
+}
+.is-live .pc-elbow .pc-knob {
+  animation: pc-knob 9s ease-in-out infinite;
+}
+.is-live .pc-hand .pc-knob {
+  animation: pc-knob 9s ease-in-out -4.5s infinite;
+}
+@keyframes pc-off {
+  0%, 10%, 48%, 100% { opacity: 1; transform: none; }
+  16%, 40% { opacity: 0; transform: translateY(-16px); }
+}
+@keyframes pc-fade {
+  0%, 9%, 46%, 100% { opacity: 1; }
+  13%, 42% { opacity: 0; }
+}
+@keyframes pc-knob {
+  0%, 9%, 46%, 100% { transform: none; }
+  13%, 42% { transform: translateX(-14px); }
 }
 
 /* A word in a drawing that gives way to the next one */

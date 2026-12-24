@@ -2,6 +2,7 @@ import { PROFILE } from '../data/profile.js?v=20261223d';
 import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261223d';
 import { FIG_INFO } from './figures-info.js?v=20261223d';
 import { initFX } from './fx.js?v=20261223d';
+import { initPubs } from './pubs.js?v=20261223d';
 import {
   reducedMotion,
   initLoop,
@@ -42,7 +43,6 @@ function boot() {
   const machineView = document.getElementById('machine-view');
 
   let currentMode = 'human';
-  let currentPubFilter = 'all';
   let currentMachineFormat = 'markdown';
 
   const machineMarkdown = buildLlmsMarkdown(PROFILE);
@@ -248,15 +248,6 @@ function boot() {
       )
       .join('');
 
-  function moveFilterIndicator() {
-    const btn = filterTabs.querySelector('[aria-pressed="true"]');
-    const ind = filterTabs.querySelector('.filter-indicator');
-    if (!btn || !ind) return;
-    ind.style.width = `${btn.offsetWidth}px`;
-    ind.style.height = `${btn.offsetHeight}px`;
-    ind.style.transform = `translate(${btn.offsetLeft}px, ${btn.offsetTop}px)`;
-  }
-
   pubList.innerHTML = PROFILE.publications
     .map((pub) => {
       const id = escapeHtml(pub.id);
@@ -295,53 +286,14 @@ function boot() {
     })
     .join('');
 
-  // Pictures or a plain list; on a phone the pictures are swiped through, and a counter tells where one is
-  const viewTabs = document.getElementById('pub-view');
-  const counter = document.getElementById('pub-count');
-  const shownRows = () => [...pubList.querySelectorAll('.pub-row:not(.is-filtered)')];
-  const countPubs = () => {
-    const rows = shownRows();
-    const step = rows.length > 1 ? rows[1].offsetLeft - rows[0].offsetLeft : 1;
-    counter.textContent = `${Math.min(rows.length, Math.round(pubList.scrollLeft / Math.max(1, step)) + 1)} / ${rows.length}`;
-  };
-  pubList.addEventListener('scroll', () => requestAnimationFrame(countPubs), { passive: true });
-  viewTabs.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-view]');
-    if (!btn) return;
-    viewTabs.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-    pubList.classList.toggle('is-cards', btn.dataset.view === 'cards');
-    counter.parentElement.hidden = btn.dataset.view !== 'cards';
-    window.dispatchEvent(new Event('resize'));
+  initPubs({
+    list: pubList,
+    tabs: filterTabs,
+    view: document.getElementById('pub-view'),
+    counter: document.getElementById('pub-count'),
+    toolbar: document.querySelector('.pub-toolbar'),
+    calm: reducedMotion,
   });
-  document.querySelectorAll('[data-swipe]').forEach((b) =>
-    b.addEventListener('click', () => {
-      const rows = shownRows();
-      if (rows.length > 1) pubList.scrollBy({ left: (rows[1].offsetLeft - rows[0].offsetLeft) * +b.dataset.swipe, behavior: reducedMotion ? 'auto' : 'smooth' });
-    })
-  );
-
-  function applyPubFilter() {
-    pubList.querySelectorAll('.pub-row').forEach((row) => {
-      const show = currentPubFilter === 'all' || row.dataset.type === currentPubFilter;
-      row.classList.toggle('is-filtered', !show);
-      row.toggleAttribute('inert', !show);
-    });
-    pubList.scrollTo({ left: 0, behavior: 'instant' });
-    countPubs();
-  }
-
-  filterTabs.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-filter]');
-    if (!btn) return;
-    currentPubFilter = btn.dataset.filter;
-    filterTabs.querySelectorAll('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-    moveFilterIndicator();
-    applyPubFilter();
-  });
-
-  moveFilterIndicator();
-  window.addEventListener('resize', moveFilterIndicator);
-  applyPubFilter();
 
   // ── 6. Research Support / Grants ───────────────────────────────────────────
   document.getElementById('grant-grid').innerHTML = PROFILE.grants

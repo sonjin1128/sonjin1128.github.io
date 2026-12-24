@@ -554,7 +554,7 @@ function initFigures(loopNodes) {
     }
   }
 
-  import('./figures.js?v=20261223d').then(({ SCENES, THUMBS }) => {
+  Promise.all([import('./figures.js?v=20261223d'), import('./cards.js?v=20261223d')]).then(([{ SCENES }, { THUMBS }]) => {
     document.querySelectorAll('[data-thumb]').forEach((svg) => (svg.innerHTML = THUMBS[svg.dataset.thumb]()));
     const list = document.getElementById('pub-list');
     const wait = list ? [...list.querySelectorAll('[data-src]')] : [];
