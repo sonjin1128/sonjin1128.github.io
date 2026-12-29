@@ -500,6 +500,7 @@ export const PROFILE = {
     {
       id: 'pat-shoulder-2020',
       picture: 'shoulder',
+      film: 'shoulder-robot',
       line: 'One motor moves the shoulder two ways: up and down, or forward and back.',
       year: '2020',
       type: 'patent',
@@ -524,6 +525,7 @@ export const PROFILE = {
     {
       id: 'pat-hand-2018',
       picture: 'hand',
+      film: 'hand-robot',
       line: 'One motor, three ways to train a hand: four fingers, the thumb, or a pinch.',
       year: '2018',
       type: 'patent',

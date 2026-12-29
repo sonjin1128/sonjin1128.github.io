@@ -2,10 +2,10 @@
  * The pictures on the publication cards, 320 x 180 each. One still picture, one
  * idea: somebody who has never heard of the study should see what it is about.
  */
-import { ART } from '../data/art.js?v=20261224b';
-import { BODY } from '../data/bodies.js?v=20261224b';
-import { INK, BLUE, RED, GREEN, f1, rad, t, pic, brain } from './draw.js?v=20261224b';
-import { teamArt } from './figures-teams.js?v=20261224b';
+import { ART } from '../data/art.js?v=20261229a';
+import { BODY } from '../data/bodies.js?v=20261229a';
+import { INK, BLUE, RED, GREEN, PILL, f1, rad, t, pic, brain } from './draw.js?v=20261229a';
+import { teamArt } from './figures-teams.js?v=20261229a';
 
 const small = (x, y, s, o = {}) => t(x, y, s, { size: 13, fixed: true, ...o });
 const card = (name, x = 0, w = 320) => pic(`card-${name}`, x, 0, w, 180);
@@ -51,16 +51,19 @@ export const THUMBS = {
       ${name(92, 'Tendon', '#7b8aa3', `${ten[0] + 25} ${ten[1] - 3}`, '225 87')}${small(230, 109, 'jumps 1 mm', { a: 'start', w: 700, size: 13.5, c: '#a85c00' })}
       ${name(150, 'Bone', '#7b8aa3', `${bone[0] + 28} ${bone[1] + 1}`, '225 145')}`;
   },
-  // Bae 2025, Frontiers in Stroke: how deep the tip must press before the muscle jumps
+  // Bae 2025, Frontiers in Stroke: how deep the tip must press before the muscle jumps, before and after the medication
   depth() {
-    const half = (x, k, when, mm, c) => {
+    const was = C.d0.tip[1];
+    const half = (x, k, when, name, mm, c) => {
       const { top, tip } = C[k];
-      const at = x + 30;
-      return `<svg x="${x}" y="0" width="158" height="180" viewBox="0 0 158 180" overflow="hidden">${card(k, 0, 160)}</svg>
-        <path d="M${x} ${top[1]}H${x + 158}" stroke="#fff" stroke-width="1.500" stroke-dasharray="4 4"/><path d="M${at} ${top[1] + 3}V${f1(tip[1] - 6)}M${at - 5} ${f1(tip[1] - 8)}L${at} ${f1(tip[1] - 1)}L${at + 5} ${f1(tip[1] - 8)}M${at - 12} ${tip[1]}H${x + 78}" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-        ${t(x + 8, 23, when, { a: 'start', size: 15, fixed: true, w: 700, c: INK })}<rect x="${x + 7}" y="${f1(tip[1] + 12)}" width="72" height="26" rx="13" fill="#fff"/>${small(x + 43, tip[1] + 30.5, `${mm} mm`, { size: 15.5, w: 700, c })}`;
+      const at = x + 26;
+      const go = `<path d="M${x} ${top[1]}H${x + 158}" stroke="#fff" stroke-width="1.500" stroke-dasharray="4 4"/><path d="M${at} ${top[1] + 3}V${f1(tip[1] - 6)}M${at - 5} ${f1(tip[1] - 8)}L${at} ${f1(tip[1] - 1)}L${at + 5} ${f1(tip[1] - 8)}M${at - 12} ${tip[1]}H${x + 66}" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+      return `<svg x="${x}" y="0" width="158" height="180" viewBox="0 0 158 180" overflow="hidden">${card(k, 0, 160)}</svg>${go}
+        ${t(name, 23, when, { a: 'start', size: 15, fixed: true, w: 700, c: INK })}<rect x="${x + 7}" y="${f1(tip[1] + 10)}" width="72" height="26" rx="13" fill="#fff"/>${small(x + 43, tip[1] + 28.5, `${mm} mm`, { size: 15.5, w: 700, c })}`;
     };
-    return `${half(0, 'd0', 'Before', 13.8, RED)}${half(162, 'd1', 'After', 17.8, BLUE)}<g transform="translate(226 18) rotate(-24) scale(0.56)"><path d="M0 -13H-18A13 13 0 0 0 -18 13H0Z" fill="#3f7ad0" stroke="#12397a" stroke-width="2"/><path d="M0 -13H18A13 13 0 0 1 18 13H0Z" fill="#fff" stroke="#12397a" stroke-width="2"/></g>`;
+    return `${half(0, 'd0', 'Before', 8, 13.8, RED)}${half(162, 'd1', 'After', 186, 17.8, BLUE)}
+      <path d="M168 ${was}H316" stroke="${RED}" stroke-width="2.200" stroke-dasharray="5 4"/>
+      <circle cx="160" cy="23" r="19" fill="#fff"/><g transform="translate(160 23)">${PILL(30)}</g>`;
   },
   // Kibria 2024, ISMR: the push on the tip tells whether it is still on the tendon
   forces() {

@@ -3732,3 +3732,79 @@ body.is-machine-mode .rail {
     transition: none;
   }
 }
+
+/* ============================================================================
+   v14 — the robot films: dark tiles in the white page, one press to stop or repeat
+   ============================================================================ */
+.film {
+  scroll-margin-top: 148px;
+}
+.film-box {
+  position: relative;
+  width: min(100%, calc((100vh - 200px) * 0.8));
+  min-width: min(100%, 360px);
+  overflow: hidden;
+  border-radius: 24px;
+  background: #0d2850;
+}
+.film-box video {
+  aspect-ratio: 4 / 5;
+  height: auto;
+  border-radius: 0;
+  object-fit: cover;
+  cursor: pointer;
+}
+.film-button {
+  position: absolute;
+  right: 14px;
+  bottom: 16px;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.18);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 0.25s ease;
+}
+.film-button:hover {
+  background: rgb(255 255 255 / 0.3);
+}
+.film-button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.film-button svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+.film-button path {
+  display: none;
+}
+.film[data-now='play'] .film-play,
+.film[data-now='pause'] .film-pause,
+.film[data-now='again'] .film-again {
+  display: block;
+}
+/* how far the film has run */
+.film-line {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: rgb(255 255 255 / 0.75);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+@media (max-width: 680px) {
+  .film-box {
+    width: auto;
+    min-width: 0;
+    margin-inline: -24px;
+    border-radius: 0;
+  }
+}

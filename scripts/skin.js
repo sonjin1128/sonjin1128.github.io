@@ -4,9 +4,9 @@
  * One drawing for every figure and picture that shows it. Lengths in mm; the
  * skin is y = 0, down is into the arm, x is measured from the middle of the tip.
  */
-import { clamp, f1, set, show, RED } from './draw.js?v=20261224b';
+import { clamp, f1, set, show, RED } from './draw.js?v=20261229a';
 
-export const TIP = { r: 7.5, cap: 25, collar: 29, sensor: 38, shaft: 75 };
+export const TIP = { r: 7.5, cap: 19, collar: 23, sensor: 32, shaft: 75 };
 export const TENDON = 11; // its depth at rest
 const BONE = 27.5;
 

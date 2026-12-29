@@ -1,15 +1,16 @@
-import { PROFILE } from '../data/profile.js?v=20261224b';
-import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261224b';
-import { FIG_INFO } from './figures-info.js?v=20261224b';
-import { initFX } from './fx.js?v=20261224b';
-import { initPubs } from './pubs.js?v=20261224b';
-import { storyAt } from './steps.js?v=20261224b';
+import { PROFILE } from '../data/profile.js?v=20261229a';
+import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261229a';
+import { FIG_INFO } from './figures-info.js?v=20261229a';
+import { initFX } from './fx.js?v=20261229a';
+import { initFilms } from './films.js?v=20261229a';
+import { initPubs } from './pubs.js?v=20261229a';
+import { storyAt } from './steps.js?v=20261229a';
 import {
   reducedMotion,
   initLoop,
   toast,
   initTimelines,
-} from './motion.js?v=20261224b';
+} from './motion.js?v=20261229a';
 
 function escapeHtml(str) {
   return String(str)
@@ -112,13 +113,17 @@ function boot() {
         }${pr.mediaCaption ? `<figcaption>${escapeHtml(pr.mediaCaption)}</figcaption>` : ''}</figure>`
       : '';
     const figs = media ? [] : FIG_INFO[pr.id] || [];
+    const refs = (fig) => fig.refs
+      .map(([name, url]) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(name)}</a>`)
+      .join('');
+    const filmHtml = (fig) => `<figure class="paper-figure film" id="film-${fig.film}" data-film="${fig.film}">
+          <div class="film-box"><video muted playsinline disableremoteplayback preload="none" width="1080" height="1350" poster="assets/films/${fig.film}.webp" aria-label="${escapeHtml(fig.label)}"></video><button type="button" class="film-button" aria-label="Play the film"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="film-play" d="M8 5.2v13.6a.6.6 0 0 0 .92.5l10.5-6.8a.6.6 0 0 0 0-1L8.92 4.7A.6.6 0 0 0 8 5.2z"/><path class="film-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="film-again" d="M12 5V1.8L7.2 6.2 12 10.6V7.2a4.9 4.9 0 1 1-4.9 4.9H4.9A7.1 7.1 0 1 0 12 5z"/></svg></button><span class="film-line" aria-hidden="true"></span></div>
+          <figcaption>${escapeHtml(fig.caption)}<span class="fig-meta">${refs(fig)}</span></figcaption></figure>`;
     const figHtml = media || figs
       .map(
-        (fig) => `<div class="fig-track is-pinned" style="--pin:${fig.pin}vh">
+        (fig) => fig.film ? filmHtml(fig) : `<div class="fig-track is-pinned" style="--pin:${fig.pin}vh">
           <figure class="paper-figure">${sceneSvg(fig.scene, ...fig.box, fig.label)}<figcaption>${escapeHtml(fig.caption)}
-            <span class="fig-meta">${fig.refs
-              .map(([name, url]) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(name)}</a>`)
-              .join('')}${fig.live && !reducedMotion ? '<button type="button" class="fig-pause" aria-pressed="false">Pause</button>' : ''}${fig.sound && !reducedMotion ? '<button type="button" class="fig-pause fig-sound" aria-pressed="false">Sound on</button>' : ''}</span>
+            <span class="fig-meta">${refs(fig)}${fig.live && !reducedMotion ? '<button type="button" class="fig-pause" aria-pressed="false">Pause</button>' : ''}${fig.sound && !reducedMotion ? '<button type="button" class="fig-pause fig-sound" aria-pressed="false">Sound on</button>' : ''}</span>
           </figcaption></figure></div>`
       )
       .join('');
@@ -286,6 +291,7 @@ function boot() {
             pub.patentLinkLabel || 'Patent'
           )}</a>`
         );
+      if (pub.film) links.push(`<a href="#film-${escapeHtml(pub.film)}" class="pub-link">Film</a>`);
       return `
         <article class="pub-row" data-type="${escapeHtml(pub.type)}" data-id="${id}">
           <svg class="pub-art" data-thumb="${escapeHtml(pub.picture)}" viewBox="0 0 320 180" aria-hidden="true"></svg>
@@ -330,6 +336,7 @@ function boot() {
   const updateJourney = initTimelines([document.getElementById('journey-list')], '.journey-row');
   const updateTimelines = updateJourney;
   const updateFX = initFX(PROFILE.bodyLoop);
+  initFilms();
 
   // Email: tap to reveal the address with a Copy button; tap elsewhere to close
   const emailWidgets = [...document.querySelectorAll('.email-reveal')];

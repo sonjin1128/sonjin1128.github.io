@@ -9,9 +9,9 @@
  *
  * One lens follows the signal: first the tip on the skin, then the spinal cord.
  */
-import { BODY } from '../data/bodies.js?v=20261224b';
-import { skinView } from './skin.js?v=20261224b';
-import { INK, SEC, MUTED, GRID, BLUE, RED, GREEN, TYPE, clamp, seg, lin, lerp, f1, set, show, poly, parts, t, along, draw, player, pic } from './draw.js?v=20261224b';
+import { BODY } from '../data/bodies.js?v=20261229a';
+import { skinView } from './skin.js?v=20261229a';
+import { INK, SEC, MUTED, GRID, BLUE, RED, GREEN, PILL, TYPE, clamp, seg, lin, lerp, f1, set, show, poly, parts, t, along, draw, player, pic } from './draw.js?v=20261229a';
 
 const [EMGC, FORCEC] = ['#c26a00', '#7a4fc4']; // each sensor and its recording share a colour
 
@@ -339,8 +339,8 @@ export const depth = {
       ${t(10, SKIN + 19, 'Skin', { a: 'start', size: 14, c: '#6b4a3c', w: 600, halo: true })}${t(10, SKIN + 82, 'Tendon', { a: 'start', size: 14, c: '#6b4a3c', w: 600, halo: true })}
       <path data-k="guide" stroke="${RED}" stroke-width="2.200" stroke-dasharray="5 5"/>
       ${cols}
-      <g data-k="pill"><g transform="rotate(-32)"><path d="M0 -13H-18A13 13 0 0 0 -18 13H0Z" fill="#3f7ad0" stroke="#12397a" stroke-width="2"/><path d="M0 -13H18A13 13 0 0 1 18 13H0Z" fill="#fff" stroke="#12397a" stroke-width="2"/></g></g>
-      <g data-k="dose">${t(328, 118, 'Medication', { size: 15.5, c: BLUE, w: 700, halo: true })}</g>
+      <ellipse data-k="lie" cx="328" cy="${SKIN + 1}" rx="26" ry="4" fill="#0b1b3a" fill-opacity="0.2"/><g data-k="pill">${PILL(62)}</g>
+      <g data-k="dose">${t(328, 104, 'Medication', { size: 15.5, c: BLUE, w: 700, halo: true })}</g>
       ${t(556, 312, 'About 4 mm deeper: calmer', { a: 'end', size: 16, c: BLUE, w: 700, k: 'gain', halo: true })}
       ${t(0, SCORE_Y - 4, 'Clinical score,', { a: 'start', size: 16, c: INK, w: 700 })}${t(0, SCORE_Y + 17, 'judged by hand', { a: 'start', size: 16 })}${t(COLS[3] + 19, SCORE_Y + 46, 'No change, every time', { a: 'end', size: 16, c: INK, w: 700, k: 'flat' })}
       <g transform="translate(${PX} ${PY}) scale(${PS})">${EXAMS.map((n, i) => pic(n, 0, 0, X_.size[0], X_.size[1], `data-k="x${i}"${i ? ' visibility="hidden"' : ''}`)).join('')}
@@ -387,9 +387,11 @@ export const depth = {
     function render(s) {
       const pill = since(-1, s);
       const fall = pill < 0 ? 0 : lin(pill, 0.05, 0.9);
-      const y = fall < 0.7 ? lerp(-40, 158, (fall / 0.7) ** 2) : 158 - Math.sin(((fall - 0.7) / 0.3) * Math.PI) * 16;
-      k.pill.setAttribute('transform', `translate(328 ${f1(y)}) scale(${lerp(1.4, 1.1, fall).toFixed(2)})`);
+      const rest = SKIN - 21; // it lies on the skin line
+      const y = fall < 0.7 ? lerp(-40, rest, (fall / 0.7) ** 2) : rest - Math.sin(((fall - 0.7) / 0.3) * Math.PI) * 16;
+      k.pill.setAttribute('transform', `translate(328 ${f1(y)}) scale(${lerp(1.3, 1, fall).toFixed(2)}) rotate(${f1(-70 * (1 - Math.min(1, fall / 0.7)))})`);
       show(k.pill, fall > 0 ? 1 : 0);
+      show(k.lie, fall < 0.4 ? 0 : (clamp(1 - (rest - y) / 60) * 0.9).toFixed(2));
       const eased = pill < 0 ? 0 : seg(pill, 0.7, 1.1);
       show(k.dose, eased);
       show(k.after, eased);

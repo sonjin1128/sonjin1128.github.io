@@ -5,9 +5,9 @@
  * later. Strength and reflex changes are the poster's numbers. The way from the
  * neck to the spinal cord after Vose 2022 (Exp Neurol 347:113891).
  */
-import { BODY } from '../data/bodies.js?v=20261224b';
-import { skinView } from './skin.js?v=20261224b';
-import { BLUE, RED, GREEN, INK, SEC, clamp, seg, lin, lerp, rad, f1, set, show, parts, player, pic, poly, along, draw, t } from './draw.js?v=20261224b';
+import { BODY } from '../data/bodies.js?v=20261229a';
+import { skinView } from './skin.js?v=20261229a';
+import { BLUE, RED, GREEN, INK, SEC, seg, lin, lerp, rad, f1, set, show, parts, player, pic, poly, along, draw, mixer, t } from './draw.js?v=20261229a';
 
 const A = BODY.breath;
 const [DX, DY] = [-10, 4]; // where the person stands
@@ -30,10 +30,15 @@ const dots = (n, a0, c) => {
 };
 const [HX, HY] = on(A.hose);
 const HOSE = `M${f1(HX)} ${f1(HY)}C${f1(HX + 34)} ${f1(HY + 30)} ${f1(HX + 58)} ${f1(HY + 58)} ${f1(HX + 88)} ${f1(HY + 48)}S${WX - R1 - 44} ${WY} ${WX - R1 - 4} ${WY}`;
-const BUBBLES = 22;
-const SLOW = 1.5; // seconds for each of the first rounds
-/** rounds done after s seconds: three slow ones, then the rest in fast motion */
-const roundsAt = (s) => (s < 3 * SLOW ? s / SLOW : 3 + 12 * seg(s, 3 * SLOW, 6.6));
+const [BUBBLES, PIECES] = [20, 40]; // dots in the hose; pieces of its air, each in its own colour
+const ROUND = 5; // seconds for one round: normal air, then low oxygen; it goes on for as long as somebody looks
+const WAY = 3; // seconds from the wheel to the mask
+const tone = mixer(ROOM, LOW);
+/** the air that leaves the wheel after so many rounds: 0 normal, 1 low; the change takes a moment */
+const airAt = (r) => {
+  const u = ((r % 1) + 1) % 1;
+  return u < 0.25 ? 1 - seg(u, -0.02, 0.02) : u < 0.75 ? seg(u, 0.48, 0.52) : 1 - seg(u, 0.98, 1.02);
+};
 
 /* ── how it may work ── */
 const CORD = A.cord.map(on);
@@ -62,14 +67,16 @@ const PERSON = 'M-8.500 13C-8.500 4 -5 0.500 0 0.500S8.500 4 8.500 13Z';
 const TABS = ['Breathe', 'Why', 'Measure', 'Result'];
 const TAB_Y = 450;
 const tabX = (i) => 73 + i * 138;
-const LONG = [6.8, 7, 6, 3.2];
+const LONG = [Infinity, 7, 6, 3.2];
+const STILL = ROUND * 0.8; // the moment shown without motion: both kinds of air are in the hose
 
 export const air = {
   body() {
     const wheel = `<g data-k="wheel"><path d="${half(0)}" fill="${ROOM}"/><path d="${half(180)}" fill="${LOW}"/>${dots(21, 0, BLUE)}${dots(9, 180, '#fff')}</g>
       <circle cx="${WX}" cy="${WY}" r="${R1}" fill="none" stroke="#8fa8cc" stroke-width="1.500"/><circle cx="${WX}" cy="${WY}" r="${R0}" fill="#fff" stroke="#8fa8cc" stroke-width="1.500"/>`;
-    const hose = `<path d="${HOSE}" fill="none" stroke="#aebdd2" stroke-width="25"/><path d="${HOSE}" fill="none" stroke="#f3f7fc" stroke-width="22"/><path d="${HOSE}" fill="none" stroke="#c4d1e3" stroke-width="22" stroke-dasharray="2.500 5"/>
-      <g data-k="air">${Array.from({ length: BUBBLES }, (_, i) => `<circle data-k="b${i}" r="4.600" fill="${BLUE}" stroke="#fff" stroke-width="1"/>`).join('')}</g><path data-k="hose" d="${HOSE}" fill="none"/>
+    const hose = `<path d="${HOSE}" fill="none" stroke="#8fa8cc" stroke-width="26"/><path d="${HOSE}" fill="none" stroke="#fff" stroke-width="23"/>
+      <g fill="none" stroke-width="23">${Array.from({ length: PIECES }, (_, i) => `<path data-k="a${i}" stroke="${ROOM}"/>`).join('')}</g><path d="${HOSE}" fill="none" stroke="#fff" stroke-opacity="0.2" stroke-width="23" stroke-dasharray="2.500 5"/>
+      ${Array.from({ length: BUBBLES }, (_, i) => `<circle data-k="b${i}" r="4.600"/>`).join('')}<path data-k="hose" d="${HOSE}" fill="none"/>
       <rect x="${WX - R1 - 16}" y="${WY - 18}" width="24" height="36" rx="7" fill="#33435e"/>`;
     const who = PEOPLE.map((p, i) => `<g data-k="p${i}"><circle r="19" fill="#fff" stroke="${p[0] < 0 ? RED : BLUE}" stroke-width="2.500"/><g fill="${p[0] < 0 ? RED : BLUE}"><circle cy="-5.500" r="5.600"/><path d="${PERSON}"/></g></g>`).join('');
     const down = poly(CORD.slice(1, 15));
@@ -77,7 +84,7 @@ export const air = {
     const text = (n, i) => `<g data-k="y${i}"><circle cx="266" cy="${44 + i * 66}" r="14" fill="${n[2]}"/>${t(266, 50 + i * 66, i + 1, { size: 17, c: '#fff', w: 700, fixed: true })}${t(290, 46 + i * 66, n[0], { a: 'start', size: 18, c: INK, w: 700 })}${t(290, 68 + i * 66, n[1], { a: 'start', size: 15 })}</g>`;
     return `<g data-k="manA">${pic('breath', DX, DY, A.size[0], A.size[1])}</g><g data-k="manB">${pic('breath-x', DX, DY, A.size[0], A.size[1])}</g>
       <g data-k="g0">${hose}${wheel}
-        ${t(WX, WY + 10, '', { size: 46, w: 700, k: 'o2', fixed: true })}${t(WX, WY + 32, 'oxygen', { size: 16, k: 'ox', fixed: true })}
+        ${t(WX, WY + 10, '', { size: 46, w: 700, k: 'o2', fixed: true })}${t(WX, WY + 32, 'oxygen', { size: 16, fixed: true })}
         ${t(WX, 296, '', { size: 21, w: 700, k: 'kind' })}
         ${Array.from({ length: ROUNDS }, (_, i) => `<circle data-k="q${i}" cx="${f1(WX - 112 + i * 16)}" cy="324" r="5.500" fill="#dbe4f1"/>`).join('')}
         ${t(WX, 356, '', { size: 16, k: 'count' })}</g>
@@ -113,6 +120,10 @@ export const air = {
   init(svg) {
     const k = parts(svg);
     const [inHose, inCord] = [along(k.hose), along(k.run)];
+    for (let i = 0; i < PIECES; i++) {
+      const q = (j) => inHose(1 - (i + j) / PIECES); // from the wheel to the mask; each reaches a little under the next
+      k[`a${i}`].setAttribute('d', poly([-0.12, 0.5, 1.12].map((j) => [q(j).x, q(j).y])));
+    }
     let now = -1;
     let old = 0;
     /** a train of pulses, h high, from x0 to x1 */
@@ -122,30 +133,26 @@ export const air = {
       return poly(p);
     };
     const show_ = [
-      // breathe: the wheel of air turns, fifteen times
+      // breathe: the wheel of air turns slowly, and its air goes through the hose in its own colour
       (s) => {
-        const b = clamp(roundsAt(s), 0, ROUNDS);
-        const fast = s > 3 * SLOW;
-        const turn = fast ? 3 + (s - 3 * SLOW) * 1.5 : b; // fast motion counts faster than the wheel turns
-        k.wheel.setAttribute('transform', `rotate(${f1(90 + turn * 360)} ${WX} ${WY})`);
+        const turn = s / ROUND;
+        k.wheel.setAttribute('transform', `rotate(${f1((turn % 1) * 360)} ${WX} ${WY})`);
         const low = turn % 1 >= 0.5;
-        const over = seg(s, 3 * SLOW, 3 * SLOW + 0.3);
-        k.o2.textContent = over > 0.5 ? '15×' : low ? '9%' : '21%';
-        k.ox.textContent = over > 0.5 ? 'in 30 minutes' : 'oxygen';
-        k.o2.setAttribute('fill', over > 0.5 ? INK : low ? LOW : '#3f7ad0');
-        k.kind.textContent = over > 0.5 ? 'Low and normal in turn' : low ? 'Low oxygen' : 'Normal air';
-        k.kind.setAttribute('fill', over > 0.5 ? INK : low ? LOW : '#3f7ad0');
-        const n = Math.min(ROUNDS, Math.floor(b + 0.5));
-        for (let i = 0; i < ROUNDS; i++) k[`q${i}`].setAttribute('fill', i < n ? LOW : '#dbe4f1');
-        k.count.textContent = `Round ${Math.max(1, Math.min(ROUNDS, Math.ceil(b + 0.001)))} of ${ROUNDS}`;
-        // the air on its way: what left the wheel a moment ago; three of seven bubbles are left when oxygen is low
+        k.o2.textContent = low ? '9%' : '21%';
+        k.kind.textContent = low ? 'Low oxygen' : 'Normal air';
+        [k.o2, k.kind].forEach((e) => e.setAttribute('fill', low ? LOW : '#3f7ad0'));
+        const n = Math.floor(turn) % ROUNDS; // rounds done
+        for (let i = 0; i < ROUNDS; i++) k[`q${i}`].setAttribute('fill', i < n || (i === n && low) ? LOW : i === n ? '#8db8f3' : '#dbe4f1');
+        k.count.textContent = `Round ${n + 1} of ${ROUNDS}, 30 minutes in all`;
+        const then = (u) => airAt((s - u * WAY) / ROUND); // the air at u: 0 at the wheel, 1 at the mask
+        for (let i = 0; i < PIECES; i++) k[`a${i}`].setAttribute('stroke', tone(then((i + 0.5) / PIECES)));
+        // a dot for the oxygen: three of seven are left when it is low
         for (let i = 0; i < BUBBLES; i++) {
-          const u = (i / BUBBLES + s * 0.62) % 1; // 0 at the wheel, 1 at the mask
-          const left = turn - (u / 0.62) * (fast ? 1.5 : 1 / SLOW);
-          const thin = ((left % 1) + 1) % 1 >= 0.5;
+          const u = (i / BUBBLES + s / WAY) % 1;
+          const thin = then(u);
           const p = inHose(1 - u);
-          set(k[`b${i}`], { cx: f1(p.x), cy: f1(p.y + 3 * Math.sin(i * 2.4)) });
-          show(k[`b${i}`], (thin && (i * 3) % 7 > 2 ? 0 : 1) * Math.min(1, (1 - u) * 12));
+          set(k[`b${i}`], { cx: f1(p.x), cy: f1(p.y + 4 * Math.sin(i * 2.4)), fill: thin > 0.5 ? '#fff' : BLUE });
+          show(k[`b${i}`], ((i * 3) % 7 > 2 ? 1 - thin : 1) * Math.min(1, (1 - u) * 12));
         }
       },
       // how it may work: neck, brainstem, spinal cord
@@ -221,7 +228,7 @@ export const air = {
       });
       show_[step](now < 0 ? 0 : s);
     }
-    const clip = player(render);
+    const clip = player(render, svg);
     render(0);
     svg.querySelectorAll('.tap-stop').forEach((e) =>
       e.addEventListener('keydown', (ev) => {
@@ -232,12 +239,12 @@ export const air = {
     );
     return {
       stops: 4,
-      dwell: (n) => [4.6, 5.2, 4.6, 1.9][n],
+      dwell: (n) => [4.2, 5.2, 4.6, 1.9][n],
       step(n) {
         old = now < 0 ? Math.max(0, n) : now;
         now = n;
         if (n < 0) clip.end(0);
-        else clip.play(LONG[n]);
+        else clip.play(LONG[n], n ? LONG[n] : STILL);
       },
       finish() {
         this.step(3);

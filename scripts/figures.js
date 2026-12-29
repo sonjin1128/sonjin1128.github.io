@@ -8,17 +8,17 @@
  * - Colour separates movements. Red, blue and green are the colours the VR
  *   game itself uses for its three gestures.
  */
-import { ART } from '../data/art.js?v=20261224b';
-import { BODY } from '../data/bodies.js?v=20261224b';
-import { tap, depth } from './figures-tap.js?v=20261224b';
-import { teams } from './figures-teams.js?v=20261224b';
-import { air } from './figures-air.js?v=20261224b';
-import { loopWide, loopPhone } from './figures-loop.js?v=20261224b';
-import { story } from './figures-story.js?v=20261224b';
+import { ART } from '../data/art.js?v=20261229a';
+import { BODY } from '../data/bodies.js?v=20261229a';
+import { tap, depth } from './figures-tap.js?v=20261229a';
+import { teams } from './figures-teams.js?v=20261229a';
+import { air } from './figures-air.js?v=20261229a';
+import { loopWide, loopPhone } from './figures-loop.js?v=20261229a';
+import { story } from './figures-story.js?v=20261229a';
 import {
   INK, SEC, GRID, BLUE, RED, VIVID, clamp, seg, lin, lerp, rad, f1, set, show, parts, t, TYPE, wrap180,
   mixer, brain, scale, fade, along, draw, player, pic, pictures,
-} from './draw.js?v=20261224b';
+} from './draw.js?v=20261229a';
 
 /* ══ Measure 3. Force direction — Bae 2026 (JNER), Fig. 4 ════════════════ */
 const ERR = [8.8, 7.6, 17.8, 24.5, 46.6, 21.8, 24.3, 11.8];
@@ -543,7 +543,7 @@ const solid = (name, live) => ({
     let api = null;
     let p = 0;
     const load = () =>
-      import('./figures3d.js?v=20261224b')
+      import('./figures3d.js?v=20261229a')
         .then((m) => {
           api = m[name](svg);
           api.scroll(p);

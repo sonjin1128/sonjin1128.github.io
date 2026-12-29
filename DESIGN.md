@@ -9,7 +9,8 @@
 - Other colours appear only inside figures, where they mean something: red = reflex or off target, green = sense or on target, amber = EMG, violet = force.
 - One typeface (Inter). One word per section title. Short sentences.
 - One person everywhere: a round, glossy blue toy with a ball for a head and no face. Where it helps, the real brain and the real arm muscles show through. The tapping tip has the shape of the real device.
-- The movement loop sits in a dark room, so that signals can glow.
+- The movement loop sits in a dark room, so that signals can glow. So do the two robot films: dark tiles in the white page.
+- In the robot films the frame is white, the motor black, what switches it gold, what holds the arm or hand brown. A movement keeps its colour from the figures: fingers blue, thumb red, shoulder blue and green.
 
 ## 2. Motion
 
@@ -17,6 +18,9 @@
 - Every movement explains something: the headline grows out of a muscle signal, one dot carries the four lines of the Philosophy, the missing words in Gaps arrive together, and each research figure plays while the page holds it still.
 - Dots down the left margin stand for the parts of the page. The part being read is a pill that fills with blue; near the pointer the dots swell and show their names.
 - Figures that tell a story in steps (the cup, movement loop, tendon tap, reflex depth, muscle teams, low oxygen) move one step per push of the scroll, however strong the push, and each step plays to its end. The steps can be pressed too. Nothing is blocked: a long scroll passes through.
+- What goes round in life goes round on the page, slowly and for as long as somebody looks: the turning air of the low-oxygen figure, the push and pull of the muscle teams. It rests while it is off the screen. Nothing is sped up to fit.
+- Air, effort and medicine can be seen: air keeps its colour from the wheel to the mask, a blue arrow is the way the hand pushes, the medication is a real-looking capsule.
+- A robot film starts when it comes on the screen, plays once and stays on its last picture. It can be stopped and repeated with one press.
 - The movement loop ends as a map: six points on the body, one for each study, and six links.
 - With "reduce motion" switched on, everything is shown finished and nothing moves. Only the story of the cup keeps its steps, as still pictures.
 - Without scripts the headline and the main text are still there.

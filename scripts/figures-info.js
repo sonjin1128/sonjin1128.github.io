@@ -41,16 +41,24 @@ export const FIG_INFO = {
     },
     {
       scene: 'teams',
-      box: [560, 540],
+      box: [560, 558],
       pin: 120,
       label:
-        'The arm affected by the stroke, seen from the side, with the eight muscles that were recorded on it: side, rear and front shoulder, chest, biceps, forearm and two parts of the triceps. A small person beside it shows which arm this is. Lines join muscles that rise and fall together, and muscles joined by lines share a colour: one team. Pushing up, averaged over eight stroke survivors: 8 pairs, one team of six muscles. Pushing outward: 4 pairs in two teams. In one person with a mild stroke: 9 pairs in two teams, biceps, forearm and front shoulder on one side, triceps, side and rear shoulder on the other. In one person with a severe stroke: 3 pairs.',
+        'The arm affected by the stroke, seen from the side, with the eight muscles that were recorded on it: side, rear and front shoulder, chest, biceps, forearm and two parts of the triceps. A small person beside it shows which arm this is, and a blue arrow shows which way the hand pushes. Lines join muscles that rise and fall together, and muscles joined by lines share a colour: one team. Pushing up, averaged over eight stroke survivors: 8 pairs, one team of six muscles. Pushing outward: 4 pairs in two teams. In one person with a mild stroke: 9 pairs in two teams, biceps, forearm and front shoulder on one side, triceps, side and rear shoulder on the other. In one person with a severe stroke: 3 pairs.',
       caption:
         'Muscles work in teams. A line joins two that rise and fall together; one color, one team. The teams change with the direction, and after a severe stroke few lines are left.',
       refs: [['Bae 2026, Figs. 7, 8', 'https://doi.org/10.1186/s12984-026-02165-6']],
     },
   ],
   'res-exoskeleton': [
+    {
+      film: 'hand-robot',
+      seconds: 24,
+      label:
+        'Film without sound. The parts of the hand robot float in the air and come together one after another. The four fingers bend and stretch. Then the housing fades: one motor turns a wheel, and a gold gear joins the wheel to the fingers. Pulled out, the gear lets the wheel turn alone and the fingers stand still, while a second gold gear joins the same motor to the thumb. With both gears in, the fingers and the thumb move together.',
+      caption: 'The hand robot, from parts to a pinch. Black is the motor, gold picks what it moves, brown holds the hand.',
+      refs: [['Patent KR 10\u20111866253', 'https://patents.google.com/patent/KR101866253B1/en?oq=KR101866253']],
+    },
     {
       scene: 'hand',
       box: [560, 566],
@@ -60,6 +68,14 @@ export const FIG_INFO = {
         'Hand rehabilitation robot with a hand strapped in, seen first from the side, then from the front. One motor turns one shaft. Sliding the left gear in bends the four fingers, sliding the right gear in moves the thumb, and sliding both in makes a pinch.',
       caption: 'One motor, two linkages. Sliding a gear in picks what moves: four fingers, the thumb, or both. Modeled from the patent drawings.',
       refs: [['Patent KR 10\u20111866253', 'https://patents.google.com/patent/KR101866253B1/en?oq=KR101866253']],
+    },
+    {
+      film: 'shoulder-robot',
+      seconds: 17,
+      label:
+        'Film without sound. The parts of the shoulder robot float in the air and come together one after another. A linkage raises and lowers the arm. Then a gold clutch slides over, and the same motor turns a crank that slides the arm forward and back.',
+      caption: 'The shoulder robot. Black is the motor, gold the clutch, brown holds the arm.',
+      refs: [['Patent KR 10\u20112084168', 'https://patents.google.com/patent/KR102084168B1/en']],
     },
     {
       scene: 'shoulder',
@@ -93,7 +109,7 @@ export const FIG_INFO = {
       box: [560, 478],
       pin: 130,
       label:
-        'Four steps. Breathe: a round blue toy person wears a mask over nose and mouth; a hose leads to a turning wheel, half of it air with 21 percent oxygen, half with 9 percent, so low and normal oxygen take turns, 15 times in 30 minutes. Why, as other studies explain it: sensors in the neck notice the low oxygen, the brainstem answers with serotonin that runs down the spinal cord, and nerve cells there wake up; the command to move gets louder, and the question is whether the stretch reflex gets louder too. Measure: the round tip of the tapper presses into the skin until the reflex fires, before and 90 minutes after; in one person it fired 3.6 millimeters sooner. Result: 90 minutes later 6 of 7 people were more spastic and 4 of 7 were stronger; 3 were both.',
+        'Four steps. Breathe: a round blue toy person wears a mask over nose and mouth; a hose leads to a turning wheel, half of it air with 21 percent oxygen, half with 9 percent. The two take turns, 15 times in 30 minutes, and each keeps its color on the way to the mask. Why, as other studies explain it: sensors in the neck notice the low oxygen, the brainstem answers with serotonin that runs down the spinal cord, and nerve cells there wake up; the command to move gets louder, and the question is whether the stretch reflex gets louder too. Measure: the round tip of the tapper presses into the skin until the reflex fires, before and 90 minutes after; in one person it fired 3.6 millimeters sooner. Result: 90 minutes later 6 of 7 people were more spastic and 4 of 7 were stronger; 3 were both.',
       caption:
         'A pilot study in seven people with chronic stroke. Breathing low-oxygen air made some of them stronger and most of them more spastic, so both have to be measured.',
       refs: [['Mechanism: Vose 2022', 'https://doi.org/10.1016/j.expneurol.2021.113891']],

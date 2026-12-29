@@ -2,14 +2,16 @@
  * Muscle teams — Bae 2026 (JNER), Figs. 7 and 8. Eight muscles of one arm, the
  * one affected by the stroke, recorded at once; a line joins two that rise and
  * fall together (Spearman r of 0.70 or more). Muscles joined by lines are one
- * team and share a colour. Arm, muscles and the small person are pictures.
+ * team and share a colour. The small person shows the effort: the arrow is the
+ * way the hand pushes, and the teams pull while it pushes, again and again.
+ * Arm, muscles and the small person are pictures.
  */
-import { BODY } from '../data/bodies.js?v=20261224b';
-import { RED, INK, SEC, MUTED, TYPE, seg, lin, lerp, f1, show, parts, player, pic, t } from './draw.js?v=20261224b';
-import { keys } from './figures-tap.js?v=20261224b';
+import { BODY } from '../data/bodies.js?v=20261229a';
+import { RED, INK, SEC, MUTED, BLUE, TYPE, seg, lin, lerp, rad, f1, show, parts, player, pic, t } from './draw.js?v=20261229a';
+import { keys } from './figures-tap.js?v=20261229a';
 
 const M = BODY.team;
-const TOP = 52; // where the picture of the arm begins
+const TOP = 66; // where the picture of the arm begins
 /* the point of each muscle, its name in plain words, and where the name stands */
 const NODE = {
   DelM: { at: [180, 150], name: ['Side', 'shoulder'], x: 104, y: 74, a: 'end' },
@@ -23,10 +25,10 @@ const NODE = {
 };
 const pairs = (s) => s.split(' ');
 const STATES = [
-  { pairs: pairs('DelP-DelM TrLa-TrLo DelP-TrLo DelP-TrLa DelM-TrLo DelA-DelM Bicp-TrLo Bicp-TrLa'), head: 'Pushing up', sub: 'eight people', push: 'up', tab: 'Up' },
-  { pairs: pairs('TrLa-TrLo DelP-TrLo DelP-TrLa Brad-DelA'), head: 'Pushing outward', sub: 'eight people', push: 'out', tab: 'Outward' },
-  { pairs: pairs('Bicp-Brad Bicp-DelA Brad-DelA DelM-DelP DelM-TrLa DelM-TrLo DelP-TrLa DelP-TrLo TrLa-TrLo'), head: 'A mild stroke', sub: 'arm score 61 of 66', tab: 'Mild stroke' },
-  { pairs: pairs('DelM-DelP TrLa-TrLo DelA-TrLa'), head: 'A severe stroke', sub: 'arm score 21 of 66', tab: 'Severe stroke' },
+  { pairs: pairs('DelP-DelM TrLa-TrLo DelP-TrLo DelP-TrLa DelM-TrLo DelA-DelM Bicp-TrLo Bicp-TrLa'), head: 'when pushing up', sub: 'Eight people, on average', push: 90, tab: 'Up' },
+  { pairs: pairs('TrLa-TrLo DelP-TrLo DelP-TrLa Brad-DelA'), head: 'when pushing outward', sub: 'Eight people, on average', push: 180, tab: 'Outward' },
+  { pairs: pairs('Bicp-Brad Bicp-DelA Brad-DelA DelM-DelP DelM-TrLa DelM-TrLo DelP-TrLa DelP-TrLo TrLa-TrLo'), head: 'after a mild stroke', sub: 'One person, arm score 61 of 66', tab: 'Mild' },
+  { pairs: pairs('DelM-DelP TrLa-TrLo DelA-TrLa'), head: 'after a severe stroke', sub: 'One person, arm score 21 of 66', tab: 'Severe' },
 ];
 // how far a line bows out, as a share of its length; positive: to the right of its direction
 const BOW = { 'Brad-DelA': 0.2, 'DelP-TrLo': 0.14, 'DelP-DelM': -0.3, 'DelM-DelP': 0.3, 'DelA-DelM': 0.3, 'DelA-TrLa': -0.1, 'Bicp-TrLo': -0.16, 'Bicp-Brad': -0.2, 'Bicp-DelA': 0.06 };
@@ -56,11 +58,20 @@ const lit = (n, team, more = '') => {
 export const teamArt = (n, w = 1) =>
   `${pic('team', 0, 0, 560, 430)}${Object.entries(TEAMS[n]).map(([m, team]) => lit(m, team)).join('')}${SETS[n].map((p) => `<path d="${wire(p)}" fill="none" stroke="#fff" stroke-opacity="0.8" stroke-width="${7 * w}" stroke-linecap="round"/><path d="${wire(p)}" fill="none" stroke="#0b1b3a" stroke-width="${3 * w}" stroke-linecap="round"/>`).join('')}${Object.keys(TEAMS[n]).map((m) => `<circle cx="${NODE[m].at[0]}" cy="${NODE[m].at[1]}" r="${6 * w}" fill="#fff" stroke="#0b1b3a" stroke-width="${2.5 * w}"/>`).join('')}`;
 
-const TABS = [[4, 112], [116, 112], [256, 150], [406, 150]]; // x and width of the four places
-const TAB_Y = 514;
-const [WX, WY] = [424, 66]; // the small person
-const PUSH = { up: 'M70 106V66M70 56l-9 13h18z', out: 'M46 116H14M4 116l13 -9v18z' };
-const LONG = 4.2;
+const TABS = [[4, 122], [126, 148], [300, 128], [428, 128]]; // x and width of the four places
+const TAB_Y = 532;
+/* the small person, seen from the front, and the eight ways the hand can push: 0 inward, 90 up, 180 outward */
+const [WX, WY, WK] = [386, 8, 1.36];
+const [HX, HY, HR] = [WX + 66 * WK, WY + 117 * WK, 50];
+const way = (deg, r) => [HX + Math.cos(rad(deg)) * r, HY - Math.sin(rad(deg)) * r];
+/** An arrow from the hand, `long` px long */
+const effort = (deg, long, w = 8) => {
+  const [p, q, tip] = [way(deg, 17), way(deg, 17 + long - w * 1.4), way(deg, 17 + long)];
+  const [nx, ny] = [Math.sin(rad(deg)) * w * 1.45, Math.cos(rad(deg)) * w * 1.45];
+  const h = way(deg, 17 + long - w * 2);
+  return [`M${f1(p[0])} ${f1(p[1])}L${f1(q[0])} ${f1(q[1])}`, `M${f1(tip[0])} ${f1(tip[1])}L${f1(h[0] + nx)} ${f1(h[1] + ny)}L${f1(h[0] - nx)} ${f1(h[1] - ny)}Z`];
+};
+const ROUND = 2.6; // seconds for one push; it goes on for as long as somebody looks
 
 export const teams = {
   body() {
@@ -70,18 +81,19 @@ export const teams = {
       return `<path data-k="g-${n}" d="M${f1(from[0])} ${f1(from[1])}L${at[0]} ${at[1]}" stroke="#7b8aa3" stroke-width="1.300"/><text data-k="n-${n}" x="${x}" y="${y}" text-anchor="${a}" font-size="${f1(15 * TYPE)}" font-weight="600" fill="${MUTED}" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${lines.map((l, i) => `<tspan x="${x}" dy="${i ? f1(16 * TYPE) : 0}">${l}</tspan>`).join('')}</text>`;
     };
     const tab = ([x, w], i) =>
-      `<g data-stop="${i}" class="tap-stop" role="button" tabindex="0" aria-label="${STATES[i].head}"><rect x="${x}" y="${TAB_Y - 40}" width="${w}" height="66" fill="transparent"/>${t(x + w / 2, TAB_Y + 6, STATES[i].tab, { size: 16.5, k: `t${i}` })}</g>`;
+      `<g data-stop="${i}" class="tap-stop" role="button" tabindex="0" aria-label="${STATES[i].head.replace(/^when p/, 'P').replace(/^after a/, 'A')}"><rect x="${x}" y="${TAB_Y - 40}" width="${w}" height="66" fill="transparent"/>${t(x + w / 2 + (i < 2 ? 12 : 0), TAB_Y + 6, STATES[i].tab, { size: 16.5, k: `t${i}` })}${i < 2 ? `<path data-k="ta${i}" d="M0 8V-7M-6 -1L0 -7L6 -1" transform="translate(${x + (i ? 25 : 34)} ${TAB_Y}) rotate(${i ? -90 : 0})" fill="none" stroke="${SEC}" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>` : ''}</g>`;
     return `<g transform="translate(0 ${TOP})">${pic('team', 0, 0, 560, 430)}${Object.keys(M.m).map((n) => `<g data-k="m-${n}">${lit(n, 0, ` data-k="ma-${n}"`)}${lit(n, 1, ` data-k="mb-${n}"`)}</g>`).join('')}
         ${Object.keys(NODE).map(name).join('')}
         ${ALL.map((p) => `<path data-k="h-${p}" pathLength="1" d="${wire(p)}" fill="none" stroke="#fff" stroke-opacity="0.85" stroke-width="7.500" stroke-linecap="round"/><path data-k="l-${p}" pathLength="1" d="${wire(p)}" fill="none" stroke="#0b1b3a" stroke-width="3.200" stroke-linecap="round"/>`).join('')}
         ${Object.keys(NODE).map((n) => `<circle data-k="c-${n}" cx="${NODE[n].at[0]}" cy="${NODE[n].at[1]}" r="6" fill="#fff" stroke="#0b1b3a" stroke-width="2.500"/>`).join('')}
       </g>
-      ${t(0, 58, '', { a: 'start', size: 66, w: 700, c: INK, k: 'num' })}${t(53, 34, 'pairs pull', { a: 'start', size: 18, w: 600, c: INK, k: 'w1' })}${t(53, 56, 'together', { a: 'start', size: 18, w: 600, c: INK, k: 'w2' })}
-      ${t(556, 24, '', { a: 'end', size: 20, w: 700, c: INK, k: 'head', halo: true })}${t(556, 48, '', { a: 'end', size: 15.5, k: 'sub', halo: true })}
-      <g transform="translate(${WX} ${WY})">${pic('team-who', 0, 0, 132, 150)}${Object.entries(PUSH).map(([k, d]) => { const [bar, head] = d.split(/(?<=\d)M/); return `<g data-k="${k}" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke"><path d="${bar}" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="${bar}" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M${head}" fill="${INK}" paint-order="stroke"/></g>`; }).join('')}</g>
-      ${t(556, 238, 'Only the arm affected', { a: 'end', size: 14.5 })}${t(556, 238 + 17 * TYPE, 'by the stroke', { a: 'end', size: 14.5 })}
-      ${t(4, TAB_Y - 34, 'By direction', { a: 'start', size: 14.5 })}${t(256, TAB_Y - 34, 'By person', { a: 'start', size: 14.5 })}
-      <rect x="4" y="${TAB_Y - 22}" width="224" height="44" rx="22" fill="#e8eef7"/><rect x="256" y="${TAB_Y - 22}" width="300" height="44" rx="22" fill="#e8eef7"/>
+      ${t(0, 58, '', { a: 'start', size: 66, w: 700, c: INK, k: 'num' })}${t(53, 32, 'pairs pull together', { a: 'start', size: 18, w: 600, c: INK, k: 'w1' })}${t(53, 55, '', { a: 'start', size: 18, w: 700, c: BLUE, k: 'head' })}${t(2, 82, '', { a: 'start', size: 15, k: 'sub', halo: true })}
+      ${pic('team-who', WX, WY, 132 * WK, 150 * WK)}
+      ${Array.from({ length: 8 }, (_, i) => `<circle data-k="d${i}" cx="${f1(way(i * 45, HR)[0])}" cy="${f1(way(i * 45, HR)[1])}" r="4" fill="#fff" stroke="#8fa0ba" stroke-width="1.600"/>`).join('')}
+      <g data-k="push" stroke-linejoin="round"><path data-k="pu0" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path data-k="pu1" fill="#fff" stroke="#fff" stroke-width="6"/><path data-k="pu2" stroke="${BLUE}" stroke-width="8" stroke-linecap="round"/><path data-k="pu3" fill="${BLUE}"/></g>
+      ${t(556, 236, 'Arm affected', { a: 'end', size: 14.5 })}${t(556, 236 + 17 * TYPE, 'by the stroke', { a: 'end', size: 14.5 })}
+      ${t(4, TAB_Y - 34, 'Which way they push', { a: 'start', size: 14.5 })}${t(300, TAB_Y - 34, 'How strong the stroke is', { a: 'start', size: 14.5 })}
+      <rect x="4" y="${TAB_Y - 22}" width="270" height="44" rx="22" fill="#e8eef7"/><rect x="300" y="${TAB_Y - 22}" width="256" height="44" rx="22" fill="#e8eef7"/>
       <g data-k="thumb"><rect data-k="th0" y="${TAB_Y - 17}" height="36" rx="18" fill="#0b1b3a" fill-opacity="0.07"/><rect data-k="th1" y="${TAB_Y - 19}" height="36" rx="18" fill="#fff" stroke="#c9d4e4"/></g>
       ${TABS.map(tab).join('')}`;
   },
@@ -113,11 +125,12 @@ export const teams = {
       Object.keys(NODE).forEach((n) => {
         const v = Math.max(0, ...ALL.filter((p) => p.includes(n)).map((p) => on[p]));
         const mine = now >= 0 && n in team && s > P.after - 0.05 ? team[n] : old >= 0 && n in TEAMS[old] ? TEAMS[old][n] : 0;
-        // once the lines stand, each team pulls: all its muscles at the same moment
-        const from = P.done + (n in team ? team[n] : 0) * 0.42;
-        const pull = now < 0 || !(n in team) ? 0 : Math.sin(Math.PI * lin(s, from, from + 0.42)) + Math.sin(Math.PI * lin(s, from + 0.95, from + 1.37));
+        // once the lines stand, each team pulls while the hand pushes: all its muscles at the same moment
+        const u = s > P.done ? (s - P.done) % ROUND : 0;
+        const from = 0.2 + (n in team ? team[n] : 0) * 0.5;
+        const pull = now < 0 || !(n in team) ? 0 : Math.sin(Math.PI * lin(u, from, from + 0.6));
         const [x, y] = M.m[n].c;
-        k[`m-${n}`].setAttribute('transform', `translate(${x} ${y}) scale(${(1 + 0.1 * pull).toFixed(3)}) translate(${-x} ${-y})`);
+        k[`m-${n}`].setAttribute('transform', `translate(${x} ${y}) scale(${(1 + 0.11 * pull).toFixed(3)}) translate(${-x} ${-y})`);
         show(k[`m-${n}`], v.toFixed(2));
         k[`ma-${n}`].style.display = mine ? 'none' : '';
         k[`mb-${n}`].style.display = mine ? '' : 'none';
@@ -129,14 +142,21 @@ export const teams = {
       const st = STATES[Math.max(0, now)];
       k.num.textContent = now < 0 ? '' : ALL.filter((p) => on[p] > 0.5).length;
       k.num.setAttribute('fill', now === 3 && s > P.after ? RED : INK);
-      [k.w1, k.w2].forEach((e) => show(e, now < 0 ? 0 : 1));
+      show(k.w1, now < 0 ? 0 : 1);
       k.head.textContent = now < 0 ? '' : st.head;
       k.sub.textContent = now < 0 ? '' : st.sub;
-      Object.keys(PUSH).forEach((d) => {
-        const v = now >= 0 && st.push === d ? seg(s, 0.05, 0.4) : 0;
-        show(k[d], v);
-        k[d].setAttribute('transform', d === 'up' ? `translate(0 ${f1(14 * (1 - v))})` : `translate(${f1(14 * (1 - v))} 0)`);
-      });
+      // the effort: one way, or all eight in turn
+      const u = s > P.done ? (s - P.done) % ROUND : 0;
+      const turn = st.push === undefined;
+      const i = turn ? Math.floor((Math.max(0, s - 0.3) / ROUND) * 8) : 0;
+      const deg = turn ? 90 - 45 * (i % 8) : st.push;
+      const v = turn ? Math.sin(Math.PI * lin(((Math.max(0, s - 0.3) / ROUND) * 8) % 1, -0.25, 1.25)) : seg(s, 0.1, 0.55);
+      const long = turn ? lerp(20, 42, v) : lerp(12, 33, v) + (s > P.done ? 15 * seg(u, 0.05, 0.4) * (1 - seg(u, 1.35, 1.8)) : 0);
+      const [bar, head] = effort(deg, long);
+      ['pu0', 'pu2'].forEach((e) => k[e].setAttribute('d', bar));
+      ['pu1', 'pu3'].forEach((e) => k[e].setAttribute('d', head));
+      show(k.push, now < 0 || (turn && s < 0.3) ? 0 : turn ? 1 : v);
+      for (let j = 0; j < 8; j++) k[`d${j}`].setAttribute('fill', now >= 0 && (turn || j * 45 === st.push) ? BLUE : '#fff');
       const [a, b] = [TABS[Math.max(0, old < 0 ? now : old)], TABS[Math.max(0, now)]];
       const g = seg(s, 0, 0.42);
       ['th0', 'th1'].forEach((e) => {
@@ -147,9 +167,10 @@ export const teams = {
       STATES.forEach((_, i) => {
         k[`t${i}`].setAttribute('fill', i === now ? INK : SEC);
         k[`t${i}`].setAttribute('font-weight', i === now ? 700 : 500);
+        if (i < 2) k[`ta${i}`].setAttribute('stroke', i === now ? BLUE : SEC);
       });
     }
-    const clip = player(render);
+    const clip = player(render, svg);
     render(0);
     keys(svg);
     return {
@@ -161,11 +182,11 @@ export const teams = {
         now = n;
         P = plan();
         if (n < 0) clip.end(0);
-        else clip.play(LONG);
+        else clip.play(Infinity, P.done + 0.9);
       },
       finish() {
         this.step(STATES.length - 1);
-        clip.end(LONG);
+        clip.end(P.done + 0.9);
       },
     };
   },

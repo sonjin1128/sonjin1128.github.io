@@ -75,36 +75,54 @@ export const draw = (path, v) => {
   path.style.strokeDashoffset = String(1 - v);
 };
 
-/** Plays a short clip once. render(s) draws the moment s seconds in; without motion only the last moment is shown */
-export function player(render) {
+/**
+ * Plays a short clip once. render(s) draws the moment s seconds in; without motion only the last moment is shown.
+ * play(Infinity, still) goes on until something else is asked for, but rests while `el` is off the screen;
+ * without motion it shows the moment `still`.
+ */
+export function player(render, el) {
   let from = 0;
   let length = 0;
   let raf = 0;
+  let held = -1; // seconds in, while an endless clip rests
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
   const step = (now) => {
     const s = Math.min(length, (now - from) / 1000);
     raf = s < length ? requestAnimationFrame(step) : 0;
     render(s);
   };
-  const end = (s) => {
+  const halt = () => {
     cancelAnimationFrame(raf);
     raf = 0;
+    held = -1;
+  };
+  if (el)
+    new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting && raf && length === Infinity) {
+        const s = (performance.now() - from) / 1000;
+        halt();
+        held = s;
+      } else if (e.isIntersecting && held >= 0) {
+        from = performance.now() - held * 1000;
+        held = -1;
+        raf = requestAnimationFrame(step);
+      }
+    }).observe(el);
+  const end = (s) => {
+    halt();
     render(s);
   };
   return {
-    play(seconds) {
+    play(seconds, moment = seconds) {
       length = seconds;
-      if (still.matches) return end(length);
-      cancelAnimationFrame(raf);
+      if (still.matches) return end(moment);
+      halt();
       from = performance.now();
       raf = requestAnimationFrame(step);
       return undefined;
     },
     end,
-    stop() {
-      cancelAnimationFrame(raf);
-      raf = 0;
-    },
+    stop: halt,
   };
 }
 
@@ -122,6 +140,8 @@ export const drawTail = (o, k, pts, v = 1) => {
 
 /** A picture that is fetched only when the reader comes near (fx.js fills in the address) */
 export const pic = (name, x, y, w, h, more = '') => `<image data-src="assets/figures/people/${name}.webp" x="${x}" y="${y}" width="${w}" height="${h}" ${more}/>`;
+/** The medication: a capsule, w wide, its middle at 0 0 */
+export const PILL = (w, more = '') => pic('pill', f1(-w / 2), f1((-w / 2) * 0.695), w, f1(w * 0.695), more);
 /** Calls back once, when an element is about to come on screen */
 export const whenNear = (el, fn) => {
   const io = new IntersectionObserver(

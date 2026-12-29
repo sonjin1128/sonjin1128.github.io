@@ -7,10 +7,10 @@
  * Each scene takes the empty <svg>, puts a canvas behind it, and returns
  * { scroll(p), live(time, dt) }.
  */
-import { ART } from '../data/art.js?v=20261224b';
-import { MODELS } from '../data/models.js?v=20261224b';
-import { studio, solids, skin, unpack, camera, look, mul, shift, turnXY, turnZY, UNIT } from './ink3d.js?v=20261224b';
-import { INK, SEC, MUTED, GRID, BLUE, RED, GREEN, clamp, seg, lerp, rad, f1, set, show, poly, parts, t, brain, scale, tail, drawTail, ang, wrap180, fourBar, rot } from './draw.js?v=20261224b';
+import { ART } from '../data/art.js?v=20261229a';
+import { MODELS } from '../data/models.js?v=20261229a';
+import { studio, solids, skin, unpack, camera, look, mul, shift, turnXY, turnZY, UNIT } from './ink3d.js?v=20261229a';
+import { INK, SEC, MUTED, GRID, BLUE, RED, GREEN, clamp, seg, lerp, rad, f1, set, show, poly, parts, t, brain, scale, tail, drawTail, ang, wrap180, fourBar, rot } from './draw.js?v=20261229a';
 
 const BODYLINE = '#5b6b85'; // the hand: pale, softly lit, thin line
 const TOYLINE = '#2f63bd'; // the person: the round blue toy
