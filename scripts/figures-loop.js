@@ -5,8 +5,8 @@
  * Scrolling goes through four stops: command, feedback and reflex each play
  * once, in slow motion; then the picture becomes a map of the studies.
  */
-import { BODY } from '../data/bodies.js?v=20261229b';
-import { clamp, seg, lin, lerp, f1, esc, set, show, parts, player, backdrop, pictures, whenNear, lamp } from './draw.js?v=20261229b';
+import { BODY } from '../data/bodies.js?v=20261229c';
+import { clamp, seg, lin, lerp, f1, esc, set, show, parts, player, backdrop, pictures, whenNear, lamp } from './draw.js?v=20261229c';
 
 const L = BODY.loop;
 const LAST = L.frames.length - 1; // the cup is up

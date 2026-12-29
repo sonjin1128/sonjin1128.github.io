@@ -21,7 +21,7 @@
 - What goes round in life goes round on the page, slowly and for as long as somebody looks: the turning air of the low-oxygen figure, the push and pull of the muscle teams. It rests while it is off the screen. Nothing is sped up to fit.
 - Air, effort and medicine can be seen: air keeps its colour from the wheel to the mask, a blue arrow is the way the hand pushes, the medication is a real-looking capsule.
 - A robot film starts when it comes on the screen, plays once and stays on its last picture. It can be stopped and repeated with one press.
-- In both films a coupling closes from left to right: apart on the left, the teeth meet, the part takes its colour and moves.
+- In both films a coupling closes from left to right: apart on the left, the teeth meet, the part takes its colour and moves. A small white arrow beside it shows which way it slides, in and out.
 - Something that lasts a minute has a stopwatch: its hand goes round once. The air that flows has its watch running, the other one waits.
 - The movement loop ends as a map: six points on the body, one for each study, and six links.
 - With "reduce motion" switched on, everything is shown finished and nothing moves. Only the story of the cup keeps its steps, as still pictures.
@@ -35,6 +35,7 @@
 ## 4. Publications
 
 - Every paper and patent has one still picture that a stranger can read, one plain sentence, then the reference. A grid on a computer, a strip to swipe on a phone, or a list. The switch between them carries every picture from its card to its row and back.
+- Where a rendered body would look odd, the picture is a flat drawing: the robot of 2017 is three coloured parts on a pale arm, and every joint has a dial, because it moves the arm and feels how stiff each joint is.
 
 ## 5. Content
 

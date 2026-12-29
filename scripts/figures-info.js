@@ -53,9 +53,9 @@ export const FIG_INFO = {
   'res-exoskeleton': [
     {
       film: 'hand-robot',
-      seconds: 24,
+      seconds: 23,
       label:
-        'Film without sound. The parts of the hand robot float in the air and come together one after another. Then the housing fades: the motor turns a wheel and nothing else moves. A gold gear slides in from left to right, its teeth meet the wheel, and the four fingers bend and stretch. It slides out and they stop. Seen from the front, a second gold gear turns alone beside a wheel that stands still, slides in from left to right, and the thumb moves. With both gears in, the fingers and the thumb move together.',
+        'Film without sound. The parts of the hand robot float in the air and come together one after another. Then the housing fades: the motor turns a wheel and nothing else moves. A gold gear slides in from left to right, its teeth meet the wheel, and the four fingers bend and stretch. It slides out and they stop. Seen from the front, a second gold gear turns alone beside a wheel that stands still, slides in from left to right, and the thumb moves. With both gears in, the fingers and the thumb move together. A small white arrow shows each time which way a gear slides.',
       caption: 'The hand robot, from parts to a pinch. A gold gear slides in, and the motor moves the fingers, the thumb or both. Brown holds the hand.',
       refs: [['Patent KR 10\u20111866253', 'https://patents.google.com/patent/KR101866253B1/en?oq=KR101866253']],
     },
@@ -71,9 +71,9 @@ export const FIG_INFO = {
     },
     {
       film: 'shoulder-robot',
-      seconds: 16,
+      seconds: 15,
       label:
-        'Film without sound. The parts of the shoulder robot float in the air and come together one after another. A linkage raises and lowers the arm. Then a gold clutch slides over, and the same motor turns a crank that slides the arm forward and back.',
+        'Film without sound. The parts of the shoulder robot float in the air and come together one after another. A linkage raises and lowers the arm. Then a gold clutch slides over from left to right, a small white arrow shows the way, and the same motor turns a crank that slides the arm forward and back.',
       caption: 'The shoulder robot. Black is the motor, gold the clutch, brown holds the arm.',
       refs: [['Patent KR 10\u20112084168', 'https://patents.google.com/patent/KR102084168B1/en']],
     },

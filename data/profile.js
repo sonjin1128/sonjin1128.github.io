@@ -575,7 +575,7 @@ export const PROFILE = {
     {
       id: 'pub-lee-2017-icorr',
       picture: 'exo',
-      line: 'One robot for the elbow, wrist and hand, worn whole or in parts. It is strong enough to move a stiff, spastic arm, and it feels how stiff the arm is.',
+      line: 'One robot for the elbow, wrist and hand, worn whole or in parts. It is strong enough to move a stiff, spastic arm, and it feels how stiff each joint is.',
       year: '2017',
       type: 'conference',
       title:
