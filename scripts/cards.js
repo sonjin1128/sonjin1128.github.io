@@ -2,10 +2,10 @@
  * The pictures on the publication cards, 320 x 180 each. One still picture, one
  * idea: somebody who has never heard of the study should see what it is about.
  */
-import { ART } from '../data/art.js?v=20261229a';
-import { BODY } from '../data/bodies.js?v=20261229a';
-import { INK, BLUE, RED, GREEN, PILL, f1, rad, t, pic, brain } from './draw.js?v=20261229a';
-import { teamArt } from './figures-teams.js?v=20261229a';
+import { ART } from '../data/art.js?v=20261229b';
+import { BODY } from '../data/bodies.js?v=20261229b';
+import { INK, BLUE, RED, GREEN, PILL, f1, rad, t, pic, brain } from './draw.js?v=20261229b';
+import { teamArt } from './figures-teams.js?v=20261229b';
 
 const small = (x, y, s, o = {}) => t(x, y, s, { size: 13, fixed: true, ...o });
 const card = (name, x = 0, w = 320) => pic(`card-${name}`, x, 0, w, 180);
@@ -98,11 +98,15 @@ export const THUMBS = {
     return `${row(40, 'Healthy', 1, [0.06, 0, 0.12], '#d6e4fb')}${row(112, 'Stroke', 2, [0.12, 0, 0], '#f9d9d5')}
       ${['slow', 'medium', 'fast'].map((n, i) => small(126 + i * 75, 168, n, { w: 700, size: 14.5, c: INK })).join('')}`;
   },
-  // Lee 2017, ICORR: a robot arm in modules, only the needed ones are put on
+  // Lee 2017, ICORR: one robot for elbow, wrist and hand; its motors move a stiff arm and feel how stiff it is
   exo() {
-    const { wrist, hand, elbow } = C.exo;
-    const drop = ([a, b], c) => `<path d="M${a[0]} ${a[1] + 3}V${b[1] - 3}" stroke="${c}" stroke-width="2.400" stroke-dasharray="1 5" stroke-linecap="round"/><path d="M${a[0] - 5} ${b[1] - 6}L${a[0]} ${b[1]}L${a[0] + 5} ${b[1] - 6}" fill="none" stroke="${c}" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>`;
-    return `${card('exo')}${drop(wrist, '#23804e')}${drop(hand, '#c47711')}
-      ${small(elbow[0], 173, 'Elbow', { w: 700, size: 15, c: BLUE })}${small(wrist[0][0], 31, 'Wrist', { w: 700, size: 15, c: '#1d7343' })}${small(hand[0][0] + 12, 31, 'Hand', { w: 700, size: 15, c: '#9a5a06' })}`;
+    const [cx, cy, r] = [52, 62, 33];
+    const p = (a, q = r) => `${f1(cx + q * Math.cos(rad(a)))} ${f1(cy - q * Math.sin(rad(a)))}`;
+    const band = (a, b, c) => `<path d="M${p(a)}A${r} ${r} 0 0 1 ${p(b)}" stroke="${c}"/>`;
+    const name = (x, y, s, c) => small(x, y, s, { w: 700, size: 15, c });
+    return `${card('exo')}<path d="M${cx + r + 12} 52H142L170 82" fill="none" stroke="#7b8aa3" stroke-width="1.400"/>
+      <g fill="none" stroke-width="9">${band(180, 123, '#5fb98a')}${band(119, 62, '#f0b440')}${band(58, 1, '#d9574c')}</g>
+      <path d="M${p(135, 5)}L${p(40, r - 8)}L${p(-55, 5)}Z" fill="${INK}"/><circle cx="${cx}" cy="${cy}" r="5" fill="${INK}"/>${small(cx, cy + 22, 'How stiff?', { w: 700, size: 14, c: INK })}
+      ${name(92, 170, 'Hand', '#9a5a06')}${name(195, 163, 'Wrist', '#1d7343')}${name(250, 151, 'Elbow', BLUE)}`;
   },
 };

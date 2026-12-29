@@ -55,8 +55,8 @@ export const FIG_INFO = {
       film: 'hand-robot',
       seconds: 24,
       label:
-        'Film without sound. The parts of the hand robot float in the air and come together one after another. The four fingers bend and stretch. Then the housing fades: one motor turns a wheel, and a gold gear joins the wheel to the fingers. Pulled out, the gear lets the wheel turn alone and the fingers stand still, while a second gold gear joins the same motor to the thumb. With both gears in, the fingers and the thumb move together.',
-      caption: 'The hand robot, from parts to a pinch. Black is the motor, gold picks what it moves, brown holds the hand.',
+        'Film without sound. The parts of the hand robot float in the air and come together one after another. Then the housing fades: the motor turns a wheel and nothing else moves. A gold gear slides in from left to right, its teeth meet the wheel, and the four fingers bend and stretch. It slides out and they stop. Seen from the front, a second gold gear turns alone beside a wheel that stands still, slides in from left to right, and the thumb moves. With both gears in, the fingers and the thumb move together.',
+      caption: 'The hand robot, from parts to a pinch. A gold gear slides in, and the motor moves the fingers, the thumb or both. Brown holds the hand.',
       refs: [['Patent KR 10\u20111866253', 'https://patents.google.com/patent/KR101866253B1/en?oq=KR101866253']],
     },
     {
@@ -71,7 +71,7 @@ export const FIG_INFO = {
     },
     {
       film: 'shoulder-robot',
-      seconds: 17,
+      seconds: 16,
       label:
         'Film without sound. The parts of the shoulder robot float in the air and come together one after another. A linkage raises and lowers the arm. Then a gold clutch slides over, and the same motor turns a crank that slides the arm forward and back.',
       caption: 'The shoulder robot. Black is the motor, gold the clutch, brown holds the arm.',
@@ -109,7 +109,7 @@ export const FIG_INFO = {
       box: [560, 478],
       pin: 130,
       label:
-        'Four steps. Breathe: a round blue toy person wears a mask over nose and mouth; a hose leads to a turning wheel, half of it air with 21 percent oxygen, half with 9 percent. The two take turns, 15 times in 30 minutes, and each keeps its color on the way to the mask. Why, as other studies explain it: sensors in the neck notice the low oxygen, the brainstem answers with serotonin that runs down the spinal cord, and nerve cells there wake up; the command to move gets louder, and the question is whether the stretch reflex gets louder too. Measure: the round tip of the tapper presses into the skin until the reflex fires, before and 90 minutes after; in one person it fired 3.6 millimeters sooner. Result: 90 minutes later 6 of 7 people were more spastic and 4 of 7 were stronger; 3 were both.',
+        'Four steps. Breathe: a round blue toy person wears a mask over nose and mouth; a hose leads to a turning wheel, half of it air with 21 percent oxygen, half with 9 percent. The two take turns, one minute each as two stopwatches show, 15 times in 30 minutes, and each keeps its color on the way to the mask. Why, as other studies explain it: sensors in the neck notice the low oxygen, the brainstem answers with serotonin that runs down the spinal cord, and nerve cells there wake up; the command to move gets louder, and the question is whether the stretch reflex gets louder too. Measure: the round tip of the tapper presses into the skin until the reflex fires, before and 90 minutes after; in one person it fired 3.6 millimeters sooner. Result: 90 minutes later 6 of 7 people were more spastic and 4 of 7 were stronger; 3 were both.',
       caption:
         'A pilot study in seven people with chronic stroke. Breathing low-oxygen air made some of them stronger and most of them more spastic, so both have to be measured.',
       refs: [['Mechanism: Vose 2022', 'https://doi.org/10.1016/j.expneurol.2021.113891']],

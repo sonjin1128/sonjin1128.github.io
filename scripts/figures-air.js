@@ -5,9 +5,9 @@
  * later. Strength and reflex changes are the poster's numbers. The way from the
  * neck to the spinal cord after Vose 2022 (Exp Neurol 347:113891).
  */
-import { BODY } from '../data/bodies.js?v=20261229a';
-import { skinView } from './skin.js?v=20261229a';
-import { BLUE, RED, GREEN, INK, SEC, seg, lin, lerp, rad, f1, set, show, parts, player, pic, poly, along, draw, mixer, t } from './draw.js?v=20261229a';
+import { BODY } from '../data/bodies.js?v=20261229b';
+import { skinView } from './skin.js?v=20261229b';
+import { BLUE, RED, GREEN, INK, SEC, seg, lin, lerp, rad, f1, set, show, parts, player, pic, poly, along, draw, mixer, t } from './draw.js?v=20261229b';
 
 const A = BODY.breath;
 const [DX, DY] = [-10, 4]; // where the person stands
@@ -34,6 +34,14 @@ const [BUBBLES, PIECES] = [20, 40]; // dots in the hose; pieces of its air, each
 const ROUND = 5; // seconds for one round: normal air, then low oxygen; it goes on for as long as somebody looks
 const WAY = 3; // seconds from the wheel to the mask
 const tone = mixer(ROOM, LOW);
+/* two stopwatches: each air is given for one minute, one after the other */
+const WATCH = [[WX - 64, 'Normal air', '#3f7ad0'], [WX + 64, 'Low oxygen', LOW]];
+const [CY, CR] = [298, 20]; // where they stand, and the radius of the face
+/** the part of the face that has gone by, u from 0 to 1 */
+const pie = (u) => {
+  const a = Math.min(u, 0.9999) * 2 * Math.PI;
+  return `M0 0V${-CR}A${CR} ${CR} 0 ${a > Math.PI ? 1 : 0} 1 ${f1(CR * Math.sin(a))} ${f1(-CR * Math.cos(a))}Z`;
+};
 /** the air that leaves the wheel after so many rounds: 0 normal, 1 low; the change takes a moment */
 const airAt = (r) => {
   const u = ((r % 1) + 1) % 1;
@@ -85,9 +93,11 @@ export const air = {
     return `<g data-k="manA">${pic('breath', DX, DY, A.size[0], A.size[1])}</g><g data-k="manB">${pic('breath-x', DX, DY, A.size[0], A.size[1])}</g>
       <g data-k="g0">${hose}${wheel}
         ${t(WX, WY + 10, '', { size: 46, w: 700, k: 'o2', fixed: true })}${t(WX, WY + 32, 'oxygen', { size: 16, fixed: true })}
-        ${t(WX, 296, '', { size: 21, w: 700, k: 'kind' })}
-        ${Array.from({ length: ROUNDS }, (_, i) => `<circle data-k="q${i}" cx="${f1(WX - 112 + i * 16)}" cy="324" r="5.500" fill="#dbe4f1"/>`).join('')}
-        ${t(WX, 356, '', { size: 16, k: 'count' })}</g>
+        ${WATCH.map(([x, name, c], i) => `<g data-k="m${i}"><g transform="translate(${x} ${CY})"><path d="M0 -${CR + 9}V-${CR}M${f1(CR * 0.74 + 1)} -${f1(CR * 0.74 + 1)}l4 -4" stroke="${c}" stroke-width="6" stroke-linecap="round"/>
+            <circle r="${CR + 3}" fill="#fff" stroke="${c}" stroke-width="3.500"/><path data-k="pie${i}" fill="${c}" fill-opacity="0.32"/><path data-k="hand${i}" d="M0 0V-${CR - 3}" stroke="${c}" stroke-width="3.500" stroke-linecap="round"/><circle r="3" fill="${c}"/></g>
+            ${t(x, CY + 43, name, { size: 17, w: 700, c })}${t(x, CY + 62, '1 minute', { size: 16 })}</g>`).join('')}
+        ${Array.from({ length: ROUNDS }, (_, i) => `<circle data-k="q${i}" cx="${f1(WX - 112 + i * 16)}" cy="380" r="5.500" fill="#dbe4f1"/>`).join('')}
+        ${t(WX, 405, '', { size: 16, k: 'count' })}</g>
       <g data-k="g1">
         <path data-k="up" pathLength="1" d="M${f1(NECK[0])} ${f1(NECK[1])}Q${f1(NECK[0] + 3)} ${f1((NECK[1] + STEM[1]) / 2)} ${f1(STEM[0])} ${f1(STEM[1])}" fill="none" stroke="${AMBER}" stroke-width="5" stroke-linecap="round"/>
         <path data-k="flood" pathLength="1" d="${down}" fill="none" stroke="${SERO}" stroke-width="13" stroke-linecap="round" stroke-opacity="0.75"/><path data-k="run" d="${down}" fill="none"/>
@@ -139,8 +149,14 @@ export const air = {
         k.wheel.setAttribute('transform', `rotate(${f1((turn % 1) * 360)} ${WX} ${WY})`);
         const low = turn % 1 >= 0.5;
         k.o2.textContent = low ? '9%' : '21%';
-        k.kind.textContent = low ? 'Low oxygen' : 'Normal air';
-        [k.o2, k.kind].forEach((e) => e.setAttribute('fill', low ? LOW : '#3f7ad0'));
+        k.o2.setAttribute('fill', low ? LOW : '#3f7ad0');
+        [0, 1].forEach((i) => {
+          const on_ = low === !!i;
+          const u = on_ ? (turn * 2) % 1 : 0; // how much of this minute has gone by
+          show(k[`m${i}`], on_ ? 1 : 0.5);
+          k[`pie${i}`].setAttribute('d', pie(u));
+          k[`hand${i}`].setAttribute('transform', `rotate(${f1(u * 360)})`);
+        });
         const n = Math.floor(turn) % ROUNDS; // rounds done
         for (let i = 0; i < ROUNDS; i++) k[`q${i}`].setAttribute('fill', i < n || (i === n && low) ? LOW : i === n ? '#8db8f3' : '#dbe4f1');
         k.count.textContent = `Round ${n + 1} of ${ROUNDS}, 30 minutes in all`;

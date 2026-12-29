@@ -4,8 +4,8 @@
  * pause, again. Phones get the smaller file. Without motion, or when the reader
  * saves data, it waits for a press.
  */
-import { reducedMotion } from './motion.js?v=20261229a';
-import { whenNear } from './draw.js?v=20261229a';
+import { reducedMotion } from './motion.js?v=20261229b';
+import { whenNear } from './draw.js?v=20261229b';
 
 export function initFilms(root = document) {
   root.querySelectorAll('.film').forEach((film) => {

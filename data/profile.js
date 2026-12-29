@@ -575,7 +575,7 @@ export const PROFILE = {
     {
       id: 'pub-lee-2017-icorr',
       picture: 'exo',
-      line: 'A robot arm that comes in modules. Therapists put on the hand, the elbow or all of it, whatever a patient needs, and it stays strong enough for stiff, spastic arms.',
+      line: 'One robot for the elbow, wrist and hand, worn whole or in parts. It is strong enough to move a stiff, spastic arm, and it feels how stiff the arm is.',
       year: '2017',
       type: 'conference',
       title:

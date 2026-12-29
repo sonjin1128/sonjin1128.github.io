@@ -1,16 +1,16 @@
-import { PROFILE } from '../data/profile.js?v=20261229a';
-import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261229a';
-import { FIG_INFO } from './figures-info.js?v=20261229a';
-import { initFX } from './fx.js?v=20261229a';
-import { initFilms } from './films.js?v=20261229a';
-import { initPubs } from './pubs.js?v=20261229a';
-import { storyAt } from './steps.js?v=20261229a';
+import { PROFILE } from '../data/profile.js?v=20261229b';
+import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261229b';
+import { FIG_INFO } from './figures-info.js?v=20261229b';
+import { initFX } from './fx.js?v=20261229b';
+import { initFilms } from './films.js?v=20261229b';
+import { initPubs } from './pubs.js?v=20261229b';
+import { storyAt } from './steps.js?v=20261229b';
 import {
   reducedMotion,
   initLoop,
   toast,
   initTimelines,
-} from './motion.js?v=20261229a';
+} from './motion.js?v=20261229b';
 
 function escapeHtml(str) {
   return String(str)
