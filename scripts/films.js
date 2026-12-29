@@ -15,7 +15,7 @@ export function initFilms(root = document) {
     const calm = reducedMotion || navigator.connection?.saveData;
     let hand = calm; // the reader decides: started or stopped by a press
     let seen = false;
-    const fetch = () => {
+    const load = () => {
       if (video.src) return;
       const wide = video.clientWidth * Math.min(2, window.devicePixelRatio || 1) > 900;
       video.src = `assets/films/${film.dataset.film}-${wide ? 1080 : 720}.mp4`;
@@ -27,7 +27,7 @@ export function initFilms(root = document) {
       button.setAttribute('aria-label', { again: 'Play the film again', play: 'Play the film', pause: 'Pause the film' }[now]);
     };
     const play = () => {
-      fetch();
+      load();
       video.play().catch(say); // a phone that saves power may refuse: the button stays
     };
     const tick = () => {
@@ -35,6 +35,20 @@ export function initFilms(root = document) {
       if (!video.paused) requestAnimationFrame(tick);
     };
     ['play', 'pause', 'ended'].forEach((e) => video.addEventListener(e, say));
+    // some servers cannot send a film in pieces, which some phones insist on: then it is fetched whole, once
+    video.addEventListener(
+      'error',
+      async () => {
+        try {
+          const whole = await (await fetch(video.src)).blob();
+          video.src = URL.createObjectURL(whole);
+          if (seen && !calm) play();
+        } catch {
+          say();
+        }
+      },
+      { once: true }
+    );
     video.addEventListener('play', tick);
     const press = () => {
       hand = true;
@@ -43,7 +57,7 @@ export function initFilms(root = document) {
     };
     button.addEventListener('click', press);
     video.addEventListener('click', press);
-    if (!calm) whenNear(film, fetch);
+    if (!calm) whenNear(film, load);
     new IntersectionObserver(
       ([e]) => {
         const on = e.intersectionRatio > 0.55;
