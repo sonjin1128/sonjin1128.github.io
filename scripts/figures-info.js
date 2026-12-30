@@ -71,9 +71,9 @@ export const FIG_INFO = {
     },
     {
       film: 'shoulder-robot',
-      seconds: 15,
+      seconds: 19,
       label:
-        'Film without sound. The parts of the shoulder robot float in the air and come together one after another. A linkage raises and lowers the arm. Then a gold clutch slides over from left to right, a small white arrow shows the way, and the same motor turns a crank that slides the arm forward and back.',
+        'Film without sound. The parts of the shoulder robot float in the air and come together one after another. A linkage raises and lowers the arm. Then a gold clutch slides over from left to right, a small white arrow shows the way, and the same motor turns a crank once all the way round: the arm slides forward, then all the way back.',
       caption: 'The shoulder robot. Black is the motor, gold the clutch, brown holds the arm.',
       refs: [['Patent KR 10\u20112084168', 'https://patents.google.com/patent/KR102084168B1/en']],
     },

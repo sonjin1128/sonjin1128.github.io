@@ -2,10 +2,10 @@
  * The pictures on the publication cards, 320 x 180 each. One still picture, one
  * idea: somebody who has never heard of the study should see what it is about.
  */
-import { ART } from '../data/art.js?v=20261229c';
-import { BODY } from '../data/bodies.js?v=20261229c';
-import { INK, BLUE, RED, GREEN, PILL, f1, rad, t, pic, brain } from './draw.js?v=20261229c';
-import { teamArt } from './figures-teams.js?v=20261229c';
+import { ART } from '../data/art.js?v=20261229d';
+import { BODY } from '../data/bodies.js?v=20261229d';
+import { INK, BLUE, RED, GREEN, PILL, f1, rad, t, pic, brain } from './draw.js?v=20261229d';
+import { teamArt } from './figures-teams.js?v=20261229d';
 
 const small = (x, y, s, o = {}) => t(x, y, s, { size: 13, fixed: true, ...o });
 const card = (name, x = 0, w = 320) => pic(`card-${name}`, x, 0, w, 180);
@@ -98,23 +98,18 @@ export const THUMBS = {
     return `${row(40, 'Healthy', 1, [0.06, 0, 0.12], '#d6e4fb')}${row(112, 'Stroke', 2, [0.12, 0, 0], '#f9d9d5')}
       ${['slow', 'medium', 'fast'].map((n, i) => small(126 + i * 75, 168, n, { w: 700, size: 14.5, c: INK })).join('')}`;
   },
-  // Lee 2017, ICORR: one robot for hand, wrist and elbow. It moves a stiff arm, and every joint feels how stiff it is
+  // Lee 2017, ICORR: one robot in three parts, on the elbow, the wrist and the hand; an arrow for the way each joint is moved
   exo() {
-    const [hand, wrist, elbow] = ['#d97706', '#1f8a4d', BLUE];
-    const rod = (x1, y1, x2, y2, w, c) => [['#fff', w + 4.4], [c, w]].map(([k, v]) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${k}" stroke-width="${v}" stroke-linecap="round"/>`).join('');
-    const strap = (x, y, w, h, c, a = 0) => `<rect x="${f1(x - w / 2)}" y="${f1(y - h / 2)}" width="${w}" height="${h}" rx="${f1(w * 0.42)}" transform="rotate(${a} ${x} ${y})" fill="${c}" stroke="#fff" stroke-width="4.400" paint-order="stroke"/>`;
-    const dial = (x, y, r, a, c) => {
-      const p = (d, q) => `${f1(x + q * Math.cos(rad(d)))} ${f1(y - q * Math.sin(rad(d)))}`;
-      const part = (d, e, k) => `<path d="M${p(d, r * 0.66)}A${f1(r * 0.66)} ${f1(r * 0.66)} 0 0 1 ${p(e, r * 0.66)}" stroke="${k}"/>`;
-      const disc = (q, k) => `<circle cx="${x}" cy="${y}" r="${f1(q)}" fill="${k}"/>`;
-      return `${disc(r + 2.4, '#fff')}${disc(r, c)}${disc(r * 0.85, '#fff')}<g fill="none" stroke-width="${f1(r * 0.27)}">${part(205, 133, '#5fb98a')}${part(127, 53, '#f0b440')}${part(47, -25, '#d9574c')}</g><path d="M${p(a + 90, r * 0.11)}L${p(a, r * 0.6)}L${p(a - 90, r * 0.11)}Z" fill="${INK}"/>${disc(r * 0.14, INK)}`;
+    const turn = (x, y, r, a, b, c) => {
+      const p = (d, q = r) => [x + q * Math.cos(rad(d)), y - q * Math.sin(rad(d))];
+      const head = (d, s) => [18, -18].map((w) => p(d + s * (6.6 / r) * 57.3, r + (w / 18) * 5.4)).map((q) => q.map(f1).join(' '));
+      const [u, v] = [p(a), p(b)].map((q) => q.map(f1).join(' '));
+      const [h, k] = [head(a, -1), head(b, 1)];
+      const d = `M${u}A${r} ${r} 0 0 1 ${v}M${h[0]}L${u}L${h[1]}M${k[0]}L${v}L${k[1]}`;
+      return `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke="#fff" stroke-width="8"/><path d="${d}" stroke="${c}" stroke-width="3.600"/></g>`;
     };
-    const name = (x, s, c) => small(x, 170, s, { w: 700, size: 15, c });
-    return `<path d="M62.6 111.3L63.1 111.8L63.2 112.4L62.8 113L62.3 113.1L38.2 112.5L36.6 112.7L34.8 113.6L33.4 115.1L32.7 117.1L32.9 119.2L33.5 120.6L34.5 121.8L35.8 122.6L37.3 123.1L65.3 123.8L66.1 124.2L66.2 125.1L65.5 125.6L50.5 125.6L49.4 125.8L48 126.5L46.9 127.6L46.1 128.9L45.7 130.4L45.8 131.9L46.1 133L46.9 134.3L48.1 135.3L49.4 136L51 136.2L82.6 136.2L85 137L88.7 137.2L90.2 137.8L91.2 139L91.7 140.1L91.8 141.5L91.5 142.7L90.9 143.6L90.1 144.3L87 145.8L85.6 146.9L84.5 148.5L84 150.6L84.3 152.9L85.5 154.9L87 156.2L89.2 156.9L90.4 157L91.9 156.7L115.9 150.4L118.4 149L139.8 133.3L140.9 132.6L144 131.9L145.3 132L149.3 132.9L196.9 137.8L201.3 138.1L249.8 140L252.1 139.9L254.7 139.5L259 138.2L262.9 136L266.4 133.1L269.2 129.6L271.3 125.6L290.6 65L311.3 -2L259.8 -2L244.6 51.1L233.4 91L232.6 92.5L231.2 93.6L229.2 94L201.9 94L197.3 94.2L146.9 101.4L145.7 101.1L126.6 91.9L124.6 91.3L85.8 90L43.9 86.3L42.4 86.6L40.6 87.5L39.5 88.7L38.8 90.6L38.7 92.2L39.3 94.1L40.3 95.4L41.6 96.3L43.6 96.9L71.7 99.4L72.4 99.8L72.5 100.6L72.1 101L71.6 101.1L34.7 99.4L32.8 99.9L31.5 100.7L30.4 102L29.8 103.5L29.8 105.5L30.5 107.5L31.9 109L33.8 109.9Z" fill="#c5d6f3"/><path d="M84.1 149.8L84.1 151.8L84.3 152.9L85.5 154.9L86.4 155.8L87.5 156.4L89.8 157L91.9 156.7L115.1 150.7L118.4 149L139.8 133.3L140.9 132.7L143.9 131.9L145.4 132L149.3 132.9L197.3 137.8L249.8 140L252.5 139.9L256.5 139.1L260.6 137.4L262.9 136L266.1 133.4L267.9 131.4L270.4 127.7L271.9 123.9L290.6 65L311.3 -2L306.3 -2L287.6 58.5L268.9 117.4L267.2 121.5L264.9 124.9L263.1 126.9L259.9 129.5L257.7 130.9L253.5 132.6L249.4 133.4L246.8 133.5L194.3 131.3L146.2 126.4L142.4 125.5L140.9 125.4L137.9 126.2L136.8 126.8L115.4 142.5L112.9 143.9L88.4 150.3L86.2 150.4Z" fill="#adc3e8"/>
-      ${rod(250, 117, 268.3, 55.7, 12, elbow)}${strap(269.1, 52.8, 18, 62, elbow, -73.4)}${rod(204, 117, 250, 117, 12, elbow)}${strap(204, 116, 14, 56, elbow)}
-      ${rod(120, 115, 190, 116.5, 10.5, wrist)}${rod(109, 114, 63, 113, 8.5, hand)}${strap(109, 114, 11, 54, hand)}${strap(61, 111.4, 9.5, 58, hand)}
-      ${dial(250, 117, 29, 12, elbow)}${dial(151, 117, 21.5, 70, wrist)}${dial(86, 113, 16.5, 120, hand)}
-      <path d="M192.8 78.4A69 69 0 0 1 227.5 51.8M219.1 48.7L227.5 51.8L222.7 59.3M201.4 75.7L192.8 78.4L192.1 69.5" fill="none" stroke="${INK}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-      ${small(24, 45, 'How stiff?', { a: 'start', w: 700, size: 21, c: INK })}${name(86, 'Hand', '#9a5a06')}${name(151, 'Wrist', '#1d7343')}${name(250, 'Elbow', BLUE)}`;
+    const name = (x, s, c) => small(x, 160, s, { w: 700, size: 15, c });
+    return `<image data-src="assets/figures/card-exo.webp" width="320" height="180"/>${turn(236, 99, 70, 146, 109, BLUE)}${turn(104, 96, 38, 124, 58, GREEN)}${turn(46, 92, 50, 116, 74, '#c26a00')}
+      ${name(62, 'Hand', '#9a5a06')}${name(122, 'Wrist', '#1d7343')}${name(236, 'Elbow', BLUE)}`;
   },
 };

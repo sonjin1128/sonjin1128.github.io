@@ -35,7 +35,7 @@
 ## 4. Publications
 
 - Every paper and patent has one still picture that a stranger can read, one plain sentence, then the reference. A grid on a computer, a strip to swipe on a phone, or a list. The switch between them carries every picture from its card to its row and back.
-- Where a rendered body would look odd, the picture is a flat drawing: the robot of 2017 is three coloured parts on a pale arm, and every joint has a dial, because it moves the arm and feels how stiff each joint is.
+- The robot of 2017 is an ink drawing like the two patents: an arm of real proportions seen from its outer side, palm up as in the paper, and a robot in three coloured parts with an arrow at each joint. No dial, because the speed figure has one.
 
 ## 5. Content
 
