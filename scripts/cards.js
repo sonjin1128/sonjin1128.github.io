@@ -2,10 +2,10 @@
  * The pictures on the publication cards, 320 x 180 each. One still picture, one
  * idea: somebody who has never heard of the study should see what it is about.
  */
-import { ART } from '../data/art.js?v=20261229d';
-import { BODY } from '../data/bodies.js?v=20261229d';
-import { INK, BLUE, RED, GREEN, PILL, f1, rad, t, pic, brain } from './draw.js?v=20261229d';
-import { teamArt } from './figures-teams.js?v=20261229d';
+import { ART } from '../data/art.js?v=20261229e';
+import { BODY } from '../data/bodies.js?v=20261229e';
+import { INK, BLUE, RED, GREEN, PILL, f1, rad, t, pic, brain } from './draw.js?v=20261229e';
+import { teamArt } from './figures-teams.js?v=20261229e';
 
 const small = (x, y, s, o = {}) => t(x, y, s, { size: 13, fixed: true, ...o });
 const card = (name, x = 0, w = 320) => pic(`card-${name}`, x, 0, w, 180);

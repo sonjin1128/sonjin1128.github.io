@@ -6,9 +6,9 @@
  * way the hand pushes, and the teams pull while it pushes, again and again.
  * Arm, muscles and the small person are pictures.
  */
-import { BODY } from '../data/bodies.js?v=20261229d';
-import { RED, INK, SEC, MUTED, BLUE, TYPE, seg, lin, lerp, rad, f1, show, parts, player, pic, t } from './draw.js?v=20261229d';
-import { keys } from './figures-tap.js?v=20261229d';
+import { BODY } from '../data/bodies.js?v=20261229e';
+import { RED, INK, SEC, MUTED, BLUE, TYPE, seg, lin, lerp, rad, f1, show, parts, player, pic, t } from './draw.js?v=20261229e';
+import { keys } from './figures-tap.js?v=20261229e';
 
 const M = BODY.team;
 const TOP = 66; // where the picture of the arm begins

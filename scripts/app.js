@@ -1,16 +1,16 @@
-import { PROFILE } from '../data/profile.js?v=20261229d';
-import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261229d';
-import { FIG_INFO } from './figures-info.js?v=20261229d';
-import { initFX } from './fx.js?v=20261229d';
-import { initFilms } from './films.js?v=20261229d';
-import { initPubs } from './pubs.js?v=20261229d';
-import { storyAt } from './steps.js?v=20261229d';
+import { PROFILE } from '../data/profile.js?v=20261229e';
+import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261229e';
+import { FIG_INFO } from './figures-info.js?v=20261229e';
+import { initFX } from './fx.js?v=20261229e';
+import { initFilms } from './films.js?v=20261229e';
+import { initPubs } from './pubs.js?v=20261229e';
+import { storyAt } from './steps.js?v=20261229e';
 import {
   reducedMotion,
   initLoop,
   toast,
   initTimelines,
-} from './motion.js?v=20261229d';
+} from './motion.js?v=20261229e';
 
 function escapeHtml(str) {
   return String(str)
@@ -599,10 +599,15 @@ function boot() {
     setMode('machine');
   }
 
-  // Open a shared section link (e.g. /#publications) after content renders
+  // Open a shared section link (e.g. /#publications) after content renders. Fonts and figures
+  // still change the heights above it for a moment: stay on the section until the reader moves.
   const initialId = window.location.hash.slice(1);
-  if (initialId && initialId !== 'machine') {
-    requestAnimationFrame(() => jumpToTarget(initialId, { push: false, smooth: false }));
+  if (initialId && initialId !== 'machine' && document.getElementById(initialId)) {
+    const settle = new ResizeObserver(() => jumpToTarget(initialId, { push: false, smooth: false }));
+    const free = () => settle.disconnect();
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((n) => window.addEventListener(n, free, { once: true, passive: true }));
+    settle.observe(document.body);
+    setTimeout(free, 6000);
   }
 
   // ── 11. Opal-Inspired Tactile Outro Matrix ─────────────────────────────────

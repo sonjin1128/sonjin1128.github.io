@@ -4,10 +4,10 @@
  * Every moment is worked out from the step and the time since it began, so a
  * step can be shown at any point, finished or not.
  */
-import { TOY } from '../data/toy.js?v=20261229d';
-import { clamp, seg, lin, lerp, smooth, player } from './draw.js?v=20261229d';
-import { LONG, RUN as T1, WAVE } from './figures-story.js?v=20261229d';
-import { room, block, lathe, string, plate, add, sub, dot, cross, unit, pose, STILL, swing, turn, times } from './toy3d.js?v=20261229d';
+import { TOY } from '../data/toy.js?v=20261229e';
+import { clamp, seg, lin, lerp, smooth, player } from './draw.js?v=20261229e';
+import { LONG, RUN as T1, WAVE } from './figures-story.js?v=20261229e';
+import { room, block, lathe, string, plate, add, sub, dot, cross, unit, pose, STILL, swing, turn, times } from './toy3d.js?v=20261229e';
 
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 const DEG = Math.PI / 180;
