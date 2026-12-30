@@ -7,7 +7,7 @@
 - White page, black type, one blue. All colours sit at the top of `styles/main.css`.
 - Large words step through three depths of that blue (`--tone-1`, `--tone-2`, `--tone-3`): the four lines of the Philosophy, the second words in Gaps, and Measure, Build, Test.
 - Other colours appear only inside figures, where they mean something: red = reflex or off target, green = sense or on target, amber = EMG, violet = force.
-- One typeface (Inter). One word per section title. Short sentences.
+- Display type in Instrument Sans, body copy in Inter, and technical metadata / machine view in JetBrains Mono. One word per section title. Short sentences.
 - One person everywhere: a round, glossy blue toy with a ball for a head and no face. Where it helps, the real brain and the real arm muscles show through. The tapping tip has the shape of the real device.
 - The movement loop sits in a dark room, so that signals can glow. So do the two robot films: dark tiles in the white page.
 - In the robot films the frame is white, the motor black, what switches it gold, what holds the arm or hand brown. A movement keeps its colour from the figures: fingers blue, thumb red, shoulder blue and green.
@@ -15,7 +15,9 @@
 ## 2. Motion
 
 - Right after the opening a toy picks up a cup, and dominoes show the long chain behind that second. One broken link stops it: stroke, spinal cord injury, Parkinson's disease, multiple sclerosis. At the end the chain is mended. This is the one scene that is told rather than measured.
-- Every movement explains something: the headline grows out of a muscle signal, one dot carries the four lines of the Philosophy, the missing words in Gaps arrive together, and each research figure plays while the page holds it still.
+- Every movement explains something: the headline grows out of a muscle signal, one dot carries the four lines of the Philosophy, the missing words in Gaps arrive together, and a research figure that needs the reader's scroll holds the page still while it plays.
+- A figure that can play by itself never holds the page: the hand robot, the shoulder robot, the rhythm game and the wrist speeds go through their story in 18 to 23 seconds and start over without a cut (the game plays on). They begin when half of them is on the screen, and can be paused.
+- Beside the title Research stand the six studies as links, for whoever is in a hurry.
 - Dots down the left margin stand for the parts of the page. The part being read is a pill that fills with blue; near the pointer the dots swell and show their names.
 - Figures that tell a story in steps (the cup, movement loop, tendon tap, reflex depth, muscle teams, low oxygen) move one step per push of the scroll, however strong the push, and each step plays to its end. The steps can be pressed too. Nothing is blocked: a long scroll passes through.
 - What goes round in life goes round on the page, slowly and for as long as somebody looks: the turning air of the low-oxygen figure, the push and pull of the muscle teams. It rests while it is off the screen. Nothing is sped up to fit.
@@ -40,3 +42,6 @@
 ## 5. Content
 
 - All academic content lives in `data/profile.js` and feeds both the page and the machine-readable version. No build step.
+- `llms.txt`, the page for AI readers, is written from the same data in the order of the page: `node tools/llms.mjs`.
+- A new paper needs only year, type, title, authors and venue. Without a `picture` it shows a sheet of paper, without a `line` its title alone.
+- On the Journey map a name appears when the traveller arrives, so he never stands in front of one.

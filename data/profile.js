@@ -34,7 +34,7 @@ export const PROFILE = {
   githubUrl: 'https://github.com/sonjin1128',
   cvPdfPath: 'assets/Sungjin-Bae-CV.pdf',
   profileImagePath: 'assets/images/profile.jpg',
-  lastUpdated: '2026-11',
+  lastUpdated: '2026-12',
 
   heroHeadline: {
     line1: 'Rehabilitation engineering,',
@@ -45,16 +45,6 @@ export const PROFILE = {
   heroSubtitle:
     'I study how humans move, what limits their movement, and how technology can help them regain and expand their ability to interact with the world.',
 
-  philosophyLines: [
-    {
-      text: 'Clinical scales often miss how stroke changes muscles, reflexes and the brain.',
-    },
-    {
-      text: 'I build tools that measure those changes ',
-      accent: 'directly',
-      suffix: '.',
-    },
-  ],
 
   bioParagraphs: [
     'I am a postdoctoral scholar with Dr. William Z. Rymer at Northwestern University and Shirley Ryan AbilityLab, where I study spasticity and impaired motor control after stroke using force, EMG and ultrasound. Before that, I designed patented upper-limb rehabilitation robots during my Ph.D. at DGIST and built an immersive VR hand-rehabilitation system at KAIST.',
@@ -133,20 +123,21 @@ export const PROFILE = {
       text: 'A weight drops in and the arm dips. The spinal cord pulls it back up before the brain knows. After a stroke this shortcut can fire too easily: spasticity.',
     },
   ],
-  // then every study at the part of the loop it works on, in the order of the page below. at: scripts/figures-loop.js knows the places
+  // then every study at the part of the loop it works on, in the order of the page below. at: scripts/figures-loop.js knows the places;
+  // topic: its name in the list beside the title Research
   loopMapTitle: 'One small part at a time.',
   loopMap: [
     { program: 'measure', name: 'Measure', items: [
-      { at: 'reflex', part: 'Reflex', ask: 'How easily does it fire?', id: 'res-spasticity' },
-      { at: 'muscles', part: 'Muscles', ask: 'Which ones pull together?', id: 'res-directional-emg' },
+      { at: 'reflex', part: 'Reflex', ask: 'How easily does it fire?', topic: 'Spasticity', id: 'res-spasticity' },
+      { at: 'muscles', part: 'Muscles', ask: 'Which ones pull together?', topic: 'Muscle coordination', id: 'res-directional-emg' },
     ] },
     { program: 'build', name: 'Build', items: [
-      { at: 'movement', part: 'Movement', ask: 'Robots for hand and shoulder', id: 'res-exoskeleton' },
-      { at: 'feedback', part: 'Feedback', ask: 'A game to see, hear and feel', id: 'res-vr-rehab' },
+      { at: 'movement', part: 'Movement', ask: 'Robots for hand and shoulder', topic: 'Rehabilitation robots', id: 'res-exoskeleton' },
+      { at: 'feedback', part: 'Feedback', ask: 'A game to see, hear and feel', topic: 'Virtual reality', id: 'res-vr-rehab' },
     ] },
     { program: 'test', name: 'Test', items: [
-      { at: 'cord', part: 'Spinal cord', ask: 'What does low oxygen change?', id: 'res-aih' },
-      { at: 'brain', part: 'Brain', ask: 'Which robot speed moves it?', id: 'res-cortical' },
+      { at: 'cord', part: 'Spinal cord', ask: 'What does low oxygen change?', topic: 'Intermittent hypoxia', id: 'res-aih' },
+      { at: 'brain', part: 'Brain', ask: 'Which robot speed moves it?', topic: 'Brain activity', id: 'res-cortical' },
     ] },
   ],
   // names of the parts in the picture
@@ -192,7 +183,6 @@ export const PROFILE = {
       institution: 'Northwestern Univ. & Shirley Ryan AbilityLab · KHIDI (PI) · NIH',
       summary:
         'Using robotic assessment to quantify how upper-limb function and spasticity change in stroke survivors before and after acute intermittent hypoxia.',
-      diagram: 'spasticity',
     },
     {
       id: 'res-cortical',
@@ -201,7 +191,6 @@ export const PROFILE = {
       institution: 'DGIST',
       summary:
         'fNIRS studies of cortical activation during robot-driven wrist and hand movement, including the movement speed that maximizes activation and the test–retest reliability of the response.',
-      diagram: 'vr-rehab',
     },
   ],
 
@@ -268,8 +257,6 @@ export const PROFILE = {
   researchPillars: [
     {
       id: 'res-spasticity',
-      code: 'MOD-01',
-      shortLabel: 'Spasticity Assessment',
       period: '2023 — PRESENT',
       institution: 'Northwestern Univ. & Shirley Ryan AbilityLab',
       title: 'Quantitative assessment of spasticity & treatment response',
@@ -283,13 +270,10 @@ export const PROFILE = {
         Intervention: 'Cyproheptadine & 3D Force Vectors',
         Outputs: 'Bae 2025 · Yang 2026 · Kibria 2024',
       },
-      diagram: 'spasticity',
       mediaSrc: '',
     },
     {
       id: 'res-directional-emg',
-      code: 'MOD-02',
-      shortLabel: 'Directional EMG',
       period: '2024 — 2026',
       institution: 'Northwestern Univ. & Shirley Ryan AbilityLab',
       title: 'Direction-specific motor impairment after stroke',
@@ -303,13 +287,10 @@ export const PROFILE = {
         Target: 'Patient-Specific Vulnerable Zones',
         Output: 'Bae et al. (2026) · JNER',
       },
-      diagram: 'directional-emg',
       mediaSrc: '',
     },
     {
       id: 'res-vr-rehab',
-      code: 'MOD-03',
-      shortLabel: 'Immersive VR Rehab',
       period: '2021 — 2023',
       institution: 'KAIST · Mechanical Engineering',
       title: 'Immersive rehabilitation with multisensory feedback',
@@ -323,13 +304,10 @@ export const PROFILE = {
         Objective: 'Active Engagement & Motor Plasticity',
         Output: 'Bae & Park (2023) · IEEE TNSRE',
       },
-      diagram: 'vr-rehab',
       mediaSrc: '',
     },
     {
       id: 'res-exoskeleton',
-      code: 'MOD-04',
-      shortLabel: 'Upper-Limb Robotics',
       period: '2013 — 2021',
       institution: 'DGIST · Robotics Engineering',
       title: 'Neurophysiology-informed upper-limb exoskeletons',
@@ -343,7 +321,6 @@ export const PROFILE = {
         Patents: 'KR 10-1866253 · KR 10-2084168',
         Outputs: 'Bae 2020 · Bae 2017 · Lee 2017',
       },
-      diagram: 'exoskeleton',
       mediaSrc: '',
     },
   ],

@@ -32,13 +32,13 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="modulepreload" href="scripts/figures.js?v=20261229e" />
-  <link rel="modulepreload" href="scripts/draw.js?v=20261229e" />
-  <link rel="modulepreload" href="data/art.js?v=20261229e" />
-  <link rel="modulepreload" href="scripts/figures-loop.js?v=20261229e" />
-  <link rel="modulepreload" href="data/bodies.js?v=20261229e" />
-  <link rel="stylesheet" href="styles/main.css?v=20261229e" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="modulepreload" href="scripts/figures.js?v=20261230b" />
+  <link rel="modulepreload" href="scripts/draw.js?v=20261230b" />
+  <link rel="modulepreload" href="data/art.js?v=20261230b" />
+  <link rel="modulepreload" href="scripts/figures-loop.js?v=20261230b" />
+  <link rel="modulepreload" href="data/bodies.js?v=20261230b" />
+  <link rel="stylesheet" href="styles/main.css?v=20261230b" />
   <!-- The headline waits for its opening (initSignal in scripts/fx.js). If the scripts are late, or motion is not wanted, it is simply there. -->
   <script>
     if (location.hash.length < 2 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -191,6 +191,7 @@
       <div class="container">
         <div class="section-header">
           <h2 class="section-title">Research</h2>
+          <nav id="study-index" class="study-index" aria-label="The six studies"></nav>
         </div>
         <div id="body-loop" class="body-loop"></div>
         <div id="research-loop" class="loop"></div>
@@ -332,6 +333,6 @@
     </div>
   </main>
 
-  <script type="module" src="scripts/app.js?v=20261229e"></script>
+  <script type="module" src="scripts/app.js?v=20261230b"></script>
 </body>
 </html>

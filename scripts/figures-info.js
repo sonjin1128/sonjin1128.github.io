@@ -2,6 +2,9 @@
  * What each moving figure is: size, caption and source. Light enough to load
  * with the page; the drawings themselves load after.
  * pin: how far the reader scrolls, in vh, while the figure stays in place.
+ * round: the figure plays by itself instead and keeps nobody waiting. Pairs of
+ * [seconds, how far it is then]; 1 is the end of the story, and a round that
+ * goes on to 1.1 is back at its start and plays again.
  */
 export const FIG_INFO = {
   'res-spasticity': [
@@ -62,8 +65,7 @@ export const FIG_INFO = {
     {
       scene: 'hand',
       box: [560, 566],
-      pin: 170,
-      live: true,
+      round: [[0, 0], [1.4, 0.04], [2.5, 0.1], [7.2, 0.34], [9.2, 0.48], [13.8, 0.7], [15.5, 0.82], [20.9, 1], [22.3, 1.1]],
       label:
         'Hand rehabilitation robot with a hand strapped in, seen first from the side, then from the front. One motor turns one shaft. Sliding the left gear in bends the four fingers, sliding the right gear in moves the thumb, and sliding both in makes a pinch.',
       caption: 'One motor, two linkages. Sliding a gear in picks what moves: four fingers, the thumb, or both. Modeled from the patent drawings.',
@@ -80,8 +82,7 @@ export const FIG_INFO = {
     {
       scene: 'shoulder',
       box: [560, 612],
-      pin: 130,
-      live: true,
+      round: [[0, 0], [2.6, 0.04], [3.6, 0.12], [8.6, 0.46], [9.8, 0.56], [16.7, 1], [17.9, 1.1]],
       label:
         'A person with the right arm in a shoulder rehabilitation robot: a grip for the hand, a cuff for the forearm and a cuff for the upper arm. One motor gives two movements. Through a linkage it raises and lowers the arm. Through a crank turning full circles it slides the arm forward and back.',
       caption:
@@ -93,8 +94,7 @@ export const FIG_INFO = {
     {
       scene: 'gestures',
       box: [560, 670],
-      pin: 110,
-      live: true,
+      round: [[0, 0], [1, 0.1], [7, 0.72], [9, 1]],
       sound: true,
       label:
         'A seated person wears a VR headset with a brain-imaging cap and a buzzer under a band on each wrist, and plays a rhythm game. In the headset, hand-shaped targets come down two lanes on the beat toward two rings where the player’s hands wait. When the gesture matches in time (open hand in red, wrap in blue, pinch in green) the target bursts, a note sounds and that wrist buzzes; the player’s own hands make the same gestures. With a wrong gesture nothing comes back. Below, three views of the brain show the activated areas: over both sensorimotor and sensory association areas and over the right prefrontal and premotor cortex.',
@@ -119,8 +119,7 @@ export const FIG_INFO = {
     {
       scene: 'speed',
       box: [560, 692],
-      pin: 120,
-      live: true,
+      round: [[0, 0], [1, 0.06], [5, 0.3], [5.8, 0.38], [9.8, 0.62], [10.6, 0.7], [14.5, 0.96], [21.5, 1], [23, 1.1]],
       label:
         'A robot moves a wrist up and down at three speeds. At 0.25 hertz and at 0.75 hertz the brain hardly responds; the medium speed, 0.5 hertz, gets the strongest response. The oxy-hemoglobin change in the left sensorimotor cortex is 0.0001 at 0.25 hertz, 0.0037 at 0.5 hertz and 0.0004 at 0.75 hertz.',
       caption:

@@ -38,7 +38,7 @@
 
   /* Typography */
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-display: var(--font-body);
+  --font-display: 'Instrument Sans', var(--font-body);
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Layout */
@@ -1132,9 +1132,14 @@ body {
 .section-title,
 .program-name,
 .vision-statement,
-.philo-item {
-  font-family: var(--font-body);
+.philo-item,
+.story-title,
+.gap-words,
+.body-loop-line,
+.outro-title {
+  font-family: var(--font-display);
   letter-spacing: -0.025em;
+  word-spacing: 0.05em; /* the narrow space of Instrument Sans */
 }
 .section-title {
   font-size: clamp(30px, 3.6vw, 44px);
@@ -3806,5 +3811,69 @@ body.is-machine-mode .rail {
     min-width: 0;
     margin-inline: -24px;
     border-radius: 0;
+  }
+}
+
+/* Research: the six studies at a glance */
+.study-index {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 0 52px;
+}
+.study-index p {
+  margin-bottom: 2px;
+  color: var(--ink-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+.study-index a {
+  display: block;
+  width: fit-content;
+  padding: 4px 0;
+  color: var(--accent);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.study-index a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 680px) {
+  .study-index {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    width: 100%;
+    margin-top: 6px;
+  }
+  .study-index div {
+    display: grid;
+    grid-template-columns: 62px repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 8px;
+  }
+  .study-index p {
+    margin: 0;
+  }
+  .study-index a {
+    display: flex;
+    align-items: center;
+    width: auto;
+    min-height: 50px;
+    padding: 6px 12px;
+    border-radius: 13px;
+    background: var(--accent-soft);
+    font-size: 14.5px;
+    line-height: 1.25;
+  }
+}
+@media (max-width: 374px) {
+  .study-index div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .study-index p {
+    grid-column: 1 / -1;
+    margin: 6px 0 -4px;
   }
 }

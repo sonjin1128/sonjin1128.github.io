@@ -9,9 +9,9 @@
  *
  * One lens follows the signal: first the tip on the skin, then the spinal cord.
  */
-import { BODY } from '../data/bodies.js?v=20261229e';
-import { skinView } from './skin.js?v=20261229e';
-import { INK, SEC, MUTED, GRID, BLUE, RED, GREEN, PILL, TYPE, clamp, seg, lin, lerp, f1, set, show, poly, parts, t, along, draw, player, pic } from './draw.js?v=20261229e';
+import { BODY } from '../data/bodies.js?v=20261230b';
+import { skinView } from './skin.js?v=20261230b';
+import { INK, SEC, MUTED, GRID, BLUE, RED, GREEN, PILL, TYPE, clamp, seg, lin, lerp, f1, set, show, poly, parts, t, along, draw, player, pic } from './draw.js?v=20261230b';
 
 const [EMGC, FORCEC] = ['#c26a00', '#7a4fc4']; // each sensor and its recording share a colour
 

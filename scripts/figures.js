@@ -8,17 +8,17 @@
  * - Colour separates movements. Red, blue and green are the colours the VR
  *   game itself uses for its three gestures.
  */
-import { ART } from '../data/art.js?v=20261229e';
-import { BODY } from '../data/bodies.js?v=20261229e';
-import { tap, depth } from './figures-tap.js?v=20261229e';
-import { teams } from './figures-teams.js?v=20261229e';
-import { air } from './figures-air.js?v=20261229e';
-import { loopWide, loopPhone } from './figures-loop.js?v=20261229e';
-import { story } from './figures-story.js?v=20261229e';
+import { ART } from '../data/art.js?v=20261230b';
+import { BODY } from '../data/bodies.js?v=20261230b';
+import { tap, depth } from './figures-tap.js?v=20261230b';
+import { teams } from './figures-teams.js?v=20261230b';
+import { air } from './figures-air.js?v=20261230b';
+import { loopWide, loopPhone } from './figures-loop.js?v=20261230b';
+import { story } from './figures-story.js?v=20261230b';
 import {
   INK, SEC, GRID, BLUE, RED, VIVID, clamp, seg, lin, lerp, rad, f1, set, show, parts, t, TYPE, wrap180,
   mixer, brain, scale, fade, along, draw, player, pic, pictures,
-} from './draw.js?v=20261229e';
+} from './draw.js?v=20261230b';
 
 /* ══ Measure 3. Force direction — Bae 2026 (JNER), Fig. 4 ════════════════ */
 const ERR = [8.8, 7.6, 17.8, 24.5, 46.6, 21.8, 24.3, 11.8];
@@ -342,8 +342,9 @@ const gestures = {
         ['m0', 'm1', 'm2'].forEach((n) => show(k[n], clamp(0.05 + 0.95 * seg(p, 0.12, 0.72)).toFixed(3)));
         show(k.tags, seg(p, 0.74, 0.86));
       },
-      live(time, dt) {
+      live(time, dt, v) {
         if (calm) return;
+        this.scroll(v);
         const was = song < 0 ? FLIGHT - 0.4 : song;
         song = was + Math.min(dt, 0.1);
         if (audio) listen(was, song);
@@ -383,7 +384,7 @@ const MAPS = {
 /* name offsets: x, y, side */
 const NAMES = {
   wide: [[14, 26, 'start'], [22, -24, 'start'], [-4, 32, 'middle'], [18, -2, 'start'], [16, -22, 'start'], [0, 34, 'middle']],
-  phone: [[13, 13, 'start'], [72, -60, 'end'], [-6, 28, 'middle'], [13, -6, 'start'], [12, -18, 'start'], [0, 30, 'middle']],
+  phone: [[13, 13, 'start'], [26, -96, 'end'], [-6, 28, 'middle'], [13, -6, 'start'], [12, -18, 'start'], [0, 30, 'middle']],
 };
 const LANDS = {
   wide: [['South Korea', 8, 356], ['Japan', 330, 356], ['United States', 686, 226]],
@@ -509,8 +510,9 @@ const mapScene = (kind) => {
           const doctor = p > cut[3] ? 1 : 0; // from the Ph.D. in Daegu on
           stride(k, steps, doctor);
           pts.forEach((_, i) => {
-            const v = i === 0 ? 1 : 0.3 + 0.7 * seg(p, cut[i] - 0.05, cut[i]);
-            show(k[`stop${i}`], v);
+            const v = i === 0 ? 1 : seg(p, cut[i] - 0.05, cut[i]);
+            show(k[`stop${i}`], 0.3 + 0.7 * v);
+            // a name comes with the arrival: one that waits there would stand behind the traveller
             show(k[`name${i}`], v);
             // the landmark springs up on arrival …
             const u = i === 0 ? 1 : lin(p, cut[i] - 0.045, cut[i] + 0.035);
@@ -537,13 +539,13 @@ const mapScene = (kind) => {
 };
 
 /* ══ Robots: solid models, loaded when the reader comes near ═════════════ */
-const solid = (name, live) => ({
+const solid = (name) => ({
   body: () => '',
   init(svg) {
     let api = null;
     let p = 0;
     const load = () =>
-      import('./figures3d.js?v=20261229e')
+      import('./figures3d.js?v=20261230b')
         .then((m) => {
           api = m[name](svg);
           api.scroll(p);
@@ -564,14 +566,16 @@ const solid = (name, live) => ({
       { rootMargin: '1400px 0px' }
     );
     io.observe(svg);
-    const out = {
+    return {
       scroll(v) {
         p = v;
         api?.scroll(v);
       },
+      live(time, dt, v) {
+        p = v;
+        api?.live(time, dt, v);
+      },
     };
-    if (live) out.live = (time, dt) => api?.live(time, dt);
-    return out;
   },
 });
 
@@ -583,11 +587,11 @@ export const SCENES = {
   depth,
   direction,
   teams,
-  hand: solid('hand', true),
-  shoulder: solid('shoulder', true),
+  hand: solid('hand'),
+  shoulder: solid('shoulder'),
   gestures,
   aih: air,
-  speed: solid('speed', true),
+  speed: solid('speed'),
   mapWide: mapScene('wide'),
   mapPhone: mapScene('phone'),
 };

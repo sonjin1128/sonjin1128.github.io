@@ -2,10 +2,10 @@
  * The pictures on the publication cards, 320 x 180 each. One still picture, one
  * idea: somebody who has never heard of the study should see what it is about.
  */
-import { ART } from '../data/art.js?v=20261229e';
-import { BODY } from '../data/bodies.js?v=20261229e';
-import { INK, BLUE, RED, GREEN, PILL, f1, rad, t, pic, brain } from './draw.js?v=20261229e';
-import { teamArt } from './figures-teams.js?v=20261229e';
+import { ART } from '../data/art.js?v=20261230b';
+import { BODY } from '../data/bodies.js?v=20261230b';
+import { INK, BLUE, RED, GREEN, PILL, f1, rad, t, pic, brain } from './draw.js?v=20261230b';
+import { teamArt } from './figures-teams.js?v=20261230b';
 
 const small = (x, y, s, o = {}) => t(x, y, s, { size: 13, fixed: true, ...o });
 const card = (name, x = 0, w = 320) => pic(`card-${name}`, x, 0, w, 180);
@@ -24,6 +24,10 @@ const paces = (best, low) =>
     .join('') + `<path d="M26 142H294" stroke="${INK}" stroke-width="1.500"/>`;
 
 export const THUMBS = {
+  // a paper that has no picture of its own yet
+  paper: () =>
+    `<path d="M108 30A8 8 0 0 1 116 22H184L212 50V150A8 8 0 0 1 204 158H116A8 8 0 0 1 108 150Z" fill="#fff" stroke="${INK}" stroke-width="2.200" stroke-linejoin="round"/><path d="M184 22V42A8 8 0 0 0 192 50H212" fill="#e8f1fc" stroke="${INK}" stroke-width="2.200" stroke-linejoin="round"/>
+      <path d="M124 52H168" stroke="${BLUE}" stroke-width="7" stroke-linecap="round"/><path d="M124 74H196M124 90H196M124 106H180M124 128H196M124 142H160" stroke="#c3cddb" stroke-width="5" stroke-linecap="round"/>`,
   // Bae 2026, JNER: which way the push goes wrong, and which muscles pull together
   direction() {
     const [cx, cy, r] = [76, 88, 58];

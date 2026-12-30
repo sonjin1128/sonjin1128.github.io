@@ -5,12 +5,13 @@
  * - Wrist robot, Bae et al. 2017, Fig. 1
  * The linkages are solved from the pivot positions in the patent drawings.
  * Each scene takes the empty <svg>, puts a canvas behind it, and returns
- * { scroll(p), live(time, dt) }.
+ * { scroll(p), live(time, dt, p) }. p goes from 0 to 1 through the story; from
+ * 1 to 1.1 everything goes back to the start, for the next round.
  */
-import { ART } from '../data/art.js?v=20261229e';
-import { MODELS } from '../data/models.js?v=20261229e';
-import { studio, solids, skin, unpack, camera, look, mul, shift, turnXY, turnZY, UNIT } from './ink3d.js?v=20261229e';
-import { INK, SEC, MUTED, GRID, BLUE, RED, GREEN, clamp, seg, lerp, rad, f1, set, show, poly, parts, t, brain, scale, tail, drawTail, ang, wrap180, fourBar, rot } from './draw.js?v=20261229e';
+import { ART } from '../data/art.js?v=20261230b';
+import { MODELS } from '../data/models.js?v=20261230b';
+import { studio, solids, skin, unpack, camera, look, mul, shift, turnXY, turnZY, UNIT } from './ink3d.js?v=20261230b';
+import { INK, SEC, MUTED, GRID, BLUE, RED, GREEN, clamp, seg, lin, lerp, rad, f1, set, show, poly, parts, t, brain, scale, tail, drawTail, ang, wrap180, fourBar, rot } from './draw.js?v=20261230b';
 
 const BODYLINE = '#5b6b85'; // the hand: pale, softly lit, thin line
 const TOYLINE = '#2f63bd'; // the person: the round blue toy
@@ -242,41 +243,36 @@ export function hand(svg) {
   const front = { az: 72, el: 9, scale: 0.37, at: [440, 262, 220], to: [262, 338] };
   const tips = { az: 13, el: 3, scale: 0.5, at: [520, 470, 250], to: [276, 332] };
   let p = 0;
-  let ph = null; // where each repeating motion is: fingers, thumb, pinch
-  const bend = (i) => (ph ? (1 - Math.cos(ph[i])) / 2 : 1);
-  const on = () => [
-    seg(p, 0.1, 0.17) * (1 - seg(p, 0.34, 0.4)),
-    seg(p, 0.48, 0.54) * (1 - seg(p, 0.7, 0.76)),
-    seg(p, 0.82, 0.88),
-  ];
+  let still = true; // no motion wanted: the last picture is the pinch
+  const twice = (a, b) => (1 - Math.cos(4 * Math.PI * lin(p, a, b))) / 2; // there and back, two times
   function pose() {
-    const inF = Math.max(seg(p, 0.05, 0.11) * (1 - seg(p, 0.38, 0.43)), seg(p, 0.76, 0.81));
-    const inT = seg(p, 0.44, 0.5);
-    const [f, h, both] = on().map((v, i) => v * bend(i));
+    const home = seg(p, 1, 1.1); // on the way back to the start
+    const inF = Math.max(seg(p, 0.05, 0.11) * (1 - seg(p, 0.38, 0.43)), seg(p, 0.76, 0.81)) * (1 - home);
+    const inT = seg(p, 0.44, 0.5) * (1 - home);
+    const [f, h, both] = [twice(0.1, 0.34), twice(0.48, 0.7), still && p === 1 ? 1 : twice(0.82, 1)];
     const uF = Math.max(f, both);
     const uT = Math.max(h * 0.95, both * 0.6);
     let v = mixView(whole, side, seg(p, 0.03, 0.13));
     v = mixView(v, front, seg(p, 0.38, 0.5));
     v = mixView(v, tips, seg(p, 0.76, 0.86));
-    st.frame([{ items: M.items(M.pose({ uF, uT, pin: seg(p, 0.77, 0.86), inF, inT })) }], v);
+    v = mixView(v, whole, home);
+    st.frame([{ items: M.items(M.pose({ uF, uT, pin: seg(p, 0.77, 0.86) * (1 - home), inF, inT })) }], v);
     setDrive(k, { l: inF, r: inT, turn: 250 * Math.max(uF, uT / 0.95), cl: BLUE, cr: RED });
   }
   return {
     scroll(v) {
       p = v;
-      const mode = p < 0.05 ? -1 : p < 0.41 ? 0 : p < 0.76 ? 1 : 2;
+      const mode = p < 0.05 || p > 1.03 ? -1 : p < 0.41 ? 0 : p < 0.76 ? 1 : 2;
       k.view.textContent = mode === 1 ? 'Front view' : mode < 0 ? '' : 'Side view';
       k.mode.textContent = ['Bends four fingers', 'Moves the thumb', 'Both: a pinch'][mode] || '';
       k.mode.setAttribute('fill', [BLUE, RED, INK][mode] || INK);
       pose();
     },
-    live(time, dt) {
-      const w = on();
-      const was = ph || [0, 0, 0];
-      ph = was.map((x, i) => (w[i] > 0 ? x + dt * [2.7, 2.7, 2.3][i] : 0));
-      if (!w.some(Boolean) && !was.some(Boolean)) return;
+    live(time, dt, v) {
+      if (!v && !p) return; // waits at the start
+      still = false;
       beat();
-      pose();
+      this.scroll(v);
     },
   };
 }
@@ -325,16 +321,17 @@ export function shoulder(svg) {
     ${t(552, 578, 'Forward and back', { a: 'end', k: 'm1', halo: true })}${t(552, 600, 'Abduction, adduction', { a: 'end', size: 15, halo: true })}`;
   const k = parts(svg);
   let p = 0;
-  let phase = 0;
-  let spin = 0; // crank angle
-  let turned = 0; // the same, not wrapped
   function pose() {
+    const phase = 2 * Math.PI * lin(p, 0.12, 0.46); // up, down and back once
+    const turned = 720 * lin(p, 0.56, 1); // the crank turns twice
+    const spin = turned % 360;
+    const home = seg(p, 1, 1.1); // on the way back to the start
     const run = seg(p, 0.12, 0.2);
     const level = seg(p, 0.46, 0.56);
-    const second = seg(p, 0.56, 0.62);
+    const second = seg(p, 0.56, 0.62) * (1 - home);
     const swing = (x) => lerp(lerp(0, MID + AMP * Math.sin(Math.max(0, x) + Math.asin(-MID / AMP)), run), 0, level);
     const d = swing(phase);
-    const c = second > 0 ? spin : d;
+    const c = p > 0.56 ? spin : d;
     const s = shoulderPose(d, c);
     const G = MODELS.shoulderRobot.g.map(() => null);
     G[g.l200] = turnXY(d, SO);
@@ -398,7 +395,7 @@ export function shoulder(svg) {
     show(k.pin, second);
 
     // names of the parts, before anything moves
-    const tags = 1 - run;
+    const tags = Math.max(1 - run, home);
     show(k.tags, tags);
     if (tags > 0) {
       const cuff = put(s.M, [620, 540]);
@@ -416,26 +413,19 @@ export function shoulder(svg) {
         set(k[n], { x: b[0], y: b[1], 'text-anchor': side });
       });
     }
-    setDrive(k, { l: seg(p, 0.04, 0.1) * (1 - seg(p, 0.48, 0.54)), r: seg(p, 0.54, 0.6), turn: second > 0 ? spin : d * 2, cl: BLUE, cr: GREEN });
+    setDrive(k, { l: seg(p, 0.04, 0.1) * (1 - seg(p, 0.48, 0.54)), r: seg(p, 0.54, 0.6) * (1 - home), turn: p > 0.56 ? spin : d * 2, cl: BLUE, cr: GREEN });
     set(k.m0, { fill: lift > 0.5 ? BLUE : MUTED, 'font-weight': lift > 0.5 ? 700 : 500 });
     set(k.m1, { fill: second > 0.5 ? GREEN : MUTED, 'font-weight': second > 0.5 ? 700 : 500 });
   }
   return {
     scroll(v) {
       p = v;
-      if (p < 0.54) spin = turned = 0;
-      if (p < 0.12) phase = 0;
       pose();
     },
-    live(time, dt) {
+    live(time, dt, v) {
+      if (!v && !p) return; // waits at the start
       beat();
-      if (p < 0.12) return;
-      if (p < 0.56) phase += dt * 1.25;
-      else {
-        turned += dt * 105;
-        spin = turned % 360;
-      }
-      pose();
+      this.scroll(v);
     },
   };
 }
@@ -494,10 +484,12 @@ export function speed(svg) {
   let p = 0;
   const show3 = [0, 2, 1]; // slow, fast, then the speed that worked best
   function pose() {
+    const home = seg(p, 1, 1.1); // on the way back to the start
     const x = p < 0.3 ? 0 : p < 0.38 ? seg(p, 0.3, 0.38) : p < 0.62 ? 1 : 1 + seg(p, 0.62, 0.7);
     const i = Math.min(1, Math.floor(x));
-    const a = lerp(wristAt(SPEEDS[show3[i]][0], time), wristAt(SPEEDS[show3[i + 1]][0], time), x - i);
-    const now = show3[Math.round(x)];
+    const mix = (of) => lerp(lerp(of(show3[i]), of(show3[i + 1]), x - i), of(show3[0]), home);
+    const a = mix((n) => wristAt(SPEEDS[n][0], time));
+    const now = show3[home > 0.5 ? 0 : Math.round(x)];
     const W = turnXY(-a, GEARS[0]);
     const pose3 = M.pose({ uF: 0.12, uT: 0, whole: W });
     pose3.G[hg.aft] = shift(0, 0, 1e6); // the hand robot's own forearm rest is not used here
@@ -514,9 +506,9 @@ export function speed(svg) {
     k.pace.setAttribute('y', 35 * VERDICT[now][0].length + 32);
     // the words change places quietly; only the wrist and the pens keep the pace
     VERDICT.forEach((_, n) => k[`say${n}`].classList.toggle('is-on', n === now));
-    k.needle.setAttribute('transform', `translate(${DIAL[0]} ${DIAL[1]}) rotate(${f1(90 - lerp(NEEDLE[show3[i]], NEEDLE[show3[i + 1]], x - i))})`);
+    k.needle.setAttribute('transform', `translate(${DIAL[0]} ${DIAL[1]}) rotate(${f1(90 - mix((n) => NEEDLE[n]))})`);
     // at the right speed the brain answers every cycle
-    const answer = seg(p, 0.84, 0.92);
+    const answer = seg(p, 0.84, 0.92) * (1 - home);
     [0, 1].forEach((n) => {
       const u = (time * 0.5 + n * 0.5) % 1;
       set(k[`ring${n}`], { r: f1(14 + 62 * u), opacity: (answer * 0.75 * (1 - u) ** 1.5).toFixed(2) });
@@ -528,20 +520,15 @@ export function speed(svg) {
       k[`wave${n}`].setAttribute('d', poly(pts));
       const e = pts[60];
       set(k[`dot${n}`], { cx: f1(e[0]), cy: f1(e[1]) });
-      show(k[`col${n}`], p > 0.96 || n === now ? 1 : 0.42);
+      show(k[`col${n}`], (p > 0.96 && p < 1.05) || n === now ? 1 : 0.42);
     });
   }
   return {
-    live(s, dt) {
-      beat();
-      time += dt;
-      pose();
-    },
     scroll(v) {
       p = v;
       const at = [0.08, 0.72, 0.4];
       SPEEDS.forEach(([, val], i) => {
-        const q = seg(p, at[i], at[i] + 0.2);
+        const q = seg(p, at[i], at[i] + 0.2) * (1 - seg(p, 1, 1.1));
         const h = Math.max(1, val * KB * q);
         set(k[`bar${i}`], { y: f1(ZERO - h), height: f1(h) });
         show(k[`se${i}`], clamp((q - 0.8) * 5));
@@ -550,6 +537,11 @@ export function speed(svg) {
         k[`brain${i}`].setAttribute('transform', `translate(${cols[i]} ${f1(ZERO - 50 - (val + SPEEDS[i][2]) * KB * q)}) scale(0.74)`);
       });
       pose();
+    },
+    live(s, dt, v) {
+      time += dt;
+      beat();
+      this.scroll(v);
     },
   };
 }

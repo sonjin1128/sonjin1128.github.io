@@ -3,9 +3,9 @@
  * remove it. Native scrolling only; scrolling back reverses each effect;
  * reduced-motion users see the finished state.
  */
-import { reducedMotion } from './motion.js?v=20261229e';
-import { whenNear } from './draw.js?v=20261229e';
-import { initSteps, storyAt } from './steps.js?v=20261229e';
+import { reducedMotion } from './motion.js?v=20261230b';
+import { whenNear } from './draw.js?v=20261230b';
+import { initSteps, storyAt } from './steps.js?v=20261230b';
 
 export const FX = {
   signal: true, // opening: the headline grows out of a muscle signal
@@ -431,10 +431,21 @@ function initGaps() {
 
 /* ── 3. Moving figures: hold, then release ─────────────────────────────────
    A figure reaches its place and stays there while the scroll drives it. Just
-   before it is finished the page is let go again. */
+   before it is finished the page is let go again. A figure with a round (see
+   scripts/figures-info.js) plays by itself and scrolls along with the page. */
 const LEAD = 0.18; // starts this much of a screen before it reaches its place
 const DONE = 0.93; // finished at this share of the hold
 const smoothTo = (now, goal) => now + (goal - now) * 0.16;
+
+/** How far a figure is, t seconds into its round */
+function inRound(round, t) {
+  const [long, end] = round[round.length - 1];
+  const s = end > 1 ? t % long : Math.min(t, long);
+  const i = round.findIndex(([at]) => at > s);
+  if (i < 1) return end;
+  const [[a, from], [b, to]] = [round[i - 1], round[i]];
+  return from + ((to - from) * (s - a)) / (b - a);
+}
 
 /** Where a held element sits, and how far through its hold the reader is */
 function hold(track, box, bar) {
@@ -494,30 +505,40 @@ function initFigures(loopNodes) {
     if (running) requestAnimationFrame(glide);
   }
 
-  // Motion that runs on real time: only while on screen, and it can be paused
+  // Figures that play by themselves: only while on screen, and they can be paused
   function goLive(it) {
     let on = false;
+    let seen = false; // enough of it to follow: the round begins
     let paused = false;
     let time = 4.35;
+    let into = 0; // seconds into the round
     let last = 0;
     const tick = (ms) => {
       if (!on || paused) return;
       const dt = last ? Math.min(0.1, (ms - last) / 1000) : 0;
       time += dt;
       last = ms;
-      it.api.live(time, dt);
+      if (seen) into += dt;
+      it.api.live(time, dt, inRound(it.round, into));
       requestAnimationFrame(tick);
     };
     const start = () => {
       last = 0;
       requestAnimationFrame(tick);
     };
-    new IntersectionObserver(([e]) => {
-      const was = on;
-      on = e.isIntersecting;
-      if (on && !was) start();
-      if (!on && sound) hear(false); // nobody is looking any more
-    }).observe(it.box);
+    new IntersectionObserver(
+      ([e]) => {
+        const was = on;
+        on = e.isIntersecting;
+        seen = on && (seen || e.intersectionRatio > 0.5 || e.intersectionRect.height > screenH * 0.5);
+        if (on && !was) {
+          into = 0; // from the beginning for whoever comes, or comes back
+          start();
+        }
+        if (!on && sound) hear(false); // nobody is looking any more
+      },
+      { threshold: [0, 0.25, 0.4, 0.51, 0.7] }
+    ).observe(it.box);
     const loud = it.track.querySelector('.fig-sound');
     let sound = false;
     const hear = (v) => {
@@ -538,7 +559,7 @@ function initFigures(loopNodes) {
 
   function update() {
     items.forEach((it) => {
-      if (!it.box.offsetHeight) return;
+      if (it.round || !it.box.offsetHeight) return;
       const { top, bottom } = it.track.getBoundingClientRect();
       it.near = top < screenH * 1.4 && bottom > screenH * -0.4;
       if (it.api.stops) {
@@ -554,8 +575,8 @@ function initFigures(loopNodes) {
     }
   }
 
-  Promise.all([import('./figures.js?v=20261229e'), import('./cards.js?v=20261229e')]).then(([{ SCENES }, { THUMBS }]) => {
-    document.querySelectorAll('[data-thumb]').forEach((svg) => (svg.innerHTML = THUMBS[svg.dataset.thumb]()));
+  Promise.all([import('./figures.js?v=20261230b'), import('./cards.js?v=20261230b')]).then(([{ SCENES }, { THUMBS }]) => {
+    document.querySelectorAll('[data-thumb]').forEach((svg) => (svg.innerHTML = (THUMBS[svg.dataset.thumb] || THUMBS.paper)()));
     const list = document.getElementById('pub-list');
     const wait = list ? [...list.querySelectorAll('[data-src]')] : [];
     if (wait.length) whenNear(list, () => wait.forEach((n) => n.setAttribute('href', n.dataset.src)));
@@ -568,7 +589,8 @@ function initFigures(loopNodes) {
       const late = [...svg.querySelectorAll('[data-src]')];
       if (late.length) whenNear(track, () => late.forEach((n) => n.setAttribute('href', n.dataset.src)));
       // research figures sit below the Measure / Build / Test bar
-      const it = { track, box, bar: box.classList.contains('paper-figure') ? 128 : 72, api: scene.init(svg), now: 0, goal: 1 };
+      const round = track.dataset.round && JSON.parse(track.dataset.round);
+      const it = { track, box, round, bar: box.classList.contains('paper-figure') ? 128 : 72, api: scene.init(svg), now: 0, goal: round ? 0 : 1 };
       if (it.api.stops) {
         it.goal = 0;
         if (reducedMotion && !it.api.told) it.api.finish();
@@ -587,7 +609,7 @@ function initFigures(loopNodes) {
       items = items.filter((it) => it.api.told);
       items.forEach((it) => it.track.classList.add('is-told'));
     }
-    if (!reducedMotion) items.filter((it) => it.api.live).forEach(goLive);
+    if (!reducedMotion) items.filter((it) => it.round).forEach(goLive);
     steps = initSteps(items.filter((it) => it.api.stops), () => screenH);
     const refit = () => {
       items.forEach((it) => {

@@ -1,146 +1,239 @@
 # Sungjin Bae, Ph.D.
-> Postdoctoral Scholar · Northwestern University & Shirley Ryan AbilityLab (Chicago, IL, USA)
-> Canonical URL: https://sonjin1128.github.io
-> Last Updated: 2026-11
+> Rehabilitation engineering, grounded in neurophysiology.
+> Postdoctoral Scholar, Department of Physical Medicine and Rehabilitation, Northwestern University & Shirley Ryan AbilityLab (Chicago, IL, USA)
+> https://sonjin1128.github.io · Last updated: 2026-12
 
-## Identity & Contact
-- Name: Sungjin Bae, Ph.D.
-- Department: Department of Physical Medicine and Rehabilitation
-- Affiliation: Northwestern University & Shirley Ryan AbilityLab
-- Location: Chicago, IL, USA
+I study how humans move, what limits their movement, and how technology can help them regain and expand their ability to interact with the world.
+
+I am a postdoctoral scholar with Dr. William Z. Rymer at Northwestern University and Shirley Ryan AbilityLab, where I study spasticity and impaired motor control after stroke using force, EMG and ultrasound. Before that, I designed patented upper-limb rehabilitation robots during my Ph.D. at DGIST and built an immersive VR hand-rehabilitation system at KAIST.
+
+## Contact
 - Email: sungjin.bae@northwestern.edu
-- ORCID: 0000-0003-1732-8507 (https://orcid.org/0000-0003-1732-8507)
+- CV (PDF): https://sonjin1128.github.io/assets/Sungjin-Bae-CV.pdf
 - Google Scholar: https://scholar.google.com/citations?user=eL3KB-MAAAAJ&hl=en
+- ORCID: https://orcid.org/0000-0003-1732-8507
 - LinkedIn: https://www.linkedin.com/in/sungjin-bae-778749102/
 - GitHub: https://github.com/sonjin1128
-- CV (PDF): https://sonjin1128.github.io/assets/Sungjin-Bae-CV.pdf
 
-## Research Profile
-My research integrates rehabilitation engineering, motor neurophysiology, and quantitative assessment of movement impairment after stroke. I develop and evaluate technologies that connect mechanical and physiological measurements with clinically meaningful rehabilitation questions across upper-limb robotics, electromyography (EMG), functional near-infrared spectroscopy (fNIRS), immersive virtual reality, and ultrasound-informed spasticity assessment.
+## The starting point
+Picking up a cup takes a second. Behind it runs a long chain. One broken link can stop it. I want to help make it simple again. Link by link.
+- The chain: Think. I want that cup. Plan. How far is it? How heavy? Command. The brain says go. Spinal cord. The message travels down. Nerve. At over 100 miles an hour. Muscle. Thousands of fibers pull. Move. Up it goes. Feel. Is it slipping? Correct. A little more grip.
+- Stroke. Part of the brain is damaged. The command is weak or lost.
+- Spinal cord injury. The road down is damaged. The message gets stuck.
+- Parkinson’s disease. Starting is hard. Movements come late and stay small.
+- Multiple sclerosis. Nerve fibers lose their insulation. Messages slow down or get lost.
 
-During doctoral training at DGIST, I designed patented modular upper-limb rehabilitation mechanisms and investigated how robotic movement parameters shape cortical activation. At KAIST, I extended this work to immersive VR rehabilitation with multisensory vibrotactile feedback. At Northwestern University and Shirley Ryan AbilityLab, I focus on quantifying impaired motor control and reflex excitability with Dr. William Z. Rymer—aiming to bridge mechanism-informed diagnostics with individualized rehabilitation technologies.
+## Philosophy
+- Making the complex simple.
+- Seeing the invisible.
+- Restoring the freedom to move.
+- Expanding human possibilities.
+- Why: Help people move by their own will and interact with the world.
+- What: Human movement and the neural and mechanical mechanisms behind it.
+- How: Engineering × Neuroscience × Medicine
 
-## Contributions to Science
-### [MOD-01] Quantitative assessment of spasticity & treatment response (2023 — PRESENT · Northwestern Univ. & Shirley Ryan AbilityLab)
-A computer-controlled tendon-tapping framework that varies indentation depth while recording reaction force, surface EMG, and B-mode ultrasound tendon-to-bone displacement. Demonstrated stretch reflex threshold tracking after cyproheptadine administration even when clinical MAS grades remained unchanged.
-- Contributions: Protocol development, human-subject testing, biosignal processing, statistical analysis, and manuscript preparation.
+## Gaps
+Having the first does not guarantee the second.
+- Intention and movement: A person means to reach forward. Spasticity, weakness or a misdirected push gets in the way.
+- Training and engagement: Hours of therapy do not mean that the patient is taking part.
+- Laboratory and daily life: Precise measurements rarely leave the laboratory to help in the clinic or at home.
+
+## Research
+Movement is a loop. Neurological injury breaks it.
+- Command. The brain says lift. The order runs down the spinal cord and out through the nerves, and the muscle pulls.
+- Feedback. Skin and muscles report back: it is smooth, it is heavy, it is up. The brain adjusts the grip.
+- Reflex. A weight drops in and the arm dips. The spinal cord pulls it back up before the brain knows. After a stroke this shortcut can fire too easily: spasticity.
+
+### Measure: find what limits movement
+Quantifying human movement and its underlying mechanisms.
+Topics: Motor control; Spasticity; Neuromuscular coordination; Quantitative assessment
+
+#### Quantitative assessment of spasticity & treatment response
+- Northwestern Univ. & Shirley Ryan AbilityLab, 2023 — present
+- Part of the loop: Reflex. How easily does it fire?
+- Summary: A computer-controlled tendon-tapping framework that varies indentation depth while recording reaction force, surface EMG, and B-mode ultrasound tendon-to-bone displacement. Demonstrated stretch reflex threshold tracking after cyproheptadine administration even when clinical MAS grades remained unchanged.
+- My role: Protocol development, human-subject testing, biosignal processing, statistical analysis, and manuscript preparation.
 - Modalities: LinMot® Tapper · Force · sEMG · Ultrasound
 - Biomarker: Stretch Reflex Threshold (SRT)
 - Intervention: Cyproheptadine & 3D Force Vectors
 - Outputs: Bae 2025 · Yang 2026 · Kibria 2024
+- Figure: Each tap goes 4 mm deeper. At 4 and 8 mm nothing comes back; from 12 mm the spinal cord answers and the muscle jumps. Slow motion, schematic signals. (Chardon 2014, Fig. 1 https://doi.org/10.1109/TNSRE.2014.2299753; Bae 2025, Figs. 2, 3 https://doi.org/10.3389/fstro.2025.1534600)
+- Figure: A shallow number means the muscle is on edge. One dose of cyproheptadine calmed it for hours; the clinical score (Modified Ashworth Scale) did not notice. One stroke survivor. (Bae 2025, Table 1 https://doi.org/10.3389/fstro.2025.1534600)
 
-### [MOD-02] Direction-specific motor impairment after stroke (2024 — 2026 · Northwestern Univ. & Shirley Ryan AbilityLab)
-Combined directional surface EMG with multidirectional isometric force-matching (0°–315°) across graded MVC effort levels. Identified how impairment severity, force magnitude, and task direction interact to form patient-specific vulnerable zones and compensatory coactivation strategies.
-- Contributions: Experimental design, directional vector analysis (Index of Focus, angular error), coactivation modeling, and first-author dissemination.
+#### Direction-specific motor impairment after stroke
+- Northwestern Univ. & Shirley Ryan AbilityLab, 2024 — 2026
+- Part of the loop: Muscles. Which ones pull together?
+- Summary: Combined directional surface EMG with multidirectional isometric force-matching (0°–315°) across graded MVC effort levels. Identified how impairment severity, force magnitude, and task direction interact to form patient-specific vulnerable zones and compensatory coactivation strategies.
+- My role: Experimental design, directional vector analysis (Index of Focus, angular error), coactivation modeling, and first-author dissemination.
 - Task: 8-Direction Isometric Force (0°–315°)
 - Metrics: Index of Focus (IOF) · Angular Error
 - Target: Patient-Specific Vulnerable Zones
 - Output: Bae et al. (2026) · JNER
+- Figure: Rings are the targets. Fans show how far off the pushes were, on average, in eight stroke survivors. Arrows are examples. (Bae 2026, Fig. 4 https://doi.org/10.1186/s12984-026-02165-6)
+- Figure: Muscles work in teams. A line joins two that rise and fall together; one color, one team. The teams change with the direction, and after a severe stroke few lines are left. (Bae 2026, Figs. 7, 8 https://doi.org/10.1186/s12984-026-02165-6)
 
-### [MOD-03] Immersive rehabilitation with multisensory feedback (2021 — 2023 · KAIST · Mechanical Engineering)
-Developed a gesture-controlled immersive VR hand rehabilitation system pairing rhythm gameplay with synchronized vibrotactile feedback. An fNIRS pilot study confirmed coordinated activation across motor, multisensory, and attention cortical networks.
-- Contributions: System architecture, VR software & haptic hardware integration, human-subject protocol, fNIRS neuroimaging analysis, and publication.
-- Platform: VR HMD · Hand Tracking · Vibrotactile
-- Neuroimaging: Multichannel fNIRS (Oxy-Hb)
-- Objective: Active Engagement & Motor Plasticity
-- Output: Bae & Park (2023) · IEEE TNSRE
+### Build: make what helps people move
+Engineering robots and virtual environments for the arm and hand.
+Topics: Rehabilitation robotics; Immersive virtual reality; Haptic feedback; Human–robot interaction
 
-### [MOD-04] Neurophysiology-informed upper-limb exoskeletons (2013 — 2021 · DGIST · Robotics Engineering)
-Designed patented modular hand, elbow, and shoulder rehabilitation robots delivering multiple therapeutic movement modes with a single actuator. Grounded robotic passive therapy parameters in fNIRS cortical activation speed and test-retest reliability studies.
-- Contributions: Mechanical design, actuator & torque control, fNIRS biosignal acquisition, clinical experimentation, and Korean patent filings.
+#### Neurophysiology-informed upper-limb exoskeletons
+- DGIST · Robotics Engineering, 2013 — 2021
+- Part of the loop: Movement. Robots for hand and shoulder
+- Summary: Designed patented modular hand, elbow, and shoulder rehabilitation robots delivering multiple therapeutic movement modes with a single actuator. Grounded robotic passive therapy parameters in fNIRS cortical activation speed and test-retest reliability studies.
+- My role: Mechanical design, actuator & torque control, fNIRS biosignal acquisition, clinical experimentation, and Korean patent filings.
 - Hardware: Single-Actuator Modular Exoskeletons
 - Neuroscience: fNIRS Speed Tuning & Test-Retest ICC
 - Patents: KR 10-1866253 · KR 10-2084168
 - Outputs: Bae 2020 · Bae 2017 · Lee 2017
+- Figure: The hand robot, from parts to a pinch. A gold gear slides in, and the motor moves the fingers, the thumb or both. Brown holds the hand. (Patent KR 10‑1866253 https://patents.google.com/patent/KR101866253B1/en?oq=KR101866253)
+- Figure: One motor, two linkages. Sliding a gear in picks what moves: four fingers, the thumb, or both. Modeled from the patent drawings. (Patent KR 10‑1866253 https://patents.google.com/patent/KR101866253B1/en?oq=KR101866253)
+- Figure: The shoulder robot. Black is the motor, gold the clutch, brown holds the arm. (Patent KR 10‑2084168 https://patents.google.com/patent/KR102084168B1/en)
+- Figure: One motor again. A clutch picks the linkage, which raises and lowers the arm, or the crank, which slides it forward and back. Modeled from the patent drawings. (Patent KR 10‑2084168 https://patents.google.com/patent/KR102084168B1/en)
 
-## Selected Publications & Patents
-- [2026 | JOURNAL · First Author] **Directional EMG patterns reveal impairment-related disruptions in upper-limb force control after stroke**
+#### Immersive rehabilitation with multisensory feedback
+- KAIST · Mechanical Engineering, 2021 — 2023
+- Part of the loop: Feedback. A game to see, hear and feel
+- Summary: Developed a gesture-controlled immersive VR hand rehabilitation system pairing rhythm gameplay with synchronized vibrotactile feedback. An fNIRS pilot study confirmed coordinated activation across motor, multisensory, and attention cortical networks.
+- My role: System architecture, VR software & haptic hardware integration, human-subject protocol, fNIRS neuroimaging analysis, and publication.
+- Platform: VR HMD · Hand Tracking · Vibrotactile
+- Neuroimaging: Multichannel fNIRS (Oxy-Hb)
+- Objective: Active Engagement & Motor Plasticity
+- Output: Bae & Park (2023) · IEEE TNSRE
+- Figure: A rhythm game for the hands: match the gesture on the beat and it bursts, sounds and buzzes on the wrist. Miss, and nothing does. Brain maps: average of 11 healthy people, after Fig. 4a. (Bae 2023, Figs. 1–4 https://doi.org/10.1109/TNSRE.2023.3312336)
+
+### Test: find out what changes
+Investigating how therapy and movement change the brain and the arm.
+Topics: Therapeutic interventions; Engagement; Neuroplasticity; Functional recovery
+
+#### Acute intermittent hypoxia as a therapeutic intervention after stroke
+- Northwestern Univ. & Shirley Ryan AbilityLab · KHIDI (PI) · NIH, 2022 — present
+- Part of the loop: Spinal cord. What does low oxygen change?
+- Summary: Using robotic assessment to quantify how upper-limb function and spasticity change in stroke survivors before and after acute intermittent hypoxia.
+- Figure: A pilot study in seven people with chronic stroke. Breathing low-oxygen air made some of them stronger and most of them more spastic, so both have to be measured. (Mechanism: Vose 2022 https://doi.org/10.1016/j.expneurol.2021.113891)
+
+#### How robotic training activates the cortex
+- DGIST, 2015 — 2020
+- Part of the loop: Brain. Which robot speed moves it?
+- Summary: fNIRS studies of cortical activation during robot-driven wrist and hand movement, including the movement speed that maximizes activation and the test–retest reliability of the response.
+- Figure: Real speeds. In 23 healthy people the left sensorimotor cortex answered most to the medium one (mean ± SE). In nine stroke survivors the map was strongest at the fast one. (Bae 2017, Figs. 1, 3 https://doi.org/10.3389/fnhum.2017.00194; Stroke: Bae 2017 https://doi.org/10.1109/ICORR.2017.8009213)
+
+## Journey
+- 2011: Ritsumeikan University, Shiga, Japan. B.S., Robotics Engineering. What it added: Designing machines and physical environments.
+- 2013: Osaka University, Osaka, Japan. M.S., Engineering Science and Bioengineering. MEXT Scholarship, 2010–2013. What it added: Measuring and interpreting muscle activity (EMG).
+- 2015 — 2021: DGIST, Daegu, South Korea. Ph.D., Robotics Engineering, 2020. Research Assistant, then Postdoctoral Researcher. What it added: Connecting rehabilitation robots with brain function (fNIRS).
+- 2021 — 2023: KAIST, Daejeon, South Korea. Postdoctoral Researcher, Mechanical Engineering. Best Paper Award, KSME Bioengineering Division, 2022. What it added: Designing virtual environments that invite active participation.
+- 2023 — now: Northwestern University · Shirley Ryan AbilityLab, Chicago, USA. Postdoctoral Scholar, Physical Medicine and Rehabilitation. What it added: Understanding how movement is impaired, and measuring change with treatment.
+
+## Vision
+Expanding human possibilities.
+- A closed research loop: Measurement informs how environments adapt; the change they produce is measured again. A research framework today, not a real-time control system.
+- Engagement and agency: Engagement: am I taking part? Agency: do I feel that I am producing this movement? I want to know how each one shapes recovery.
+- Physical meets virtual: Physical and virtual environments that respond to a person’s body and intent — from rehabilitation to aging, exercise and education.
+
+## Publications and patents
+- **Directional EMG patterns reveal impairment-related disruptions in upper-limb force control after stroke** (2026, journal, First Author)
+  - In plain words: After a stroke, pushing outward missed the target by 47° on average, pushing inward by only 9°. The arm’s muscles work in teams, and the team changes with the direction and the severity of the stroke.
   - Authors: Bae S, Park HS, Park JH, Rymer WZ
   - Venue: Journal of NeuroEngineering and Rehabilitation (Published October 8, 2026)
   - DOI: https://doi.org/10.1186/s12984-026-02165-6
-- [2026 | JOURNAL · Co-Corresponding Author] **Ultrasound-Derived Stretch Reflex Threshold Estimation Using Tendon-to-Bone Distance During Tendon Tapping in Post-Stroke Spasticity**
+- **Ultrasound-Derived Stretch Reflex Threshold Estimation Using Tendon-to-Bone Distance During Tendon Tapping in Post-Stroke Spasticity** (2026, journal, Co-Corresponding Author)
+  - In plain words: The tapper films what it taps. An ultrasound head knocks on the elbow and watches the tendon inside: when the reflex fires, the tendon jumps away from the bone. Spasticity becomes something one can see.
   - Authors: Yang S, Chardon MK, Nazari V, Song Z, Zheng Y, Bae S, Rymer WZ
   - Venue: IEEE Transactions on Neural Systems and Rehabilitation Engineering (34:3108–3118)
   - DOI: https://doi.org/10.1109/TNSRE.2026.3705277
   - PubMed: https://pubmed.ncbi.nlm.nih.gov/42329926/
   - PMC: https://pmc.ncbi.nlm.nih.gov/articles/PMC13401269/
-- [2025 | JOURNAL · First Author] **Tracking spasticity dynamics in hemiparetic stroke survivors following cyproheptadine administration: a pilot study using controlled varying tendon indentation depths**
+- **Tracking spasticity dynamics in hemiparetic stroke survivors following cyproheptadine administration: a pilot study using controlled varying tendon indentation depths** (2025, journal, First Author)
+  - In plain words: Press on a tendon and at some depth the muscle jumps. The shallower that trigger, the touchier the muscle. In one stroke survivor a single pill moved it 4 mm deeper for hours; the clinical score never changed.
   - Authors: Bae S, Chardon MK, Roth EJ, Rymer WZ, Suresh NL
   - Venue: Frontiers in Stroke (4:1534600)
   - DOI: https://doi.org/10.3389/fstro.2025.1534600
   - PubMed: https://pubmed.ncbi.nlm.nih.gov/41541855/
   - PMC: https://pmc.ncbi.nlm.nih.gov/articles/PMC12802599/
-- [2024 | CONFERENCE] **Characterizing 3D Force Vectors to Improve the Assessment of Spasticity**
+- **Characterizing 3D Force Vectors to Improve the Assessment of Spasticity** (2024, conference)
+  - In plain words: If the tip slides off the tendon, the test goes wrong. A sensor that feels the push in three directions, not just one, notices the slip.
   - Authors: Kibria Z, Bae S, Chandra S, Chardon MK, Rymer WZ, Suresh NL
   - Venue: IEEE International Symposium on Medical Robotics (ISMR) (IEEE)
   - DOI: https://doi.org/10.1109/ISMR63436.2024.10585919
-- [2023 | JOURNAL · First Author] **Development of Immersive Virtual Reality-Based Hand Rehabilitation System Using a Gesture-Controlled Rhythm Game With Vibrotactile Feedback: An fNIRS Pilot Study**
+- **Development of Immersive Virtual Reality-Based Hand Rehabilitation System Using a Gesture-Controlled Rhythm Game With Vibrotactile Feedback: An fNIRS Pilot Study** (2023, journal, First Author)
+  - In plain words: A rhythm game for the hands. Match the gesture and it bursts, sounds and buzzes, while brain areas for movement, touch and attention light up together.
   - Authors: Bae S, Park HS
   - Venue: IEEE Transactions on Neural Systems and Rehabilitation Engineering (31:3732–3743)
   - DOI: https://doi.org/10.1109/TNSRE.2023.3312336
   - PubMed: https://pubmed.ncbi.nlm.nih.gov/37669214/
-- [2020 | JOURNAL · First Author] **There is no test-retest reliability of brain activation induced by robotic passive hand movement: A functional NIRS study**
+- **There is no test-retest reliability of brain activation induced by robotic passive hand movement: A functional NIRS study** (2020, journal, First Author)
+  - In plain words: A robot moved the same hand the same way in ten sessions, and the brain answered differently each time (reliability 0.002 out of 1). The missing part may be the person’s own effort.
   - Authors: Bae SJ, Lee YH, Chang PH
   - Venue: Brain and Behavior (10(10):e01788)
   - DOI: https://doi.org/10.1002/brb3.1788
   - PubMed: https://pubmed.ncbi.nlm.nih.gov/32794359/
   - PMC: https://pmc.ncbi.nlm.nih.gov/articles/PMC7559614/
-- [2020 | PATENT · Lead Inventor] **Robot for Shoulder Rehabilitation**
+- **Robot for Shoulder Rehabilitation** (2020, patent, Lead Inventor)
+  - In plain words: One motor moves the shoulder two ways: up and down, or forward and back.
   - Authors: Bae SJ, Chang PH
   - Venue: Republic of Korea Patent (Reg. No. 10-2084168 · Granted Feb 26, 2020 · Assignee: DGIST)
   - Patent: KR 10-2084168 (DGIST)
-- [2018 | PATENT · Lead Inventor] **Hand Rehabilitation Robot**
+- **Hand Rehabilitation Robot** (2018, patent, Lead Inventor)
+  - In plain words: One motor, three ways to train a hand: four fingers, the thumb, or a pinch.
   - Authors: Bae SJ, Chang PH, Erkin G
   - Venue: Republic of Korea Patent (Reg. No. 10-1866253 · Granted Jun 4, 2018 · Assignee: DGIST)
   - Patent: KR 10-1866253 (DGIST)
-- [2017 | JOURNAL · First Author] **The Optimal Speed for Cortical Activation of Passive Wrist Movements Performed by a Rehabilitation Robot: A Functional NIRS Study**
+- **The Optimal Speed for Cortical Activation of Passive Wrist Movements Performed by a Rehabilitation Robot: A Functional NIRS Study** (2017, journal, First Author)
+  - In plain words: When a robot moves your wrist, speed matters. In healthy people the brain answered most to a medium pace, one cycle every two seconds.
   - Authors: Bae SJ, Jang SH, Seo JP, Chang PH
   - Venue: Frontiers in Human Neuroscience (11:194)
   - DOI: https://doi.org/10.3389/fnhum.2017.00194
   - PMC: https://pmc.ncbi.nlm.nih.gov/articles/PMC5398011/
-- [2017 | CONFERENCE] **Design of a clinically relevant upper-limb exoskeleton robot for stroke patients with spasticity**
+- **Design of a clinically relevant upper-limb exoskeleton robot for stroke patients with spasticity** (2017, conference)
+  - In plain words: One robot for the elbow, wrist and hand, worn whole or in parts. It is strong enough to move a stiff, spastic arm, and it feels how stiff each joint is.
   - Authors: Lee DJ, Bae SJ, Jang SH, Chang PH
   - Venue: IEEE International Conference on Rehabilitation Robotics (ICORR) (pp. 622–627)
   - DOI: https://doi.org/10.1109/ICORR.2017.8009317
   - PubMed: https://pubmed.ncbi.nlm.nih.gov/28813889/
-- [2017 | CONFERENCE · First Author] **A pilot study on the optimal speeds for passive wrist movements by a rehabilitation robot of stroke patients: a functional NIRS study**
+- **A pilot study on the optimal speeds for passive wrist movements by a rehabilitation robot of stroke patients: a functional NIRS study** (2017, conference, First Author)
+  - In plain words: Healthy brains answered most to a medium pace. In nine stroke survivors the map was strongest at the fast one. One speed does not fit everyone.
   - Authors: Bae SJ, Jang SH, Seo JP, Chang PH
   - Venue: IEEE International Conference on Rehabilitation Robotics (ICORR) (pp. 7–12)
   - DOI: https://doi.org/10.1109/ICORR.2017.8009213
   - PubMed: https://pubmed.ncbi.nlm.nih.gov/28813785/
 
-## Research Funding & Grant Support
-### Completed Support (as of 2026-11)
-- [09/2022 — 02/2024] **Evaluation of the Effects of Intermittent Hypoxia Rehabilitation in Stroke Survivors Using Robotic Devices** (Principal Investigator) — Ministry of Health and Welfare, Republic of Korea (KHIDI) | PI: Sungjin Bae
-  - Grant ID: HI22C1927 · IRIS RS-2022-KH130899
-  - Summary: Systematically quantified upper-limb functional recovery in stroke survivors undergoing acute intermittent hypoxia using robotic assessment to inform data-driven therapy protocol adjustments.
-- [11/2021 — 09/2024] **Sensor Technology Applied to Rehabilitation in Stroke (STARS)** (Co-Investigator) — National Institute on Disability, Independent Living, and Rehabilitation Research (NIDILRR) | PI: William Z. Rymer
-  - Summary: Developed and validated clinically usable sensor technologies to expand clinicians’ ability to measure post-stroke motor impairment objectively.
-- [09/2022 — 08/2024] **Novel Actions of Acute Intermittent Hypoxia in Hemispheric Stroke** (Co-Investigator) — National Institutes of Health (NIH) | PI: William Z. Rymer
-  - Summary: Investigated Acute Intermittent Hypoxia (AIH) as a therapeutic intervention in stroke survivors, using robotic systems to quantify motor outcomes pre- and post-intervention.
-- [05/2019 — 11/2023] **RENEW: Rehabilitation Engineering for Neurological Disorders Worldwide** (Co-Investigator) — National Research Foundation of Korea (NRF) | PI: Hyung-Soon Park
-  - Summary: Studied post-stroke motor and sensory recovery mechanisms to create personalized upper-limb rehabilitation systems improving patient quality of life.
-- [07/2022 — 06/2023] **Development of Hybrid Therapy Device for the Treatment of Foot Diseases** (Co-Investigator) — Ministry of Science and ICT, Republic of Korea | PI: Hyung-Soon Park
-  - Summary: Engineered a hybrid therapeutic device integrating mechanical foot stretching and high-frequency heat therapy for preventing and managing chronic foot disorders causing plantar pain.
-- [01/2010 — 12/2019] **Robotic Rehabilitation Based on Brain Mapping** (Co-Investigator) — Ministry of Science and ICT, Republic of Korea | PI: Pyung-Hun Chang
-  - Summary: Developed upper-limb rehabilitation robots grounded in neuroplasticity and brain mapping to establish clinical efficacy and optimal robotic therapy conditions.
+## Projects and funding
+### Completed
+- **Evaluation of the Effects of Intermittent Hypoxia Rehabilitation in Stroke Survivors Using Robotic Devices** (Principal Investigator), 09/2022 — 02/2024
+  - Ministry of Health and Welfare, Republic of Korea (KHIDI). PI: Sungjin Bae. Grant ID: HI22C1927 · IRIS RS-2022-KH130899
+  - Systematically quantified upper-limb functional recovery in stroke survivors undergoing acute intermittent hypoxia using robotic assessment to inform data-driven therapy protocol adjustments.
+- **Sensor Technology Applied to Rehabilitation in Stroke (STARS)** (Co-Investigator), 11/2021 — 09/2024
+  - National Institute on Disability, Independent Living, and Rehabilitation Research (NIDILRR). PI: William Z. Rymer
+  - Developed and validated clinically usable sensor technologies to expand clinicians’ ability to measure post-stroke motor impairment objectively.
+- **Novel Actions of Acute Intermittent Hypoxia in Hemispheric Stroke** (Co-Investigator), 09/2022 — 08/2024
+  - National Institutes of Health (NIH). PI: William Z. Rymer
+  - Investigated Acute Intermittent Hypoxia (AIH) as a therapeutic intervention in stroke survivors, using robotic systems to quantify motor outcomes pre- and post-intervention.
+- **RENEW: Rehabilitation Engineering for Neurological Disorders Worldwide** (Co-Investigator), 05/2019 — 11/2023
+  - National Research Foundation of Korea (NRF). PI: Hyung-Soon Park
+  - Studied post-stroke motor and sensory recovery mechanisms to create personalized upper-limb rehabilitation systems improving patient quality of life.
+- **Development of Hybrid Therapy Device for the Treatment of Foot Diseases** (Co-Investigator), 07/2022 — 06/2023
+  - Ministry of Science and ICT, Republic of Korea. PI: Hyung-Soon Park
+  - Engineered a hybrid therapeutic device integrating mechanical foot stretching and high-frequency heat therapy for preventing and managing chronic foot disorders causing plantar pain.
+- **Robotic Rehabilitation Based on Brain Mapping** (Co-Investigator), 01/2010 — 12/2019
+  - Ministry of Science and ICT, Republic of Korea. PI: Pyung-Hun Chang
+  - Developed upper-limb rehabilitation robots grounded in neuroplasticity and brain mapping to establish clinical efficacy and optimal robotic therapy conditions.
 
 ## Appointments
-- 03/2023 — PRESENT: Postdoctoral Scholar — Northwestern University & Shirley Ryan AbilityLab (Physical Medicine and Rehabilitation, Chicago, IL, USA)
-- 03/2021 — 02/2023: Postdoctoral Researcher — KAIST (Mechanical Engineering, South Korea)
-- 09/2020 — 02/2021: Postdoctoral Researcher — DGIST (Robotics Engineering, South Korea)
-- 2015 — 2019: Research Assistant — DGIST (Robotics Engineering, South Korea)
+- 03/2023 — PRESENT: Postdoctoral Scholar, Northwestern University & Shirley Ryan AbilityLab (Physical Medicine and Rehabilitation, Chicago, IL, USA)
+- 03/2021 — 02/2023: Postdoctoral Researcher, KAIST (Mechanical Engineering, South Korea)
+- 09/2020 — 02/2021: Postdoctoral Researcher, DGIST (Robotics Engineering, South Korea)
+- 2015 — 2019: Research Assistant, DGIST (Robotics Engineering, South Korea)
 
 ## Education
-- 2020: Ph.D., Robotics Engineering — Daegu Gyeongbuk Institute of Science and Technology (DGIST), South Korea
-- 2013: M.S., Engineering Science and Bioengineering — Osaka University, Japan
-- 2011: B.S., Robotics Engineering — Ritsumeikan University, Japan
+- 2020: Ph.D., Robotics Engineering, Daegu Gyeongbuk Institute of Science and Technology (DGIST), South Korea
+- 2013: M.S., Engineering Science and Bioengineering, Osaka University, Japan
+- 2011: B.S., Robotics Engineering, Ritsumeikan University, Japan
 
-## Honors & Scholarships
-- 2022: Best Paper Award — Bioengineering Division, Korean Society of Mechanical Engineers (KSME)
-- 2010 — 2013: Monbukagakusho (MEXT) Scholarship — Ministry of Education, Culture, Sports, Science and Technology (Japan) (Full tuition scholarship)
+## Honors
+- 2022: Best Paper Award, Bioengineering Division, Korean Society of Mechanical Engineers (KSME)
+- 2010 — 2013: Monbukagakusho (MEXT) Scholarship, Ministry of Education, Culture, Sports, Science and Technology (Japan) (Full tuition scholarship)
 
-## Research Methods & Technical Experience
+## Methods
 - Rehabilitation Robotics: Modular upper-limb mechanisms; Mechanical design; Control implementation; Human-device interaction
 - Multimodal Measurement: Surface EMG (sEMG); Force & torque sensing; fNIRS neuroimaging; Ultrasound musculotendon imaging
 - Human-Subject Research: Clinical protocol design; Stroke survivor assessment; Quantitative motor control & spasticity; Biosignal & statistical analysis

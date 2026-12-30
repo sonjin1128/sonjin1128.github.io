@@ -1,16 +1,16 @@
-import { PROFILE } from '../data/profile.js?v=20261229e';
-import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261229e';
-import { FIG_INFO } from './figures-info.js?v=20261229e';
-import { initFX } from './fx.js?v=20261229e';
-import { initFilms } from './films.js?v=20261229e';
-import { initPubs } from './pubs.js?v=20261229e';
-import { storyAt } from './steps.js?v=20261229e';
+import { PROFILE } from '../data/profile.js?v=20261230b';
+import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261230b';
+import { FIG_INFO } from './figures-info.js?v=20261230b';
+import { initFX } from './fx.js?v=20261230b';
+import { initFilms } from './films.js?v=20261230b';
+import { initPubs } from './pubs.js?v=20261230b';
+import { storyAt } from './steps.js?v=20261230b';
 import {
   reducedMotion,
   initLoop,
   toast,
   initTimelines,
-} from './motion.js?v=20261229e';
+} from './motion.js?v=20261230b';
 
 function escapeHtml(str) {
   return String(str)
@@ -47,7 +47,7 @@ function boot() {
   let currentMode = 'human';
   let currentMachineFormat = 'markdown';
 
-  const machineMarkdown = buildLlmsMarkdown(PROFILE);
+  const machineMarkdown = buildLlmsMarkdown(PROFILE, FIG_INFO);
   const machineBibtex = buildAllBibtex(PROFILE);
   const machineJson = JSON.stringify(PROFILE, null, 2);
 
@@ -98,6 +98,15 @@ function boot() {
   const projectById = new Map(allProjects.map((p) => [p.id, p]));
   const programs = PROFILE.programs;
 
+  // the six studies at a glance, for whoever is in a hurry
+  document.getElementById('study-index').innerHTML = PROFILE.loopMap
+    .map(
+      (g) => `<div><p>${escapeHtml(g.name)}</p>${g.items
+        .map((m) => `<a href="#${m.id}" data-jump="${m.id}">${escapeHtml(m.topic)}</a>`)
+        .join('')}</div>`
+    )
+    .join('');
+
   const projectHtml = (pr) => {
     const specs = pr.specs
       ? `<dl class="module-specs">${Object.entries(pr.specs)
@@ -121,9 +130,9 @@ function boot() {
           <figcaption>${escapeHtml(fig.caption)}<span class="fig-meta">${refs(fig)}</span></figcaption></figure>`;
     const figHtml = media || figs
       .map(
-        (fig) => fig.film ? filmHtml(fig) : `<div class="fig-track is-pinned" style="--pin:${fig.pin}vh">
+        (fig) => fig.film ? filmHtml(fig) : `<div class="fig-track${fig.round ? `" data-round="${JSON.stringify(fig.round)}"` : ` is-pinned" style="--pin:${fig.pin}vh"`}>
           <figure class="paper-figure">${sceneSvg(fig.scene, ...fig.box, fig.label)}<figcaption>${escapeHtml(fig.caption)}
-            <span class="fig-meta">${refs(fig)}${fig.live && !reducedMotion ? '<button type="button" class="fig-pause" aria-pressed="false">Pause</button>' : ''}${fig.sound && !reducedMotion ? '<button type="button" class="fig-pause fig-sound" aria-pressed="false">Sound on</button>' : ''}</span>
+            <span class="fig-meta">${refs(fig)}${fig.round && !reducedMotion ? '<button type="button" class="fig-pause" aria-pressed="false">Pause</button>' : ''}${fig.sound && !reducedMotion ? '<button type="button" class="fig-pause fig-sound" aria-pressed="false">Sound on</button>' : ''}</span>
           </figcaption></figure></div>`
       )
       .join('');
@@ -294,10 +303,10 @@ function boot() {
       if (pub.film) links.push(`<a href="#film-${escapeHtml(pub.film)}" class="pub-link">Film</a>`);
       return `
         <article class="pub-row" data-type="${escapeHtml(pub.type)}" data-id="${id}">
-          <svg class="pub-art" data-thumb="${escapeHtml(pub.picture)}" viewBox="0 0 320 180" aria-hidden="true"></svg>
+          <svg class="pub-art" data-thumb="${escapeHtml(pub.picture || 'paper')}" viewBox="0 0 320 180" aria-hidden="true"></svg>
           <p class="pub-when"><span class="pub-year">${escapeHtml(pub.year)}</span> <span class="pub-type-tag">${escapeHtml(pub.type)}</span></p>
           <div class="pub-text">
-            <p class="pub-line">${escapeHtml(pub.line)}</p>
+            ${pub.line ? `<p class="pub-line">${escapeHtml(pub.line)}</p>` : ''}
             <h3 class="pub-title">${escapeHtml(pub.title)}</h3>
             <p class="pub-authors">${formatAuthorsHtml(pub.authors)}</p>
             <p class="pub-venue"><em>${escapeHtml(pub.venue)}</em>${pub.details ? ` · ${escapeHtml(pub.details)}` : ''}</p>
@@ -439,8 +448,8 @@ function boot() {
     if (push && window.location.hash !== `#${targetId}`) {
       history.pushState(null, '', `#${targetId}`);
     }
-    // research items also clear the Measure / Build / Test bar
-    const y = el.getBoundingClientRect().top + window.scrollY - (targetId.startsWith('res-') ? 148 : 80);
+    // research items also clear the Measure / Build / Test bar, and their figure is seen whole
+    const y = el.getBoundingClientRect().top + window.scrollY - (targetId.startsWith('res-') ? 136 : 80);
     window.scrollTo({ top: Math.max(0, y), behavior: smooth && !reducedMotion ? 'smooth' : 'instant' });
     if (targetId.startsWith('res-')) {
       el.classList.add('is-highlighted');
