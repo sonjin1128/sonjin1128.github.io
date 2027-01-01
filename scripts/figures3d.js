@@ -1,133 +1,66 @@
 /**
- * The three robot figures, drawn from solid models:
+ * The three robot figures: Jin's own robots on A3, the character of this page.
  * - Hand robot, Patent KR 10-1866253
  * - Shoulder robot, Patent KR 10-2084168
  * - Wrist robot, Bae et al. 2017, Fig. 1
- * The linkages are solved from the pivot positions in the patent drawings.
+ * The build is the one in the drawings. Only lengths are fitted to the short,
+ * thick arm of A3, and the edges are rounder. A3 keeps its shape, proportions,
+ * color and material; nothing but its own joints turns.
+ * The linkages are solved from the places of their pivots.
  * Each scene takes the empty <svg>, puts a canvas behind it, and returns
  * { scroll(p), live(time, dt, p) }. p goes from 0 to 1 through the story; from
  * 1 to 1.1 everything goes back to the start, for the next round.
  */
-import { ART } from '../data/art.js?v=20261230b';
-import { MODELS } from '../data/models.js?v=20261230b';
-import { studio, solids, skin, unpack, camera, look, mul, shift, turnXY, turnZY, UNIT } from './ink3d.js?v=20261230b';
-import { INK, SEC, MUTED, GRID, BLUE, RED, GREEN, clamp, seg, lin, lerp, rad, f1, set, show, poly, parts, t, brain, scale, tail, drawTail, ang, wrap180, fourBar, rot } from './draw.js?v=20261230b';
+import { ART } from '../data/art.js?v=20261231c';
+import { A3 } from '../data/a3.js?v=20261231c';
+import { ROBOTS, POSES } from '../data/robots.js?v=20261231c';
+import { solids, figure, unpack, mul, shift, turnXY, turnZY, UNIT } from './clay3d.js?v=20261231c';
+import { MAT, mesh, stage, beat } from './stage3d.js?v=20261231c';
+import { INK, SEC, MUTED, GRID, BLUE, RED, GREEN, clamp, seg, lin, lerp, rad, f1, set, show, poly, parts, t, brain, scale, tail, drawTail, ang, fourBar } from './draw.js?v=20261231c';
 
-const BODYLINE = '#5b6b85'; // the hand: pale, softly lit, thin line
-const TOYLINE = '#2f63bd'; // the person: the round blue toy
-/* metal, dark metal, black, belt, padding, strap, -, accent, person, hand */
-const MATERIALS = [
-  ['#ffffff', '#e2e8f1', '#c4cedc'], ['#dfe6ef', '#c0cbda', '#9fadc1'], ['#414b5c', '#2b3341', '#1b212b'], ['#6b7686', '#515b6a', '#3d4552'],
-  ['#dbe6f6', '#bccde6', '#9db3d3'], ['#5b6b84', '#46546a', '#364254'], ['#141a26', '#141a26', '#141a26'], ['#8fb4ea', '#6f9cdd', '#4c7cc4'],
-  ['#b2d1ff', '#82b1fb', '#5790ef'], ['#ffffff', '#e6ecf5', '#a9b7cb'], ['#ffffff', '#ffffff', '#ffffff'], ['#ffffff', '#ffffff', '#ffffff'],
-];
-const LINES = [INK, INK, INK, INK, INK, INK, INK, INK, TOYLINE, BODYLINE, INK, INK];
-const PALE = { blue: [0.62, 0.76, 0.95], red: [0.95, 0.66, 0.64], green: [0.56, 0.8, 0.66] };
-const DEEP = { blue: [0.36, 0.56, 0.86], red: [0.82, 0.38, 0.36], green: [0.3, 0.62, 0.44] };
+/* the color of a movement on the part of the frame that makes it */
+const TINT = { blue: [0.05, 0.19, 0.72], red: [0.62, 0.07, 0.06], green: [0.03, 0.33, 0.11] };
+const robotMesh = (name) => mesh(name, () => solids(ROBOTS[name]));
+const groupsOf = (name) => Object.fromEntries(ROBOTS[name].g.map((n, i) => [n, i]));
 
-let S; // the shared renderer
-const meshes = {};
-const mesh = (name, make) => meshes[name] || (meshes[name] = S.mesh(make()));
-const kitMesh = (name) => mesh(name, () => solids(MODELS[name]));
-const groupsOf = (name) => Object.fromEntries(MODELS[name].g.map((n, i) => [n, i]));
-
-/* Slow graphics: fewer pixels first, then fewer pictures, so scrolling stays
-   smooth. One hiccup does not count, nor does a window left in the background. */
-const FLOOR = 0.64;
-const pace = { quality: 1, cost: 0, slow: 0, lag: 0, good: 0, tries: 2, last: 0 };
-function lighten() {
-  pace.quality = Math.max(FLOOR, pace.quality * 0.8);
-  pace.cost *= 0.64;
-  pace.slow = pace.lag = pace.good = 0;
-}
-/** ms: how long one picture took */
-function spent(ms) {
-  pace.cost = pace.cost ? pace.cost * 0.7 + ms * 0.3 : ms;
-  if (ms <= 24) pace.slow = Math.max(0, pace.slow - 1);
-  else {
-    pace.slow += ms > 150 ? 4 : ms > 60 ? 2 : 1;
-    pace.good = 0;
-  }
-  if (pace.slow >= 8 && pace.quality > FLOOR) lighten();
-}
-/** Called for every picture while a scene runs by itself */
-function beat() {
-  const now = performance.now();
-  const gap = now - pace.last;
-  pace.last = now;
-  if (gap < 8 || gap > 400) return;
-  const late = gap > 45;
-  pace.lag = late ? pace.lag + 1 : Math.max(0, pace.lag - 1);
-  pace.good = late ? 0 : pace.good + 1;
-  if (pace.lag >= 12 && pace.quality > FLOOR) lighten();
-  else if (pace.good > 240 && pace.quality < 1 && pace.tries > 0) {
-    // smooth for a while: try full sharpness again
-    pace.tries -= 1;
-    pace.good = 0;
-    pace.quality = 1;
-  }
-}
-
-/** Canvas behind the svg, both in the same drawing units */
-function stage(svg) {
-  S = S || studio({ materials: MATERIALS, lines: LINES });
-  if (!S) throw new Error('no WebGL2');
-  const [w, h] = svg.getAttribute('viewBox').split(' ').slice(2).map(Number);
-  const wrap = document.createElement('div');
-  wrap.className = 'fig-stage';
-  wrap.dataset.fig = svg.dataset.scene || '';
-  const canvas = document.createElement('canvas');
-  canvas.className = 'fig-solid';
-  canvas.setAttribute('aria-hidden', 'true');
-  svg.before(wrap);
-  wrap.append(canvas, svg);
-  const ctx = canvas.getContext('2d');
-  let css = 0;
-  let last = null;
-  let drawn = 0;
-  let shown = 0;
-  let later = 0;
-  const paint = () => {
-    if (!css || !last) return;
-    const start = performance.now();
-    if (pace.quality <= FLOOR && pace.cost > 45 && start - shown < pace.cost * 2) {
-      later = later || setTimeout(() => {
-        later = 0;
-        paint();
-      }, pace.cost * 2);
-      return;
-    }
-    const k = css / w;
-    const dpr = Math.min(window.devicePixelRatio || 1, 3);
-    const ink = last.ink / Math.sqrt(k);
-    S.draw(ctx, last.layers, { ...last.view, w, h }, k * (dpr < 1.5 ? 2 : Math.min(3, dpr * 1.25)) * pace.quality, [1.25 * ink, 0.65 * ink]);
-    shown = performance.now();
-    drawn += 1;
-    if (drawn < 4) return; // the first ones also send the model to the graphics card
-    spent(shown - start);
-  };
-  new ResizeObserver(() => {
-    css = wrap.clientWidth;
-    paint();
-  }).observe(wrap);
-  css = wrap.clientWidth;
+/* ── How A3 moves ───────────────────────────────────────────────────────
+   A bone is the move of its leader times something fixed. The moves of the
+   leaders stand in short tables, one row for each step of the robot. */
+const f32 = (s) => unpack(s, Float32Array);
+function rig(d) {
+  const k = f32(d.k);
+  const own = A3.bones.map((_, i) => Array.from(k.subarray(i * 12, i * 12 + 12)));
+  const tables = d.tables.map(f32);
+  const n = d.lead.length;
   return {
-    /** at: the model point shown at `to` (drawing units); ink: line weight; returns a projector */
-    frame(layers, { az, el, at, scale, to = [w / 2, h / 2], ink = 1 }) {
-      const cam = camera(az, el);
-      const c = look(cam, at);
-      const o = [c[0] - (to[0] - w / 2) / scale, c[1] - (to[1] - h / 2) / scale];
-      // the renderer wants the model point at the centre of the picture
-      const mid = cam[0].map((_, i) => cam[0][i] * o[0] + cam[1][i] * o[1] + cam[2][i] * c[2]);
-      last = { layers, ink, view: { cam, at: mid, scale } };
-      paint();
-      return (p) => {
-        const v = look(cam, p);
-        return [(v[0] - o[0]) * scale + w / 2, (v[1] - o[1]) * scale + h / 2];
-      };
+    own,
+    slot: d.slot,
+    /** moves of the leaders in table t, u from 0 to 1 */
+    at(t, u) {
+      const x = clamp(u) * (d.rows[t] - 1);
+      const i = Math.min(d.rows[t] - 2, Math.floor(x));
+      const f = tables[t];
+      return Array.from({ length: n }, (_, q) => Array.from({ length: 12 }, (_, j) => lerp(f[(i * n + q) * 12 + j], f[((i + 1) * n + q) * 12 + j], x - i)));
+    },
+    bones(moves, before) {
+      return own.map((o, i) => {
+        const m = mul(moves[d.slot[i]], o);
+        return before ? mul(before(i), m) : m;
+      });
     },
   };
 }
+const turnY = (d, c) => {
+  const [k, s] = [Math.cos(rad(d)), Math.sin(rad(d))];
+  return [k, 0, s, c[0] - k * c[0] - s * c[2], 0, 1, 0, 0, -s, 0, k, c[2] + s * c[0] - k * c[2]];
+};
+const mixView = (a, b, k) => ({
+  az: lerp(a.az, b.az, k),
+  el: lerp(a.el, b.el, k),
+  scale: lerp(a.scale, b.scale, k),
+  at: a.at.map((v, i) => lerp(v, b.at[i], k)),
+  to: a.to.map((v, i) => lerp(v, b.to[i], k)),
+});
 
 /* ── One motor, two outputs: a gear slides in to pick one ──────────────── */
 const drive = (id, left, right) => {
@@ -150,98 +83,87 @@ function setDrive(k, { l, r, turn, cl, cr }) {
 }
 
 /* ══ Hand robot ══════════════════════════════════════════════════════════ */
-const zy = ([u, v]) => [300 + 1.6 * (550 - u), 288 + 1.6 * (v - 371)];
-const HP = [556, 480];
-const HE = [344, 407];
-const HQ = [516, 433];
-const HF = [317, 472];
+const WIDE = 29; // how much both sides of the robot stand further out than in the drawings
+const zy = ([u, v]) => [316 + WIDE + 1.6 * (550 - u), 288 + 1.6 * (v - 371)]; // drawing 7
+const [HP, HE, HQ, HF] = [[556, 480], [454, 424], [525, 435], [424, 496]];
 const [TP, TE, TQ, TF] = [[650, 240], [619, 663], [710, 181], [574, 606]].map(zy);
+const [SHAFT, OUTPUT, IDLER] = [[462, 288], [616, 288], [560, 362]];
+const [WHEEL1, WHEEL2, WHEEL3] = [[444 + WIDE, 288], zy([514, 240]), zy([547, 285])]; // drive of the thumb
 const fingerBar = fourBar(HP, HE, HQ, HF);
 const thumbBar = fourBar(TP, TE, TQ, TF);
-const BLOCKS = [270, 222, 252, 340]; // where the finger blocks sit in the model
-const table = (s, rows, bones) => {
-  const f = unpack(s, Float32Array);
-  const n = bones * 12;
-  return (u) => {
-    const x = clamp(u) * (rows - 1);
-    const i = Math.min(rows - 2, Math.floor(x));
-    const k = x - i;
-    return Array.from({ length: n }, (_, j) => lerp(f[i * n + j], f[(i + 1) * n + j], k));
-  };
-};
+/* finger seats: where they stand on their bars, and how they are turned to the finger */
+const SEATS = [[362, 161.3, 1], [338, 41.2, 6], [372, -67.3, 8.2], [409, -170.3, 13.6]];
 let HAND;
 function handModel() {
   if (HAND) return HAND;
-  const m = MODELS.hand;
-  const g = groupsOf('handRobot');
-  const [fingers, thumb, pinch] = [table(m.F, 9, 12), table(m.T, 9, 3), table(m.P, 9, 3)];
+  const g = groupsOf('hand');
+  const P = POSES.hand;
+  const [fingers, thumb] = [rig(P.fingers), rig(P.thumb)];
+  const isThumb = A3.bones.map((n) => n.startsWith('RightHandThumb'));
   const slideAt = (u, i) => {
-    const x = clamp(u) * 8;
-    const n = Math.min(7, Math.floor(x));
-    return lerp(m.slide[n][i], m.slide[n + 1][i], x - n);
+    const x = clamp(u) * (P.slide.length - 1);
+    const n = Math.min(P.slide.length - 2, Math.floor(x));
+    return lerp(P.slide[n][i], P.slide[n + 1][i], x - n);
   };
   HAND = {
-    robot: kitMesh('handRobot'),
-    hand: mesh('hand', () => skin(m, { mat: 9, id: 900, bones: 17, smooth: true })),
-    /** uF, uT: how far the finger and thumb drives have moved; pin: thumb tip toward the index finger */
-    pose({ uF = 0, uT = 0, pin = 0, inF = 0, inT = 0, whole = null }) {
-      const dF = lerp(m.dF[0], m.dF[1], uF);
-      const dT = -lerp(m.dT[0], m.dT[1], uT);
-      const [f, h] = [fingerBar(dF), thumbBar(dT)];
-      const G = MODELS.handRobot.g.map(() => null);
-      G[g.l430] = turnXY(dF, HP);
-      G[g.l420] = turnXY(f.follow, HQ);
-      G[g.frame] = turnXY(f.r, HE, f.E);
-      BLOCKS.forEach((x, i) => {
-        const s = slideAt(uF, i) - x;
-        G[g[`blk${i}`]] = mul(G[g.frame], shift(s, s * 0.049, 0));
+    robot: robotMesh('hand'),
+    body: mesh('a3-hand', () => figure(A3, { mat: MAT.skin, fine: true, keep: A3.bones.filter((n) => /^Right(Hand|Fore|Arm)/.test(n)) })),
+    /** uF, uT: how far fingers and thumb have moved; inF, inT: gears slid in; idle: turn of the motor while nothing hangs on it */
+    pose({ uF = 0, uT = 0, inF = 0, inT = 0, whole = null, arm = null }) {
+      const [f, d] = [lerp(...P.f, uF), -lerp(...P.t, uT)];
+      const [h, u] = [fingerBar(f), thumbBar(d)];
+      const motor = inF > inT ? (f * 34) / 38 : -(d + P.t[0]) * 2; // degrees; one motor for both
+      const G = ROBOTS.hand.g.map(() => null);
+      G[g.shaft] = turnXY(motor, SHAFT);
+      G[g.p221] = turnXY(motor, OUTPUT);
+      G[g.idler] = turnXY(-motor * 1.6, IDLER);
+      G[g.wheelF] = turnXY((motor * 38) / 34, HP);
+      G[g.l430] = turnXY(f, HP);
+      G[g.l420] = turnXY(h.follow, HQ);
+      G[g.frame] = turnXY(h.r, HE, h.E);
+      SEATS.forEach(([x, z, yaw], i) => {
+        const s = slideAt(uF, i);
+        G[g[`blk${i}`]] = mul(mul(G[g.frame], shift(s, (s * 12) / 194, 0)), turnY(yaw, [x, 0, z]));
       });
-      G[g.barF] = shift(0, 0, lerp(34, 0, inF));
-      G[g.barT] = shift(0, 0, lerp(48, 0, inT));
-      G[g.l830] = turnZY(dT, TP);
-      G[g.l820] = turnZY(h.follow, TQ);
-      G[g.seat] = turnZY(h.r, TE, h.E);
-      const T = MODELS.handRobot.g.map(() => null);
+      G[g.barFn] = mul(turnXY(f, HP), shift(0, 0, lerp(40, 0, inF)));
+      G[g.barFf] = mul(turnXY(f, HP), shift(0, 0, lerp(-40, 0, inF)));
+      const w = d + P.t[0]; // the wheels of the thumb start where the thumb starts
+      G[g.barT] = mul(turnXY(inT > 0.5 ? motor : 0, SHAFT), shift(0, 0, lerp(-32, 0, inT)));
+      G[g.ring] = turnZY(w, WHEEL1);
+      G[g.pT2] = turnZY(w, WHEEL2);
+      G[g.p831] = turnZY(w, TP);
+      G[g.idl] = turnZY(-w * 1.7, WHEEL3);
+      G[g.l830] = turnZY(d, TP);
+      G[g.l820] = turnZY(u.follow, TQ);
+      G[g.seat] = turnZY(u.r, TE, u.E);
+      const T = ROBOTS.hand.g.map(() => null);
       const dye = (names, c, a) => names.forEach((n) => (T[g[n]] = [...c, a]));
-      dye(['l430', 'l420', 'frame', 'blk0', 'blk1', 'blk2', 'blk3'], PALE.blue, 0.85 * inF);
-      dye(['barF', 'wheelF'], DEEP.blue, 0.8 * inF);
-      dye(['l830', 'l820', 'seat'], PALE.red, 0.85 * inT);
-      dye(['barT', 'wheelT'], DEEP.red, 0.8 * inT);
-      const B = new Float32Array(54 * 4);
-      const a = thumb(uT);
-      const b = pinch(uT);
-      [UNIT, a.map((v, i) => lerp(v, b[i], pin)), fingers(uF), UNIT].reduce((at, r) => (B.set(r, at), at + r.length), 0);
-      if (whole) {
-        for (let i = 0; i < G.length; i++) G[i] = mul(whole, G[i] || UNIT);
-        for (let i = 0; i < 16; i++) B.set(mul(whole, Array.from(B.subarray(i * 12, i * 12 + 12))), i * 12);
-      }
-      return { G, T, B };
+      dye(['l430', 'l420', 'frame'], TINT.blue, 0.92 * inF);
+      dye(['l830', 'l820', 'seat'], TINT.red, 0.92 * inT);
+      const [mf, mt] = [fingers.at(0, uF), thumb.at(0, uT)];
+      const B = A3.bones.map((_, i) => (isThumb[i] ? mul(mt[thumb.slot[i]], thumb.own[i]) : mul(mf[fingers.slot[i]], fingers.own[i])));
+      if (!whole) return { G, T, B };
+      // the wrist turns: hand and hand robot go along, the forearm stays
+      return { G: G.map((m) => mul(whole, m || UNIT)), T, B: B.map((m, i) => (A3.bones[i].startsWith('RightHand') ? mul(whole, m) : arm[i])) };
     },
-    items(p, fadeX = 1290) {
+    items(p, end = 1180) {
       return [
         { mesh: HAND.robot, groups: p.G, tints: p.T },
-        { mesh: HAND.hand, bones: p.B, fade: [-1 / 150, 0, 0, fadeX / 150] },
+        { mesh: HAND.body, bones: p.B, fade: [-1 / 170, 0, 0, end / 170] },
       ];
     },
   };
   return HAND;
 }
-const mixView = (a, b, k) => ({
-  az: lerp(a.az, b.az, k),
-  el: lerp(a.el, b.el, k),
-  scale: lerp(a.scale, b.scale, k),
-  at: a.at.map((v, i) => lerp(v, b.at[i], k)),
-  to: a.to.map((v, i) => lerp(v, b.to[i], k)),
-});
 export function hand(svg) {
   const st = stage(svg);
   const M = handModel();
-  svg.innerHTML = `${drive('dh', 'Four fingers', 'Thumb')}${t(8, 552, '', { a: 'start', k: 'view', c: INK, w: 600 })}${t(552, 552, '', { a: 'end', k: 'mode', w: 700 })}`;
+  svg.innerHTML = `${drive('dh', 'Four fingers', 'Thumb')}${t(8, 552, '', { a: 'start', k: 'view', c: INK, w: 600, halo: true })}${t(552, 552, '', { a: 'end', k: 'mode', w: 700, halo: true })}`;
   const k = parts(svg);
-  const whole = { az: 36, el: 15, scale: 0.375, at: [470, 262, 290], to: [276, 332] };
-  const side = { az: 17, el: 8, scale: 0.385, at: [520, 300, 250], to: [276, 338] };
-  const front = { az: 72, el: 9, scale: 0.37, at: [440, 262, 220], to: [262, 338] };
-  const tips = { az: 13, el: 3, scale: 0.5, at: [520, 470, 250], to: [276, 332] };
+  const whole = { az: 42, el: 16, scale: 0.4, at: [500, 330, 230], to: [280, 347] };
+  const side = { az: 24, el: 10, scale: 0.405, at: [560, 330, 230], to: [276, 350] };
+  const front = { az: 64, el: 9, scale: 0.389, at: [500, 330, 260], to: [268, 361] };
+  const tips = { az: 20, el: 2, scale: 0.62, at: [560, 470, 230], to: [280, 300] };
   let p = 0;
   let still = true; // no motion wanted: the last picture is the pinch
   const twice = (a, b) => (1 - Math.cos(4 * Math.PI * lin(p, a, b))) / 2; // there and back, two times
@@ -251,13 +173,13 @@ export function hand(svg) {
     const inT = seg(p, 0.44, 0.5) * (1 - home);
     const [f, h, both] = [twice(0.1, 0.34), twice(0.48, 0.7), still && p === 1 ? 1 : twice(0.82, 1)];
     const uF = Math.max(f, both);
-    const uT = Math.max(h * 0.95, both * 0.6);
+    const uT = Math.max(h, both * 0.62);
     let v = mixView(whole, side, seg(p, 0.03, 0.13));
     v = mixView(v, front, seg(p, 0.38, 0.5));
     v = mixView(v, tips, seg(p, 0.76, 0.86));
     v = mixView(v, whole, home);
-    st.frame([{ items: M.items(M.pose({ uF, uT, pin: seg(p, 0.77, 0.86) * (1 - home), inF, inT })) }], v);
-    setDrive(k, { l: inF, r: inT, turn: 250 * Math.max(uF, uT / 0.95), cl: BLUE, cr: RED });
+    st.frame(M.items(M.pose({ uF, uT, inF, inT })), { ...v, reach: 540 }); // the lamp reaches the end of the arm
+    setDrive(k, { l: inF, r: inT, turn: 250 * Math.max(uF, uT), cl: BLUE, cr: RED });
   }
   return {
     scroll(v) {
@@ -278,42 +200,35 @@ export function hand(svg) {
 }
 
 /* ══ Shoulder robot ══════════════════════════════════════════════════════ */
-const SO = [803, 478];
-const SA = [793, 167];
-const SG = [858, 466];
-const SD = [313, 542];
-const CRANK = 85;
-const ROD = Math.hypot(488, 75);
+const [SO, SA, SG, SD] = [[803, 478], [793, 167], [858, 466], [560, 542]];
+const CRANK = 48;
+const ROD = Math.hypot(218, 38);
+const GRIP = -234; // the handle, seen from the pin of the rod
 const shoulderBar = fourBar(SO, SA, SG, SD);
 const put = (m, [x, y]) => [m[0] * x + m[1] * y + m[3], m[4] * x + m[5] * y + m[7]];
 function shoulderPose(d, c) {
   const link = shoulderBar(d);
   const M = turnXY(link.r, SA, link.E);
   const crank = [SO[0] + CRANK * Math.sin(rad(c)), SO[1] - CRANK * Math.cos(rad(c))];
-  const pin = rot([crank[0] - link.E[0] + SA[0], crank[1] - link.E[1] + SA[1]], SA, -link.r);
+  const r = rad(-link.r);
+  const [u, v] = [crank[0] - link.E[0], crank[1] - link.E[1]];
+  const pin = [SA[0] + u * Math.cos(r) - v * Math.sin(r), SA[1] + u * Math.sin(r) + v * Math.cos(r)]; // the crank pin, seen from the frame
   const x = pin[0] - Math.sqrt(ROD * ROD - (468 - pin[1]) ** 2);
-  return { link, M, crank, x, pin: put(M, [x, 468]), grip: put(M, [x - 243, 468]) };
+  return { link, M, crank, x, pin: put(M, [x, 468]), grip: put(M, [x + GRIP, 468]) };
 }
-const S0 = shoulderPose(0, 0);
-/** Undo a rigid move */
-const back = (m) => {
-  const r = [m[0], m[4], m[8], 0, m[1], m[5], m[9], 0, m[2], m[6], m[10], 0];
-  [0, 1, 2].forEach((i) => (r[i * 4 + 3] = -(r[i * 4] * m[3] + r[i * 4 + 1] * m[7] + r[i * 4 + 2] * m[11])));
-  return r;
-};
-const HELD = back(mul(S0.M, shift(S0.x, 0, 0)));
+const FLOOR_Y = 1572;
 export function shoulder(svg) {
   const st = stage(svg);
-  const g = groupsOf('shoulderRobot');
-  const robot = kitMesh('shoulderRobot');
-  const person = mesh('p-mann', () => skin(MODELS.person.mann, { mat: 8, id: 900, bones: 8, smooth: true }));
-  const armAt = table(MODELS.arm.table, 9, 7);
-  const [a0, a1] = MODELS.arm.ang;
-  const REST = Array.from(unpack(MODELS.arm.rest, Float32Array)); // arm and hand, holding the grip
-  const [MID, AMP] = [-7, 53]; // degrees up and down
+  const g = groupsOf('shoulder');
+  const robot = robotMesh('shoulder');
+  const person = mesh('a3', () => figure(A3, { mat: MAT.skin }));
+  const P = POSES.shoulder;
+  const arm = rig(P);
+  const [d0, d1] = P.d;
+  const [MID, AMP] = [-7, 50]; // degrees up and down
   svg.innerHTML = `${drive('ds', 'Linkage', 'Crank')}
-    ${tail('a', BLUE)}${tail('b', GREEN)}${tail('c', GREEN, 14, 4.5)}
-    <circle data-k="pin" r="5.500" fill="${GREEN}" stroke="#fff" stroke-width="2"/><circle data-k="mark" r="9" stroke="#fff" stroke-width="2.500"/>
+    ${tail('a', BLUE)}${tail('b', GREEN)}
+    <circle data-k="mark" r="8" stroke="#fff" stroke-width="2.500"/>
     <g data-k="tags">${[['t0', 'Grip'], ['t1', 'Forearm cuff'], ['t2', 'Upper-arm cuff'], ['t3', 'Motor']]
       .map(([n, s]) => `<path data-k="${n}l" stroke="#8a93a3" stroke-width="1.500"/><circle data-k="${n}c" r="3" fill="#5b6470"/>${t(0, 0, s, { k: n, c: INK, halo: true })}`)
       .join('')}</g>
@@ -333,86 +248,51 @@ export function shoulder(svg) {
     const d = swing(phase);
     const c = p > 0.56 ? spin : d;
     const s = shoulderPose(d, c);
-    const G = MODELS.shoulderRobot.g.map(() => null);
+    const G = ROBOTS.shoulder.g.map(() => null);
+    const motor = p > 0.56 ? turned : d;
+    G[g.ipulley] = turnXY(motor, SO);
+    G[g.mpulley] = turnXY(motor * 1.5, [803, 602]);
+    G[g.shaft] = turnXY(c, SO);
+    G[g.clutch] = mul(turnXY(c, SO), shift(0, 0, lerp(0, 14.5, second)));
     G[g.l200] = turnXY(d, SO);
     G[g.l400] = turnXY(s.link.follow, SG);
     G[g.l300] = s.M;
     G[g.cuffU] = second > 0.5 ? shift(0, 0, 1e6) : s.M; // only used for up and down
     G[g.crank] = turnXY(c, SO);
-    G[g.shaft] = G[g.crank];
-    G[g.clutch] = mul(G[g.crank], shift(0, 0, lerp(-2, 6, second)));
     G[g.slider] = mul(s.M, shift(s.x, 0, 0));
     G[g.rod] = turnXY(ang(s.pin, s.crank), [0, 0], s.pin);
-    const T = MODELS.shoulderRobot.g.map(() => null);
+    const T = ROBOTS.shoulder.g.map(() => null);
     const lift = Math.min(1, seg(p, 0.05, 0.11)) * (1 - seg(p, 0.5, 0.56));
-    ['l200', 'l300', 'l400'].forEach((n) => (T[g[n]] = [...PALE.blue, 0.85 * lift]));
-    ['crank', 'rod'].forEach((n) => (T[g[n]] = [...DEEP.green, 0.9 * second]));
-    T[g.slider] = [...PALE.green, 0.5 * second];
-    T[g.clutch] = [...(second > 0.5 ? DEEP.green : DEEP.blue), 0.9 * Math.max(lift, second)];
-    // grip and cuffs carry the arm, so hand and handle never move against each other;
-    // the shoulder girdle takes up what is left
-    const D = mul(mul(s.M, shift(s.x, 0, 0)), HELD);
-    const joint = put(D, SO);
-    const slip = [joint[0] - SO[0], joint[1] - SO[1]];
-    const rows = armAt((wrap180(ang(SO, s.grip) - 180) - a0) / (a1 - a0));
-    const B = new Float32Array(54 * 4);
-    B.set(UNIT); // the trunk stays still
-    for (let i = 0; i < 7; i++) {
-      let m;
-      if (i < 2) {
-        m = rows.slice(i * 12, i * 12 + 12);
-        const w = i ? 0.75 : 0.45;
-        m[3] += slip[0] * w;
-        m[7] += slip[1] * w;
-      } else m = mul(D, REST.slice((i - 2) * 12, (i - 1) * 12));
-      B.set(m, (i + 1) * 12);
-    }
-    const fade = [0, -1 / 150, 0, 1090 / 150];
-    const machine = { mesh: robot, groups: G, tints: T, fade: [0, -1 / 200, 0, 1330 / 200] };
-    const all = [machine, { mesh: person, bones: B, fade }];
-    const ghost = lerp(1, 0.52, second);
-    const at = st.frame(ghost < 1 ? [{ items: [machine] }, { items: all, mix: ghost }] : [{ items: all }], {
-      az: lerp(47, 34, second),
-      el: lerp(14, 9, second),
-      scale: 0.37,
-      at: [640, 470, 240],
-      to: [290, lerp(336, 350, second)],
-    });
+    ['l200', 'l300', 'l400'].forEach((n) => (T[g[n]] = [...TINT.blue, 0.92 * lift]));
+    ['crank', 'rod', 'slider'].forEach((n) => (T[g[n]] = [...TINT.green, 0.92 * second]));
+    const B = arm.bones(p > 0.56 ? arm.at(1, spin / 360) : arm.at(0, (d - d0) / (d1 - d0)));
+    const at = st.frame([{ mesh: robot, groups: G, tints: T, end: [562, 34] }, { mesh: person, bones: B, end: [548, 52] }], { ...mixView(VIEW, VIEW2, second), key: [-0.28, -0.64, 0.716] });
 
-    // the end of the grip leaves a fading trail
-    const end = (q) => { const e = at([...q, 262]); return [e[0], e[1] + 36 * second]; }; // forward and back: just below the hand
+    // the end of the handle leaves a fading trail
+    const end = (g) => at([...g, 336]);
     const lit = Math.max(lift * run, second);
     const steps = Array.from({ length: 17 }, (_, i) => i);
-    const spinAt = (i, by) => Math.max(0, turned - i * by);
     drawTail(k, 'a', steps.map((i) => { const u = swing(phase - i * 0.05); return end(shoulderPose(u, u).grip); }), second > 0 ? 0 : lift);
-    drawTail(k, 'b', steps.map((i) => end(shoulderPose(0, spinAt(i, 7)).grip)), second);
-    drawTail(k, 'c', steps.slice(0, 15).map((i) => at([SO[0] + CRANK * Math.sin(rad(spinAt(i, 9))), SO[1] - CRANK * Math.cos(rad(spinAt(i, 9))), 128])), second);
+    drawTail(k, 'b', steps.map((i) => end(shoulderPose(0, Math.max(0, turned - i * 7)).grip)), second);
     const m = end(s.grip);
     set(k.mark, { cx: f1(m[0]), cy: f1(m[1]), fill: second > 0.5 ? GREEN : BLUE });
     show(k.mark, lit);
-    const q = at([...s.crank, 128]);
-    set(k.pin, { cx: f1(q[0]), cy: f1(q[1]) });
-    show(k.pin, second);
 
     // names of the parts, before anything moves
     const tags = Math.max(1 - run, home);
     show(k.tags, tags);
-    if (tags > 0) {
-      const cuff = put(s.M, [620, 540]);
-      const fore = put(s.M, [s.x - 65, 508]);
+    if (tags > 0)
       [
-        ['t0', [...s.grip, 262], [44, 452], 'middle'],
-        ['t1', [...fore, 174], [128, 500], 'middle'],
-        ['t2', [...cuff, 191], [236, 540], 'middle'],
-        ['t3', [SO[0], SO[1], -300], [46, 238], 'middle'],
+        ['t0', [...s.grip, 330], [470, 462], 'start'],
+        ['t1', [...put(s.M, [528, 372]), 236], [142, 174], 'end'],
+        ['t2', [...put(s.M, [664, 402]), 258], [142, 204], 'end'],
+        ['t3', [803, 640, -300], [116, 494], 'middle'],
       ].forEach(([n, a, b, side]) => {
         const e = at(a);
-        const below = b[1] > e[1];
-        k[`${n}l`].setAttribute('d', poly([e, [b[0], b[1] + (below ? -18 : 8)]]));
+        k[`${n}l`].setAttribute('d', poly([e, side === 'middle' ? [b[0], b[1] - 18] : [b[0] + (side === 'end' ? 7 : -7), b[1] - 6]]));
         set(k[`${n}c`], { cx: f1(e[0]), cy: f1(e[1]) });
         set(k[n], { x: b[0], y: b[1], 'text-anchor': side });
       });
-    }
     setDrive(k, { l: seg(p, 0.04, 0.1) * (1 - seg(p, 0.48, 0.54)), r: seg(p, 0.54, 0.6) * (1 - home), turn: p > 0.56 ? spin : d * 2, cl: BLUE, cr: GREEN });
     set(k.m0, { fill: lift > 0.5 ? BLUE : MUTED, 'font-weight': lift > 0.5 ? 700 : 500 });
     set(k.m1, { fill: second > 0.5 ? GREEN : MUTED, 'font-weight': second > 0.5 ? 700 : 500 });
@@ -429,6 +309,8 @@ export function shoulder(svg) {
     },
   };
 }
+const VIEW = { az: 126, el: 17, scale: 0.345, at: [640, 480, 180], to: [286, 392] };
+const VIEW2 = { az: 134, el: 35, scale: 0.365, at: [660, 470, 160], to: [272, 418] };
 
 /* ══ Wrist robot and movement speed ══════════════════════════════════════
    The wrist moves at the real 0.25, 0.5 and 0.75 Hz. Bars: oxy-hemoglobin in
@@ -452,13 +334,14 @@ const dial = `${arc(180, 121, '#c3cddb', 12)}${arc(117, 63, BLUE, 12)}${arc(59, 
 const DOWN = 50;
 const UP = 38;
 const wristAt = (hz, s) => (DOWN - UP) / 2 + ((DOWN + UP) / 2) * Math.sin(2 * Math.PI * hz * s);
-const GEARS = [[872, 474, 48], [960, 476, 46], [1070, 474, 70], [1076, 338, 72], [1170, 334, 28]];
+const GEARS = [[792, 478, 48], [884.5, 480, 46], [991, 478, 62], [1025, 323.7, 98], [1053, 205, 26]];
 export function speed(svg) {
   const st = stage(svg);
   const M = handModel();
-  const g = groupsOf('wristRobot');
-  const hg = groupsOf('handRobot');
-  const rig = kitMesh('wristRobot');
+  const g = groupsOf('wrist');
+  const rest = robotMesh('wrist');
+  const W0 = rig(POSES.wrist);
+  const still = W0.bones(Array(POSES.wrist.lead.length).fill(UNIT)); // forearm level, in the channel of the robot
   const ZERO = 636; // foot of the bars
   const KB = 22000;
   const cols = [96, 280, 464];
@@ -491,9 +374,8 @@ export function speed(svg) {
     const a = mix((n) => wristAt(SPEEDS[n][0], time));
     const now = show3[home > 0.5 ? 0 : Math.round(x)];
     const W = turnXY(-a, GEARS[0]);
-    const pose3 = M.pose({ uF: 0.12, uT: 0, whole: W });
-    pose3.G[hg.aft] = shift(0, 0, 1e6); // the hand robot's own forearm rest is not used here
-    const G = MODELS.wristRobot.g.map(() => null);
+    const both = M.pose({ uF: 0.06, uT: 0.1, inF: 0, inT: 0, whole: W, arm: still });
+    const G = ROBOTS.wrist.g.map(() => null);
     G[g.joint] = W;
     G[g.g0] = W;
     let r = -a;
@@ -501,7 +383,7 @@ export function speed(svg) {
       r *= -GEARS[n - 1][2] / GEARS[n][2];
       G[g[`g${n}`]] = turnXY(r, GEARS[n]);
     }
-    st.frame([{ items: [...M.items(pose3, 1400), { mesh: rig, groups: G, id: 300 }] }], { az: 9, el: 7, scale: 0.214, at: [872, 474, 0], to: [334, 192], ink: 0.85 });
+    st.frame([...M.items(both, 1330), { mesh: rest, groups: G }], { az: 24, el: 13, scale: 0.262, at: [792, 478, 60], to: [312, 186], near: 90 });
     k.pace.textContent = PACE[now];
     k.pace.setAttribute('y', 35 * VERDICT[now][0].length + 32);
     // the words change places quietly; only the wrist and the pens keep the pace

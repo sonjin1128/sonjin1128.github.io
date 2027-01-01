@@ -2,23 +2,23 @@
  * Moving figures. Each scene: body() returns SVG markup; init(svg) returns
  * { scroll(p), live(time, dt) }. scroll(p): scroll progress 0..1.
  * - Numbers come from the cited paper.
- * - The person is one round, glossy blue toy everywhere: a ball for a head, no face.
- *   Brain and arm muscles inside it come from a real anatomical model.
+ * - The person is A3 everywhere, in its own shape and colour. Where one looks inside
+ *   it, its skin is see-through; the brain comes from a real anatomical model.
  * - The robots are solid models: figures3d.js, loaded when they come near.
  * - Colour separates movements. Red, blue and green are the colours the VR
  *   game itself uses for its three gestures.
  */
-import { ART } from '../data/art.js?v=20261230b';
-import { BODY } from '../data/bodies.js?v=20261230b';
-import { tap, depth } from './figures-tap.js?v=20261230b';
-import { teams } from './figures-teams.js?v=20261230b';
-import { air } from './figures-air.js?v=20261230b';
-import { loopWide, loopPhone } from './figures-loop.js?v=20261230b';
-import { story } from './figures-story.js?v=20261230b';
+import { ART } from '../data/art.js?v=20261231c';
+import { BODY } from '../data/bodies.js?v=20261231c';
+import { tap, depth } from './figures-tap.js?v=20261231c';
+import { teams } from './figures-teams.js?v=20261231c';
+import { air } from './figures-air.js?v=20261231c';
+import { loopWide, loopPhone } from './figures-loop.js?v=20261231c';
+import { story } from './figures-story.js?v=20261231c';
 import {
   INK, SEC, GRID, BLUE, RED, VIVID, clamp, seg, lin, lerp, rad, f1, set, show, parts, t, TYPE, wrap180,
   mixer, brain, scale, fade, along, draw, player, pic, pictures,
-} from './draw.js?v=20261230b';
+} from './draw.js?v=20261231c';
 
 /* ══ Measure 3. Force direction — Bae 2026 (JNER), Fig. 4 ════════════════ */
 const ERR = [8.8, 7.6, 17.8, 24.5, 46.6, 21.8, 24.3, 11.8];
@@ -181,12 +181,13 @@ const gestures = {
       return `<path d="M${a - 7} ${b}L${c - 40} ${d + 46}H${c + 40}L${a + 7} ${b}Z" fill="url(#lg)"/><path d="M${a - 7} ${b}L${c - 40} ${d + 46}M${a + 7} ${b}L${c + 40} ${d + 46}" stroke="${YELLOW}" stroke-opacity="0.4" stroke-width="1.300" fill="none"/>`;
     };
     const [ex, ey] = P_.pts.eye;
-    const K = 0.76; // the player's size
+    const [KX, KY, K] = [-24, 14, 0.95]; // where the player sits, and how large
+    const eye = [KX + ex * K, KY + ey * K];
     const arcs = (n, k) => { const [x, y] = P_.pts[n]; return `<g data-k="${k}" fill="none" stroke="${RED}" stroke-width="3" stroke-linecap="round" transform="translate(${f1(x + 2)} ${f1(y - 20)})"><path d="M-10 -4q10 -8 20 0M-17 -12q17 -13 34 0M-24 -20q24 -18 48 0"/></g>`; };
     return `<defs><clipPath id="vw"><rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="20"/></clipPath><linearGradient id="lg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${YELLOW}" stop-opacity="0.02"/><stop offset="1" stop-color="${YELLOW}" stop-opacity="0.3"/></linearGradient></defs>
-      <path d="M${f1(ex * K + 38)} ${f1(ey * K + 22)}L${rx + 4} 16V280L${f1(ex * K + 38)} ${f1(ey * K + 40)}Z" fill="${BLUE}" fill-opacity="0.08"/>
-      <g transform="translate(-10 22) scale(${K})">${pic('play', 0, 0, P_.W, P_.H)}<g data-k="mvL">${mine('L')}</g><g data-k="mvR">${mine('R')}</g>${arcs('.R', 'buzz1')}${arcs('.L', 'buzz0')}
-        <g data-k="ear" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" transform="translate(${f1(ex - 48)} ${f1(ey + 8)})"><path d="M-14 -9q-7 9 0 18M-23 -16q-12 16 0 32"/></g></g>
+      <path d="M${f1(eye[0])} ${f1(eye[1] - 12)}L${rx + 4} 16V280L${f1(eye[0])} ${f1(eye[1] + 14)}Z" fill="${BLUE}" fill-opacity="0.08"/>
+      <g transform="translate(${KX} ${KY}) scale(${K})">${pic('play', 0, 0, P_.W, P_.H)}<g data-k="mvL">${mine('L')}</g><g data-k="mvR">${mine('R')}</g>${arcs('.R', 'buzz1')}${arcs('.L', 'buzz0')}
+        <g data-k="ear" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" transform="translate(${P_.pts.ear.join(' ')})"><path d="M-14 -9q-7 9 0 18M-23 -16q-12 16 0 32"/></g></g>
       <g clip-path="url(#vw)"><g data-k="room"><rect x="${rx - 12}" y="${ry - 12}" width="${rw + 24}" height="${rh + 24}" fill="#141b2a"/><path d="M${X(-0.2)} 22H${X(0.2)}V96H${X(-0.2)}Z" fill="#1c2538"/><path d="M${rx} 6L${X(-0.2)} 22M${rx + rw} 6L${X(0.2)} 22M${rx} 218L${X(-0.2)} 96M${rx + rw} 218L${X(0.2)} 96M${X(-0.2)} 22H${X(0.2)}V96H${X(-0.2)}Z" fill="none" stroke="#33405a" stroke-width="1.500"/>
         ${lane(0)}${lane(1)}<path data-k="bars" fill="none" stroke="${YELLOW}" stroke-width="2.200" stroke-linecap="round"/>
         ${RINGS.map(([x, y], i) => `<g transform="translate(${x} ${y})"><circle data-k="glow${i}" r="58" fill="#fff" opacity="0"/><circle data-k="ring${i}" r="52" fill="none" stroke="#fff3b8" stroke-width="3" stroke-dasharray="9 7"/><circle data-k="wave${i}" r="52" fill="none" stroke-width="4" opacity="0"/><g data-k="p${i}"><g transform="scale(${i ? 0.62 : -0.62} 0.62)">${sprite(`ph${i}`)}</g></g></g>`).join('')}
@@ -418,7 +419,7 @@ const PACK = [
   ['Virtual', 'reality', `<path d="M-13 -6Q-13 -9 -10 -9H10Q13 -9 13 -6V6Q13 9 10 9H5L2 4.500H-2L-5 9H-10Q-13 9 -13 6Z" fill="none"/><path d="M-7 -2H7" fill="none"/>`],
   ['Stroke', 'rehabilitation', `<circle cy="-9" r="4" fill="none"/><path d="M-11 -11L-5 -2.500H5L11 -11M-5 -2.500V4M5 -2.500V4M-5 13L-3.500 4H3.500L5 13" fill="none"/>`],
 ];
-/* The traveller is the blue toy, feet at 0,0, facing right: walks on land, flies a small plane over
+/* The traveller is A3, feet at 0,0, facing right: walks on land, flies a small plane over
    the sea, and wears the cap after the Ph.D. A sheet of pictures: standing, then eight moments of a
    step; the second row with the cap. */
 const [WW, WH] = [60, 78]; // one picture
@@ -545,7 +546,7 @@ const solid = (name) => ({
     let api = null;
     let p = 0;
     const load = () =>
-      import('./figures3d.js?v=20261230b')
+      import('./figures3d.js?v=20261231c')
         .then((m) => {
           api = m[name](svg);
           api.scroll(p);

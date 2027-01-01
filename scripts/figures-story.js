@@ -1,10 +1,10 @@
 /**
  * The story of a cup, right after the opening: it takes a second to pick one
  * up; behind that second runs a long chain; one broken link is enough to stop
- * it. The words are here, the dominoes and the toy are in story3d.js, which is
+ * it. The words are here, the dominoes and A3 are in story3d.js, which is
  * loaded when the reader comes near.
  */
-import { whenNear } from './draw.js?v=20261230b';
+import { whenNear } from './draw.js?v=20261231c';
 
 /** Seconds of each step: the cup, the chain, four broken links, and mended again */
 export const LONG = [2.6, 9.4, 2.7, 2.9, 4.6, 3.8, 5.4];
@@ -50,7 +50,7 @@ export const story = {
       if (n >= 2 && n < 5 && !quick && !calm) auto = setTimeout(() => seen() && go(n + 1), (LONG[n] + 1.1) * 1000);
     }
     whenNear(svg, () =>
-      import('./story3d.js?v=20261230b')
+      import('./story3d.js?v=20261231c')
         .then((m) => {
           api = m.story(svg);
           api.on(words);
@@ -68,7 +68,7 @@ export const story = {
     );
     // pressing the scene plays the step once more
     hold.addEventListener('click', (e) => e.target.closest('.fig-stage') && step >= 0 && !calm && go(step));
-    /** The toy looks toward the pointer */
+    /** A3 looks toward the pointer */
     function watch() {
       let goal = [0, 0];
       const face = [0, 0];

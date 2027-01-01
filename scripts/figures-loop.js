@@ -1,12 +1,12 @@
 /**
- * The movement loop: the round toy, here in clear glass, lifts a cup, feels it,
- * and holds it when a weight drops in. The toy and what is inside it are
- * pictures (assets/figures/people); the signals are drawn live on top.
+ * The movement loop: A3 lifts a cup, feels it, and holds it when a weight drops
+ * in. A3 and what is inside it are pictures (assets/figures/people); the signals
+ * are drawn live on top.
  * Scrolling goes through four stops: command, feedback and reflex each play
  * once, in slow motion; then the picture becomes a map of the studies.
  */
-import { BODY } from '../data/bodies.js?v=20261230b';
-import { clamp, seg, lin, lerp, f1, esc, set, show, parts, player, backdrop, pictures, whenNear, lamp } from './draw.js?v=20261230b';
+import { BODY } from '../data/bodies.js?v=20261231c';
+import { clamp, seg, lin, lerp, f1, esc, set, show, parts, player, backdrop, pictures, whenNear, lamp } from './draw.js?v=20261231c';
 
 const L = BODY.loop;
 const LAST = L.frames.length - 1; // the cup is up
@@ -62,16 +62,16 @@ function scene(kind) {
     `<g data-k="n-${n.at}" class="bl-tag"><path d="M${l[0]} ${l[1]}L${l[2]} ${l[3]}" class="bl-lead"/><circle cx="${l[0]}" cy="${l[1]}" r="3.500" class="bl-pin"/><text x="${x}" y="${y}" text-anchor="${a}" class="bl-name">${esc(n.name)}</text></g>`;
   const AT = wide
     ? {
-        brain: { x: 704, y: 74, l: [606, 104, 692, 70] },
-        cord: { x: 704, y: 226, l: [570, 238, 692, 221] },
-        nerve: { x: 392, y: 196, a: 'middle', l: [507, 283, 420, 206] },
-        muscle: { x: 420, y: 574, a: 'middle', l: [446, 368, 424, 546] },
+        brain: { x: 718, y: 78, l: [640, 116, 706, 74] },
+        cord: { x: 718, y: 228, l: [566, 272, 706, 223] },
+        nerve: { x: 380, y: 226, a: 'middle', l: [489, 356, 406, 236] },
+        muscle: { x: 380, y: 288, a: 'middle', l: [430, 386, 393, 298] },
       }
     : {
-        brain: { x: 690, y: 74, l: [606, 104, 680, 68] },
-        cord: { x: 786, y: 246, a: 'end', l: [570, 240, 640, 240] },
-        nerve: { x: 372, y: 186, a: 'middle', l: [507, 283, 406, 200] },
-        muscle: { x: 384, y: 574, a: 'middle', l: [446, 368, 398, 540] },
+        brain: { x: 838, y: 82, a: 'end', l: [640, 116, 726, 76] },
+        cord: { x: 838, y: 290, a: 'end', l: [566, 276, 644, 279] },
+        nerve: { x: 362, y: 214, a: 'middle', l: [489, 356, 400, 228] },
+        muscle: { x: 362, y: 286, a: 'middle', l: [430, 386, 386, 300] },
       };
   const spot = ([at, x, y]) => `<g data-k="s-${at}" data-spot="${at}" class="bl-spot" transform="translate(${x} ${y})"><circle r="${wide ? 26 : 34}" fill="transparent"/><circle r="${wide ? 15 : 21}" class="bl-ring"/><circle r="${wide ? 7 : 10}" class="bl-dot"/></g>`;
   return {
@@ -185,8 +185,11 @@ function scene(kind) {
 
       const cordAt = L.mot[L.mot.length - 1];
       const on = (...names) => ['brain', 'cord', 'nerve', 'muscle', 'move', 'sense'].forEach((n) => k[`n-${n}`]?.classList.toggle('is-on', names.includes(n)));
+      let said = null;
       const say = (text, x, y) => {
-        k.say.textContent = text;
+        if (text === said) return;
+        said = text; // two lines on a phone
+        k.say.innerHTML = (wide ? [text.replace('|', ' ')] : text.split('|')).map((l, i) => `<tspan x="${x || 0}" dy="${i ? 36 : 0}">${l}</tspan>`).join('');
         if (text) set(k.say, { x, y });
       };
       /** One moment, s seconds in */
@@ -232,8 +235,8 @@ function scene(kind) {
             spots: [[...cordAt, 58, LIT.reflex, flash], [...cordAt, 20, HOT, flash], [...cordAt, 34, LIT.reflex, 0.45 * lin(s, 1.2, 1.4)]],
           };
           on(...['muscle', 'cord'].filter((_, i) => s > [HIT, 1][i]), ...(s > 1.55 ? ['nerve', 'move'] : []), ...(s > 2.9 ? ['brain'] : []));
-          const words = s < 0.95 ? ['A weight drops in', 0] : s < 2.75 ? ['The spinal cord pulls it back up', 1] : ['Only now does the brain hear', 2];
-          const spots = wide ? [[88, 226], [26, 226], [26, 226]] : [[34, 48], [34, 48], [34, 48]];
+          const words = s < 0.95 ? ['A weight drops in', 0] : s < 2.75 ? ['The spinal cord|pulls it back up', 1] : ['Only now does|the brain hear', 2];
+          const spots = wide ? [[88, 226], [26, 188], [26, 188]] : [[106, 62], [106, 62], [106, 62]];
           say(words[0], ...spots[words[1]]);
         },
       ];
@@ -251,7 +254,7 @@ function scene(kind) {
         },
         muscles: (u) => {
           const [a, b, c] = [0, 2.1, 4.2].map((h) => 0.5 + 0.5 * Math.sin(u * 5 + h));
-          return { glow: { muscle: 0.35 + 0.6 * a, hue: AMBER }, on: [], spots: [[500, 296, 44, AMBER, 0.25 + 0.6 * b], [486, 366, 40, AMBER, 0.2 + 0.55 * c], [386, 374, 34, AMBER, 0.2 + 0.5 * b]] };
+          return { glow: { muscle: 0.35 + 0.6 * a, hue: AMBER }, on: [], spots: [[...P.shoulder, 44, AMBER, 0.25 + 0.6 * b], [...P.reflex, 38, AMBER, 0.2 + 0.55 * c], [...P.wrist, 34, AMBER, 0.2 + 0.5 * b]] };
         },
         movement: (u) => {
           now = LAST - 8 * (1 - Math.cos((u / TURN) * 2 * Math.PI)) * 0.5;
@@ -265,7 +268,7 @@ function scene(kind) {
         cord: (u) => ({
           on: [],
           glow: {},
-          spots: Array.from({ length: 9 }, (_, i) => [562, 238 + i * 33, 34, AMBER, 0.2 + 0.7 * (0.5 + 0.5 * Math.sin(u * 5.2 - i * 0.8)) ** 2]),
+          spots: L.line.map((at, i) => [...at, 34, AMBER, 0.2 + 0.7 * (0.5 + 0.5 * Math.sin(u * 5.2 - i * 0.8)) ** 2]),
         }),
         brain: (u) => ({ on: [], glow: { motor: 0.35 + 0.6 * (0.5 + 0.5 * Math.sin(u * 5)), sensor: 0.35 + 0.6 * (0.5 + 0.5 * Math.sin(u * 5 - 1)) } }),
       };
@@ -349,6 +352,7 @@ function scene(kind) {
         const [rx, ry] = FR[LAST].rim;
         show(k.ball, step === 2 && fall < 1 ? 1 : 0);
         set(k.ball, { cx: f1(rx), cy: f1(lerp(ry - 142, ry + 4, fall ** 2)) });
+        ['n-nerve', 'n-muscle'].forEach((n) => show(k[n], step === 2 ? seg(s, 0.5, 0.75) : 1)); // it falls past these two names
         again();
       }
       const clip = player(render);

@@ -5,9 +5,9 @@
  * later. Strength and reflex changes are the poster's numbers. The way from the
  * neck to the spinal cord after Vose 2022 (Exp Neurol 347:113891).
  */
-import { BODY } from '../data/bodies.js?v=20261230b';
-import { skinView } from './skin.js?v=20261230b';
-import { BLUE, RED, GREEN, INK, SEC, seg, lin, lerp, rad, f1, set, show, parts, player, pic, poly, along, draw, mixer, t } from './draw.js?v=20261230b';
+import { BODY } from '../data/bodies.js?v=20261231c';
+import { skinView } from './skin.js?v=20261231c';
+import { BLUE, RED, GREEN, INK, SEC, seg, lin, lerp, rad, f1, set, show, parts, player, pic, poly, along, draw, mixer, t } from './draw.js?v=20261231c';
 
 const A = BODY.breath;
 const [DX, DY] = [-10, 4]; // where the person stands
@@ -213,7 +213,7 @@ export const air = {
         show(k.l1, seg(s, 4, 4.2));
         const e = seg(s, 4.5, 4.9);
         [k.gap, k.sooner, k.also, k.t1].forEach((q) => show(q, e));
-        [k.when, k.skinT].forEach((q) => show(q, 1 - e));
+        [k.when, k.skinT].forEach((q) => show(q, 1 - seg(s, 4.2, 4.5)));
       },
       // seven people leave the middle
       (s) => {

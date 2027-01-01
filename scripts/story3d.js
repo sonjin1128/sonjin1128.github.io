@@ -1,18 +1,20 @@
 /**
- * The story of a cup, in 3D: a round toy, a cup, and a chain of dominoes that
- * stands for everything between the wish and the movement.
+ * The story of a cup, in 3D: A3, a cup, and a chain of dominoes that stands for
+ * everything between the wish and the movement.
  * Every moment is worked out from the step and the time since it began, so a
  * step can be shown at any point, finished or not.
+ * Axes here: x to the viewer's right, y up, z toward the viewer.
  */
-import { TOY } from '../data/toy.js?v=20261230b';
-import { clamp, seg, lin, lerp, smooth, player } from './draw.js?v=20261230b';
-import { LONG, RUN as T1, WAVE } from './figures-story.js?v=20261230b';
-import { room, block, lathe, string, plate, add, sub, dot, cross, unit, pose, STILL, swing, turn, times } from './toy3d.js?v=20261230b';
+import { A3 } from '../data/a3.js?v=20261231c';
+import { clamp, seg, lin, lerp, smooth, player } from './draw.js?v=20261231c';
+import { LONG, RUN as T1, WAVE } from './figures-story.js?v=20261231c';
+import { figure } from './clay3d.js?v=20261231c';
+import { MAT, mesh, stage, beat, linear } from './stage3d.js?v=20261231c';
+import { person, joint, add, sub, on, times, turn } from './rig.js?v=20261231c';
+import { block, lathe, plate, join } from './shapes.js?v=20261231c';
 
-const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
-const DEG = Math.PI / 180;
-const UP = [0, 1, 0];
-const TY = TOY.table; // the top of the table
+const hex = linear;
+const TY = 0.42; // the top of the table
 
 /* ── The chain: 36 dominoes from the wish to the cup, 8 back ────────────── */
 const OUT = 36;
@@ -24,7 +26,7 @@ const LINKS = [
   [0, '#cbb9f8'], [4, '#b29bf3'], [9, '#977bea'], [14, '#f6c945'], [22, '#f2a437'], [30, '#dd4f45'], [OUT, '#45c290'], [OUT + 4, '#2f74dc'],
 ];
 const HUE = Array.from({ length: N }, (_, i) => hex(LINKS.filter(([from]) => from <= i).pop()[1]));
-const [BLUE, RED, PALE] = [hex('#2f74dc'), hex('#ff2d1f'), hex('#d9d3cb')];
+const [BLUE, RED, PALE] = ['#2f74dc', '#e8301f', '#d9d3cb'].map(hex);
 /** Tiles at even distances along a curve through points on the table */
 function track(ctrl, n) {
   const p = [];
@@ -51,8 +53,8 @@ function track(ctrl, n) {
     }),
   };
 }
-const outward = track([[1.45, 1.28], [2.18, 1.62], [2.5, 2.5], [2.12, 3.5], [1.05, 4.08], [-0.2, 4.14], [-1.45, 4.02], [-2.4, 3.42], [-2.56, 2.72], [-2.02, 2.28]], OUT);
-const inward = track([[-0.74, 2.26], [-0.2, 2.5], [0.2, 2.16], [0.2, 1.5], [0.08, 0.98]], BACK);
+const outward = track([[1.6, 1.0], [2.22, 1.28], [2.5, 1.98], [2.2, 2.78], [1.15, 3.28], [-0.1, 3.4], [-1.35, 3.28], [-2.22, 2.86], [-2.34, 2.32], [-1.78, 2.06], [-1.2, 2.16]], OUT);
+const inward = track([[-0.36, 2.02], [0.02, 2.02], [0.2, 1.66], [0.2, 1.24], [0.12, 0.9]], BACK);
 const TILES = [...outward.tiles, ...inward.tiles];
 const GAP = (i) => (i < OUT ? outward.gap : inward.gap);
 /** How far a tile leans when it rests on the next one, which leans by t */
@@ -77,83 +79,81 @@ const through = (knots, s) => {
   return knots[knots.length - 1][1];
 };
 
-/* ── The toy ────────────────────────────────────────────────────────────── */
-const raw = (s, T) => new T(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer);
-function toyMesh() {
-  const v = raw(TOY.v, Int16Array);
-  const n = raw(TOY.n, Int8Array);
-  const a = raw(TOY.a, Uint8Array);
-  const b = raw(TOY.b, Uint8Array);
-  const w = raw(TOY.w, Uint8Array);
-  return {
-    p: Array.from(v, (x) => x / TOY.q),
-    n: Array.from(n, (x) => x / 127),
-    k: Array.from(a).flatMap((x, i) => [x / 255, b[2 * i], b[2 * i + 1], w[i] / 255]),
-    i: Array.from(raw(TOY.t, Uint16Array)),
-  };
+/* ── A3 at the table ────────────────────────────────────────────────────── */
+const TALL = 7.1; // its height in this scene
+const LOW = 1.78 - 0.602 * TALL; // where its feet are
+/** From the axes of the character (x its left, -y front, z up; height 1) to the scene, and back */
+const toScene = ([x, y, z]) => [x * TALL, z * TALL + LOW, -y * TALL];
+const toBody = ([x, y, z]) => [x / TALL, -z / TALL, (y - LOW) / TALL];
+const LEAN = 9; // degrees toward the table
+const CUP = { r: 0.33, h: 0.86 };
+/* The right hand round a cup of this size, found by closing every joint until it
+   touches: the axis of the cup in the hand, its middle, the turns of the fingers */
+const GRIP = {
+  axis: [-0.8116, 0, 0.5842],
+  middle: [-0.2465, -0.0889, 0.4026],
+  fingers: { Index: [24.2, 30.4, 20.3], Middle: [25.4, 32, 21.3], Ring: [23.6, 29.6, 19.8], Pinky: [20.5, 25.7, 17.2] },
+  thumb: [[[0.079, 0.706, 0.704], 83.3], [[-0.58, 0.495, -0.647], 0], [[0.448, -0.626, 0.638], 8.1]],
+};
+const CURL = [-0.8116, 0, 0.5842]; // fingers bend about this direction
+/** The hand holds the cup upright and points past it, a little inward */
+const UPRIGHT = (() => {
+  const along = sub(joint('RightHandMiddle1'), joint('RightHand'));
+  const stand = [GRIP.axis, [0, 1, 0]]; // the axis of the cup, the back of the hand
+  const third = [stand[0][1] * stand[1][2] - stand[0][2] * stand[1][1], stand[0][2] * stand[1][0] - stand[0][0] * stand[1][2], stand[0][0] * stand[1][1] - stand[0][1] * stand[1][0]];
+  // rest axes of the hand -> the scene: the cup stands up, the back of the hand looks to the side
+  const s = along[0] * third[0] + along[1] * third[1] + along[2] * third[2] < 0 ? -1 : 1;
+  const yaw = turn([0, 0, 1], 8);
+  const to = [[0, 0, 1], on(yaw, [-1, 0, 0]), on(yaw, [0, -1, 0])];
+  const from = [stand[0], stand[1], third.map((x) => x * s)];
+  return [0, 1, 2].map((i) => [0, 1, 2].map((j) => to[0][i] * from[0][j] + to[1][i] * from[1][j] + to[2][i] * from[2][j]));
+})();
+const HOLD = sub(GRIP.middle, joint('RightHand')); // from the wrist to the middle of the cup, in the hand
+const SET = [-0.72, TY + CUP.h / 2, 1.36]; // the cup on the table
+const REST = add(SET, [-0.42, 0.02, -0.12]);
+const HIGH = [-0.62, 1.98, 1.5];
+const CHEER = [-1.0, 2.62, 1.34];
+const BALL = [0, 0, 0.839]; // the middle of the head
+const HEAD_AT = [0, 3.4, 0.42];
+const body = person();
+const LEFT = { hand: null };
+/** The whole body for one moment: w: where the hand holds, tip: tilt, curl: 0 open, 1 closed */
+function joints({ w, tip, curl, look, hop }) {
+  const bend = (n, k, more = 0) => (body.whole[n] = turn([1, 0, 0], LEAN * k + more));
+  bend('Spine', 0.35);
+  bend('Spine1', 0.7);
+  bend('Spine2', 1);
+  body.whole.Neck = times(turn([0, 0, 1], look[0] * 57.3), turn([1, 0, 0], LEAN * 0.55 + look[1] * 57.3));
+  body.move([0, 0, hop / TALL]);
+  // the right hand goes where the cup is held
+  const R = times(times(turn([1, 0, 0], tip[0] * 57.3), turn([0, -1, 0], tip[1] * 57.3)), UPRIGHT);
+  const off = on(R, HOLD);
+  const wrist = body.arm('Right', sub(toBody(add(w, [0, hop, 0])), off), R, toBody([-1.9, 0.9, 0.2]));
+  Object.entries(GRIP.fingers).forEach(([f, a]) => a.forEach((d, i) => (body.own[`RightHand${f}${i + 1}`] = turn(CURL, d * curl))));
+  GRIP.thumb.forEach(([u, d], i) => (body.own[`RightHandThumb${i + 1}`] = turn(u, d * curl)));
+  // the left hand lies on the table
+  body.arm('Left', toBody([0.86, TY + 0.235, 0.98 + 0.02]), LEFT.hand, toBody([1.7, 1.1, 0.1]));
+  return { held: toScene(add(wrist, off)), R };
 }
-const [S0, E0, W0, PALM] = [TOY.S, TOY.E, TOY.W, TOY.palm];
-const [LU, LF] = [Math.hypot(...sub(E0, S0)), Math.hypot(...sub(W0, E0))];
-const SIDE = cross(UP, PALM); // toward the thumb
-const HOLD = 0.64; // from the wrist to the middle of a cup in the hand
-const CUP = { r: 0.3, h: 0.7 };
-const SET = [-1.3, TY + CUP.h / 2, 2.05]; // the cup on the table
-const wristFor = (c) => add(c, PALM, -HOLD);
-const AT_CUP = wristFor(SET);
-const REST = add(add(AT_CUP, PALM, -0.5), [0.08, -0.02, 0]);
-const HIGH = wristFor([-1.5, 2.3, 1.72]);
-const CHEER = wristFor([-1.72, 2.95, 1.7]);
-/** Joints for a hand at w, tilted by tip */
-function joints({ w, tip, look, hop }) {
-  let d = sub(w, S0);
-  const far = Math.min(Math.hypot(...d), (LU + LF) * 0.998);
-  d = unit(d);
-  const wr = add(S0, d, far);
-  const c = (LU * LU + far * far - LF * LF) / (2 * LU * far);
-  let out = [-1.05, -0.8, -0.1];
-  out = unit(sub(out, d.map((x) => x * dot(out, d))));
-  const e = add(add(S0, d, LU * c), out, LU * Math.sqrt(Math.max(0, 1 - c * c)));
-  const up = [0, hop, 0];
-  const R = times(turn(SIDE, tip[0]), turn(PALM, tip[1]));
-  const H = times(turn(UP, look[0]), turn([1, 0, 0], look[1]));
-  const M = [
-    pose(STILL, [0, 0, 0], up),
-    pose(swing(unit(sub(E0, S0)), unit(sub(e, S0))), S0, add(S0, up)),
-    pose(swing(unit(sub(W0, E0)), unit(sub(wr, e))), E0, add(e, up)),
-    pose(R, W0, add(wr, up)),
-    pose(H, TOY.neck, add(TOY.neck, up)),
-  ];
-  return { M, wr: add(wr, up), R };
-}
-const inHand = ({ wr, R }) => add(wr, R.map((r) => dot(r, PALM) * HOLD));
-/** Three fingers and a thumb round a cup that may not be there; curl 0: open, 1: closed */
-function fingers({ wr, R }, curl) {
-  const out = { p: [], n: [], i: [] };
-  const mid = PALM.map((x) => x * HOLD);
-  const put = (a, h, r) => {
-    const q = add(add(add(mid, PALM, -Math.cos(a) * r), SIDE, -Math.sin(a) * r), UP, h);
-    return add(wr, R.map((row) => dot(row, q)));
-  };
-  const one = (h0, h1, from, to, fat) => {
-    const n = 9;
-    const pts = Array.from({ length: n + 2 }, (_, j) => {
-      const u = Math.min(1, j / n);
-      return put((from + (to - from) * u) * DEG, lerp(h0, h1, u), CUP.r + 0.085 + (1 - curl) * 0.16 * u);
-    });
-    const end = unit(sub(pts[n], pts[n - 1]));
-    pts[n + 1] = add(pts[n], end, fat * 0.62);
-    string(pts, pts.map((_, j) => (j <= n - 1 ? fat * (1 - 0.012 * j) : j === n ? fat * 0.8 : fat * 0.2)), 10, out);
-  };
-  [0.2, 0, -0.2].forEach((h) => one(h * 0.9, h, 8, lerp(62, 142, curl), 0.112));
-  one(0.02, 0.12, -8, -lerp(52, 112, curl), 0.105);
-  return out;
-}
+// palm down, fingers to the front: the left hand hangs with the palm to the front in the rest pose
+LEFT.hand = (() => {
+  const along = sub(joint('LeftHandMiddle1'), joint('LeftHand'));
+  const l = Math.hypot(...along);
+  const a = along.map((x) => x / l);
+  const palm = [0, -1, 0];
+  const side = [a[1] * palm[2] - a[2] * palm[1], a[2] * palm[0] - a[0] * palm[2], a[0] * palm[1] - a[1] * palm[0]];
+  const yaw = turn([0, 0, 1], -14);
+  const [A, P] = [on(yaw, [0, -1, 0]), [0, 0, -1]];
+  const Q = [A[1] * P[2] - A[2] * P[1], A[2] * P[0] - A[0] * P[2], A[0] * P[1] - A[1] * P[0]];
+  return [0, 1, 2].map((i) => [0, 1, 2].map((j) => A[i] * a[j] + P[i] * palm[j] + Q[i] * side[j]));
+})();
+['Index', 'Middle', 'Ring', 'Pinky'].forEach((f) => [6, 9, 6].forEach((d, i) => (body.own[`LeftHand${f}${i + 1}`] = turn([-0.8116, 0, -0.5842], d))));
 
 /* ── One moment ─────────────────────────────────────────────────────────── */
 const VIEW = {
-  near: { at: [-0.25, 2.36, 0.9], w: 5.3, h: 5.2, az: -14, el: 13 },
-  all: { at: [0, 2.0, 1.9], w: 6.9, h: 6.7, az: -6, el: 29 },
-  lift: { at: [-0.35, 2.4, 1], w: 5.4, h: 5.3, az: -12, el: 16 },
+  near: { at: [-0.1, 2.44, 0.9], w: 5.4, h: 5.35, az: -14, el: 13 },
+  all: { at: [0, 2.06, 1.5], w: 6.5, h: 6.5, az: -6, el: 29 },
+  lift: { at: [-0.2, 2.46, 0.9], w: 5.4, h: 5.5, az: -12, el: 16 },
 };
 const cam = ({ at, w, h, az, el }) => [...at, w, h, az, el];
 const between = (a, b, k) => a.map((x, i) => lerp(x, b[i], k));
@@ -162,17 +162,17 @@ const still = () => ({ cam: cam(VIEW.near), ang: zero(), grow: zero(), drop: zer
 const mix = (a, b, k) => Object.fromEntries(Object.keys(b).map((n) => [n, between(a[n], b[n], k)]));
 /** Turns the face toward a point on the table */
 const look = (q, k = 0.62) => {
-  const d = sub(q, TOY.head);
+  const d = sub(q, HEAD_AT);
   return [Math.atan2(d[0], d[2]) * k, Math.atan2(-d[1], Math.hypot(d[0], d[2])) * k * 0.8];
 };
 /** The hand goes to the cup (a..b), closes, lifts it to `top` (c..d) */
 function take(o, s, [a, b, c, d], top = HIGH) {
   const go = seg(s, a, b);
   const up = seg(s, c, d);
-  o.w = between(REST, AT_CUP, go);
+  o.w = between(REST, SET, go);
   o.curl = [seg(s, b - 0.08, c)];
   if (up > 0) {
-    o.w = add(between(AT_CUP, top, up), [0, 0.12 * Math.sin(Math.PI * up), 0]);
+    o.w = add(between(SET, top, up), [0, 0.12 * Math.sin(Math.PI * up), 0]);
     o.cup = null; // goes with the hand
   }
 }
@@ -180,11 +180,11 @@ function take(o, s, [a, b, c, d], top = HIGH) {
 function give(o, s, long, from) {
   const k = 1 - seg(s, 0, long * 0.62);
   if (k > 0) {
-    o.w = add(between(AT_CUP, from, k), [0, 0.1 * Math.sin(Math.PI * k), 0]);
+    o.w = add(between(SET, from, k), [0, 0.1 * Math.sin(Math.PI * k), 0]);
     o.curl = [1];
     o.cup = null;
   } else {
-    o.w = between(AT_CUP, REST, seg(s, long * 0.72, long));
+    o.w = between(SET, REST, seg(s, long * 0.72, long));
     o.curl = [1 - seg(s, long * 0.62, long * 0.78)];
   }
 }
@@ -194,7 +194,7 @@ const FIRST = TILES[0];
 function wish(o, s, from, to) {
   const u = lin(s, from, to);
   if (s < from - 0.25 || s > to + 0.5) return;
-  const [a, b] = [[0.42, 3.95, 0.86], [FIRST.x - FIRST.tx * 0.12, TY + SIZE.h + 0.06, FIRST.z - FIRST.tz * 0.12]];
+  const [a, b] = [[0.42, 3.95, 1.1], [FIRST.x - FIRST.tx * 0.12, TY + SIZE.h + 0.06, FIRST.z - FIRST.tz * 0.12]];
   const q = between(a, b, u);
   q[1] += Math.sin(Math.PI * u) * 0.75;
   const after = s - to;
@@ -230,7 +230,7 @@ function moment(step, s, up0) {
       fall(o.ang, 0, OUT, w);
       fall(o.ang, OUT, N, through([[5.75, 0], [6.6, BACK], [6.95, BACK + 2.6]], t));
     }
-    if (s < 1.2) give(o, s, 1.1, up0 || AT_CUP);
+    if (s < 1.2) give(o, s, 1.1, up0 || SET);
     else take(o, t, [4.25, 4.8, 4.98, 5.75]);
     if (!up0 && s < 1.2) o.w = REST.slice();
     wish(o, s, T1 - 0.5, T1);
@@ -269,7 +269,7 @@ function moment(step, s, up0) {
     const [m, m1] = [TILES[Math.floor(b.spot)], TILES[Math.ceil(b.spot)]];
     const beat = (Math.max(0, s - 0.45) % 1.15) / 1.15;
     o.ring = [(m.x + m1.x) / 2, (m.z + m1.z) / 2, 0.42 + 0.5 * beat, shown * (1 - beat) ** 1.4];
-    o.cam = cam({ ...VIEW.all, w: 6.2, h: 6.3, at: [clamp((m.x + m1.x) / 2, -0.3, 0.3), 1.98, 1.9] });
+    o.cam = cam({ ...VIEW.all, w: 6.1, h: 6.3, at: [clamp((m.x + m1.x) / 2, -0.3, 0.3), 2.04, 1.5] });
     wish(o, s, 0.6, 1.05);
     if (t > 0) fall(o.ang, 0, b.stop, through(b.run, t));
     if (up0) give(o, s, 0.9, up0);
@@ -280,7 +280,7 @@ function moment(step, s, up0) {
       const tremble = 0.028 * seg(s, 0.7, 1) * Math.sin(s * 31);
       const go = seg(t, 1.9, 2.9);
       if (s > 0.9) {
-        o.w = add(between(REST, AT_CUP, go), [tremble, tremble * 0.7, 0]);
+        o.w = add(between(REST, SET, go), [tremble, tremble * 0.7, 0]);
         o.curl = [seg(t, 2.75, 3.0)];
         const lift = 0.34 * seg(t, 3.0, 3.5);
         if (lift > 0) {
@@ -314,53 +314,53 @@ function moment(step, s, up0) {
   o.hop = [0.16 * Math.abs(Math.sin(Math.PI * 2 * lin(t, 2.15, 2.95)))];
   const q = HEAD(through([[0, 0], [1.5, OUT]], t));
   o.look = between(between([-0.05, 0.16], look([q.x, TY, q.z]), seg(s, 1.4, 1.9)), [-0.1, -0.1], seg(t, 1.6, 2.2));
-  o.cam = between(all, cam({ ...VIEW.lift, w: 5.9, h: 5.6, at: [-0.2, 2.35, 1.1], el: 18 }), seg(t, 1.4, 2.6));
+  o.cam = between(all, cam({ ...VIEW.lift, w: 5.8, h: 5.9, at: [-0.1, 2.46, 1], el: 18 }), seg(t, 1.4, 2.6));
   return o;
 }
 
 /* ── The scene on the page ──────────────────────────────────────────────── */
+const K = 100; // the studio counts in smaller steps
+/** A move of the scene (rows, y up) for the studio, whose axes run down */
+const move = (m) => [m[0].map((x) => x * K), m[1].map((x) => -x * K), m[2].map((x) => x * K)].flat();
+const place = (at, R = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) => R.map((r, i) => [...r, at[i]]);
+/* the character's own axes -> the studio */
+const A = [[TALL * K, 0, 0], [0, 0, -TALL * K], [0, -TALL * K, 0]];
+const B = [0, -LOW * K, 0];
+/** The tilt of the hand (axes of the character) as a tilt of the cup (axes of the scene) */
+const cupTilt = (R) => {
+  const Q = times(R, [0, 1, 2].map((i) => [UPRIGHT[0][i], UPRIGHT[1][i], UPRIGHT[2][i]]));
+  const a = [0, 2, 1];
+  const s = [1, 1, -1];
+  return [0, 1, 2].map((i) => [0, 1, 2].map((j) => s[i] * s[j] * Q[a[i]][a[j]]));
+};
 export function story(svg) {
+  const st = stage(svg, 'story');
+  st.wrap.classList.add('story-stage');
   const [w, h] = svg.getAttribute('viewBox').split(' ').slice(2).map(Number);
-  const wrap = document.createElement('div');
-  wrap.className = 'fig-stage story-stage';
-  const canvas = document.createElement('canvas');
-  canvas.className = 'fig-solid';
-  canvas.setAttribute('aria-hidden', 'true');
-  const S = room(canvas);
-  if (!S) throw new Error('no WebGL2');
-  svg.before(wrap);
-  wrap.append(canvas, svg);
-
-  const skin = S.mesh(toyMesh());
-  const hand = S.mesh(fingers({ wr: W0, R: STILL }, 0), true);
-  const tile = S.mesh(block([SIZE.w / 2, SIZE.h / 2, SIZE.d / 2], 0.03));
-  const mark = S.mesh(block([SIZE.w / 2, SIZE.h / 2, SIZE.d / 2], 0.03));
-  const top = S.mesh(plate([3.3, 0.09, 2.25], 0.08, 2.35));
+  const box = () => block([SIZE.w / 2, SIZE.h / 2, SIZE.d / 2], 0.03);
+  const a3 = mesh('a3', () => figure(A3, { mat: MAT.skin }));
+  const tiles = mesh('tiles', () => join(Array.from({ length: N + 1 }, (_, i) => [i < N ? box() : lathe(Array.from({ length: 13 }, (_, k) => [Math.sin((k / 12) * Math.PI), -Math.cos((k / 12) * Math.PI)]), 24), MAT.paint, i])));
+  const marks = mesh('marks', () => join(Array.from({ length: N + 1 }, (_, i) => [i < N ? box() : lathe([[1.0, 0], [0.86, 0]], 48), MAT.paint, i])));
   const [r, y] = [CUP.r, CUP.h / 2];
-  const cup = S.mesh(lathe([[0, -y], [r * 0.74, -y], [r * 0.82, -y + 0.02], [r * 0.86, -y + 0.07], [r * 0.985, y - 0.03], [r, y - 0.008], [r * 0.98, y], [r * 0.93, y - 0.008], [r * 0.9, y - 0.04], [r * 0.8, -y + 0.09], [0, -y + 0.07]]));
-  const band = S.mesh(lathe([[r * 0.93, -0.06], [r * 0.945, -0.055], [r * 0.968, 0.055], [r * 0.955, 0.06]]));
-  const tea = S.mesh(lathe([[r * 0.885, y - 0.115], [0, y - 0.115]]));
-  const halo = S.mesh(lathe([[1.0, 0], [0.86, 0]], 48));
-  const ball = S.mesh(lathe(Array.from({ length: 15 }, (_, i) => [Math.sin((i / 14) * Math.PI), -Math.cos((i / 14) * Math.PI)]), 24));
-  const [SKIN, WHITE, TABLE, TEA, WISH] = ['#6fa3f7', '#ffffff', '#e9f0fc', '#7a4a2c', '#ffcf3f'].map(hex);
+  const things = mesh('table', () => join([
+    [plate([3.05, 0.09, 1.62], 0.08, 2.35), MAT.table, 0],
+    [lathe([[0, -y], [r * 0.74, -y], [r * 0.82, -y + 0.02], [r * 0.86, -y + 0.07], [r * 0.985, y - 0.03], [r, y - 0.008], [r * 0.98, y], [r * 0.93, y - 0.008], [r * 0.9, y - 0.04], [r * 0.8, -y + 0.09], [0, -y + 0.07]]), MAT.china, 1],
+    [lathe([[r * 0.93, -0.06], [r * 0.945, -0.055], [r * 0.968, 0.055], [r * 0.955, 0.06]]), MAT.blue, 1],
+    [lathe([[r * 0.885, y - 0.115], [0, y - 0.115]]), MAT.tea, 1],
+  ]));
+  const TABLE = move(place([0, TY - 0.09, 2.27]));
+  const WISH = [1.3, 0.82, 0.1]; // brighter than paint
+  const AWAY = [1e-4, 0, 0, 0, 0, 1e-4, 0, 1e5, 0, 0, 1e-4, 0];
 
-  let css = 0;
   let now = still();
   let gaze = [0, 0]; // where the pointer pulls the face
-  let sharp = 1; // fewer pixels on a slow machine
-  let slow = 0;
-  let last = 0;
-  const row = (M, c, glow = 0) => [...M, [...c, glow]];
   function paint() {
-    if (!css) return;
     const o = now;
-    const J = joints({ w: o.w, tip: o.tip, look: [o.look[0] + gaze[0], o.look[1] + gaze[1]], hop: o.hop[0] });
-    const held = inHand(J);
-    const at = o.cup.map((x, i) => lerp(x, held[i], o.held[0]));
-    const lean = STILL.map((line, i) => line.map((x, j) => lerp(x, J.R[i][j], o.held[0])));
-    S.reshape(hand, fingers(J, o.curl[0]));
-    const tiles = [];
-    const ghosts = [];
+    const J = joints({ w: o.w, tip: o.tip, curl: o.curl[0], look: [o.look[0] + gaze[0], o.look[1] + gaze[1]], hop: o.hop[0] });
+    const at = o.cup.map((x, i) => lerp(x, J.held[i], o.held[0]));
+    const tilt = cupTilt(J.R);
+    const lean = [0, 1, 2].map((i) => [0, 1, 2].map((j) => lerp(i === j ? 1 : 0, tilt[i][j], o.held[0])));
+    const [G, C, G2, C2] = [[], [], [], []];
     for (let i = 0; i < N; i++) {
       const q = TILES[i];
       const tall = 1 - 0.45 * o.worn[i];
@@ -369,53 +369,36 @@ export function story(svg) {
         const [ca, sa] = [Math.cos(a), Math.sin(a)];
         const u = [q.tz, 0, -q.tx]; // across
         const f = [q.tx, 0, q.tz]; // along
-        const X = u;
-        const Y = add(UP.map((x) => x * ca), f, sa);
-        const Z = add(f.map((x) => x * ca), UP, -sa);
+        const Y = add([0, ca, 0], f, sa);
+        const Z = add(f.map((x) => x * ca), [0, 1, 0], -sa);
         const foot = [q.x + (f[0] * SIZE.d) / 2, TY + lift, q.z + (f[2] * SIZE.d) / 2];
         const mid = add(add(foot, Y, (SIZE.h * tall * k) / 2), Z, -SIZE.d / 2);
-        return [0, 1, 2].map((c) => [X[c], Y[c] * tall * k, Z[c], mid[c]]);
+        return move([0, 1, 2].map((c) => [u[c], Y[c] * tall * k, Z[c], mid[c]]));
       };
       const g = Math.max(0, o.grow[i]);
-      if (g > 0.01) {
-        let c = between(HUE[i], PALE, o.worn[i] * 0.85);
-        c = between(between(c, BLUE, o.blue[i]), RED, o.red[i] * 0.75);
-        tiles.push(row(make(g, o.ang[i], o.drop[i]), c, 0.3 * o.red[i]));
-      }
-      if (o.ghost[i] > 0.02) ghosts.push(row(make(1, 0, 0), RED, 0.34 * o.ghost[i]));
+      let c = between(HUE[i], PALE, o.worn[i] * 0.85);
+      c = between(between(c, BLUE, o.blue[i]), RED, o.red[i] * 0.75);
+      G.push(g > 0.01 ? make(g, o.ang[i], o.drop[i]) : AWAY);
+      C.push([...c, 1]);
+      G2.push(o.ghost[i] > 0.02 ? make(1, 0, 0) : AWAY);
+      C2.push([0.93, 0.2, 0.13, 0.42 * o.ghost[i]]);
     }
+    const [bx, by, bz, br] = o.ball;
+    G.push(br > 0.004 ? move([[br, 0, 0, bx], [0, br, 0, by], [0, 0, br, bz]]) : AWAY);
+    C.push([...WISH, 1]);
+    const [rx, rz, rr, ra] = o.ring;
+    G2.push(ra > 0.01 ? move([[rr, 0, 0, rx], [0, 1, 0, TY + 0.012], [0, 0, rr, rz]]) : AWAY);
+    C2.push([0.93, 0.2, 0.13, 0.7 * ra]);
     const [x, yy, z, vw, vh, az, el] = o.cam;
-    const view = Math.max(vh, (vw * h) / w);
-    const far = 17;
-    const [a, e] = [az * DEG, el * DEG];
-    const eye = [x + far * Math.sin(a) * Math.cos(e), yy + far * Math.sin(e), z + far * Math.cos(a) * Math.cos(e)];
-    const cupAt = pose(lean, [0, 0, 0], at);
-    const lifted = clamp((at[1] - SET[1]) / 0.8);
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.5) * sharp;
-    S.draw(
-      [
-        { mesh: top, kind: 1, copies: [row(pose(STILL, [0, 0, 0], [0, TY - 0.09, 2.62]), TABLE)] },
-        { mesh: skin, bones: new Float32Array(J.M.flat(2)), copies: [row(pose(STILL), SKIN)] },
-        { mesh: hand, copies: [row(pose(STILL), SKIN)] },
-        { mesh: tile, copies: tiles },
-        { mesh: cup, copies: [row(cupAt, WHITE)] },
-        { mesh: band, copies: [row(cupAt, BLUE)] },
-        { mesh: tea, copies: [row(cupAt, TEA)] },
-        { mesh: ball, copies: o.ball[3] > 0.004 ? [row([[o.ball[3], 0, 0, o.ball[0]], [0, o.ball[3], 0, o.ball[1]], [0, 0, o.ball[3], o.ball[2]]], WISH, 0.55)] : [] },
-        { mesh: halo, kind: 2, copies: o.ring[3] > 0.01 ? [row([[o.ring[2], 0, 0, o.ring[0]], [0, 1, 0, TY + 0.012], [0, 0, o.ring[2], o.ring[1]]], RED, 0.7 * o.ring[3])] : [] },
-        { mesh: mark, kind: 2, copies: ghosts },
-      ],
-      { eye, at: [x, yy, z], view, shift: [0, 0], fine: sharp > 0.9, blobs: [[0, 0.2, 1.05, 0.4], [at[0], at[2], 0.42, 0.42 * (1 - lifted)], [1.0, 1.35, 0.42, 0.3]] },
-      Math.round(css * dpr),
-      Math.round((css * dpr * h) / w)
-    );
+    const cup = move(place(at, lean));
+    const items = [
+      { mesh: things, groups: [TABLE, cup] },
+      { mesh: a3, bones: body.bones(A, B), fade: [0, -1 / 20, 0, -0.25] }, // the table hides where the picture of the body ends
+      { mesh: tiles, groups: G, tints: C },
+    ];
+    if (o.ring[3] > 0.01 || o.ghost.some((g) => g > 0.02)) items.push({ mesh: marks, groups: G2, tints: C2, flat: true });
+    st.frame(items, { az: -az, el, at: [x * K, -yy * K, z * K], scale: h / (Math.max(vh, (vw * h) / w) * K), near: 60 });
   }
-  canvas.addEventListener('again', paint);
-  new ResizeObserver(() => {
-    css = wrap.clientWidth;
-    paint();
-  }).observe(wrap);
-  css = wrap.clientWidth;
 
   let step = -1;
   let from = null; // the picture the step began with
@@ -423,25 +406,12 @@ export function story(svg) {
   let said = () => {};
   const whole = (n, s) => {
     const o = moment(n, s, up0);
-    const J = joints({ w: o.w, tip: o.tip, look: o.look, hop: o.hop[0] });
     o.held = [o.cup ? 0 : 1];
-    o.cup = o.cup || inHand(J);
+    o.cup = o.cup || o.w.slice();
     return o;
   };
-  /** Pictures that come late for a while: draw fewer pixels */
-  function pace() {
-    const t = performance.now();
-    const gap = t - last;
-    last = t;
-    if (gap > 300 || sharp < 0.55) return;
-    // a phone that saves power shows 30 pictures a second: that is not slow
-    slow = gap > 42 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow < 10) return;
-    sharp *= 0.72;
-    slow = 0;
-  }
   const clip = player((s) => {
-    pace();
+    beat();
     const o = step < 0 ? whole(-1, 0) : whole(step, s);
     const k = from ? smooth(clamp(s / 0.45)) : 1;
     now = k < 1 ? mix(from, o, k) : o;
@@ -453,7 +423,7 @@ export function story(svg) {
     /** n: the step; fast: only its last moment */
     play(n, fast = false) {
       from = n < 0 ? null : now;
-      up0 = now.held[0] > 0.5 && now.w[1] > AT_CUP[1] + 0.1 ? now.w.slice() : null;
+      up0 = now.held[0] > 0.5 && now.w[1] > SET[1] + 0.1 ? now.w.slice() : null;
       step = n;
       if (n < 0) clip.end(0);
       else if (fast) {

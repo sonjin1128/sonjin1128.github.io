@@ -2,10 +2,10 @@
  * The pictures on the publication cards, 320 x 180 each. One still picture, one
  * idea: somebody who has never heard of the study should see what it is about.
  */
-import { ART } from '../data/art.js?v=20261230b';
-import { BODY } from '../data/bodies.js?v=20261230b';
-import { INK, BLUE, RED, GREEN, PILL, f1, rad, t, pic, brain } from './draw.js?v=20261230b';
-import { teamArt } from './figures-teams.js?v=20261230b';
+import { ART } from '../data/art.js?v=20261231c';
+import { BODY } from '../data/bodies.js?v=20261231c';
+import { INK, BLUE, RED, GREEN, PILL, f1, rad, t, pic, brain } from './draw.js?v=20261231c';
+import { teamArt } from './figures-teams.js?v=20261231c';
 
 const small = (x, y, s, o = {}) => t(x, y, s, { size: 13, fixed: true, ...o });
 const card = (name, x = 0, w = 320) => pic(`card-${name}`, x, 0, w, 180);
@@ -41,7 +41,7 @@ export const THUMBS = {
       return `<path d="M${cx} ${cy}L${f1(x)} ${f1(y)}" stroke="${INK}" stroke-width="1.300" stroke-dasharray="4 4"/><circle cx="${f1(x)}" cy="${f1(y)}" r="5" fill="#fff" stroke="${INK}" stroke-width="1.700"/><circle cx="${f1(x)}" cy="${f1(y)}" r="1.900" fill="${INK}"/>`;
     };
     return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="#c3cddb" stroke-width="1.500"/>${wedge(180, 46.6, RED, 0.36)}${wedge(0, 8.8, BLUE, 0.4)}${goal(180)}${goal(0)}${pic('hand-front', cx - 37, cy - 36, 74, 68.3)}
-      ${small(10, 30, '47° off', { a: 'start', size: 19, w: 700, c: RED })}${small(144, 30, '9°', { a: 'end', size: 19, w: 700, c: BLUE })}${small(cx, 170, 'Aim', { size: 14, w: 700, c: INK })}
+      ${small(8, 24, '47° off', { a: 'start', size: 19, w: 700, c: RED })}${small(146, 24, '9°', { a: 'end', size: 19, w: 700, c: BLUE })}${small(cx, 170, 'Aim', { size: 14, w: 700, c: INK })}
       <svg x="146" y="14" width="174" height="138" viewBox="78 4 482 424" overflow="hidden">${teamArt(2, 2)}</svg>${small(235, 170, 'Teamwork', { size: 14, w: 700, c: INK })}`;
   },
   // Yang 2026, TNSRE: the tapping tip is an ultrasound head, so it sees the tendon jump
@@ -90,7 +90,7 @@ export const THUMBS = {
   // the patent: one motor, two movements of the arm
   shoulder() {
     const arrow = (d, c) => `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke="#fff" stroke-width="9"/><path d="${d}" stroke="${c}" stroke-width="4.200"/></g>`;
-    return `<image data-src="assets/figures/card-shoulder.webp" width="320" height="180"/>${arrow('M26 96Q12 130 22 164M19 102L26 96L30 104M15 159L22 164L27 156', BLUE)}${arrow('M72 164L150 146M80 156L72 164L83 168M139 142L150 146L142 154', GREEN)}`;
+    return `<image data-src="assets/figures/card-shoulder.webp" width="320" height="180"/>${arrow('M112 141V171M105 148L112 140L119 148M105 164L112 172L119 164', BLUE)}${arrow('M135 151L175 160M140.500 158L134 150.500L143 147M169.500 153L176 160.500L167 164', GREEN)}`;
   },
   hand: () => '<image data-src="assets/figures/card-hand.webp" width="320" height="180"/>',
   // Bae 2017, Frontiers in Human Neuroscience: 23 healthy people

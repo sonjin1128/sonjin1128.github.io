@@ -26,7 +26,7 @@ export const FIG_INFO = {
       box: [560, 616],
       pin: 170,
       label:
-        'At each visit the tip presses into the skin of the elbow crease until the reflex fires, and the depth goes into a chart. One stroke survivor: 13.8 mm before 4 mg of cyproheptadine, 17.8 mm at 2 hours, 17.6 at 4 hours and 17.7 at 6 hours. Below, the clinical test done at the same four times: a therapist in blue gloves holds the elbow with one hand and snaps the arm straight with the other until it catches. The score, judged by hand, comes out as 3 every time.',
+        'At each visit the tip presses into the skin of the elbow crease until the reflex fires, and the depth goes into a chart. One stroke survivor: 13.8 mm before 4 mg of cyproheptadine, 17.8 mm at 2 hours, 17.6 at 4 hours and 17.7 at 6 hours. Below, the clinical test done at the same four times: a therapist in a white coat takes the wrist and snaps the arm straight until it catches. The score, judged by hand, comes out as 3 every time.',
       caption:
         'A shallow number means the muscle is on edge. One dose of cyproheptadine calmed it for hours; the clinical score (Modified Ashworth Scale) did not notice. One stroke survivor.',
       refs: [['Bae 2025, Table 1', 'https://doi.org/10.3389/fstro.2025.1534600']],
@@ -109,7 +109,7 @@ export const FIG_INFO = {
       box: [560, 478],
       pin: 130,
       label:
-        'Four steps. Breathe: a round blue toy person wears a mask over nose and mouth; a hose leads to a turning wheel, half of it air with 21 percent oxygen, half with 9 percent. The two take turns, one minute each as two stopwatches show, 15 times in 30 minutes, and each keeps its color on the way to the mask. Why, as other studies explain it: sensors in the neck notice the low oxygen, the brainstem answers with serotonin that runs down the spinal cord, and nerve cells there wake up; the command to move gets louder, and the question is whether the stretch reflex gets louder too. Measure: the round tip of the tapper presses into the skin until the reflex fires, before and 90 minutes after; in one person it fired 3.6 millimeters sooner. Result: 90 minutes later 6 of 7 people were more spastic and 4 of 7 were stronger; 3 were both.',
+        'Four steps. Breathe: a small green person wears a mask over nose and mouth; a hose leads to a turning wheel, half of it air with 21 percent oxygen, half with 9 percent. The two take turns, one minute each as two stopwatches show, 15 times in 30 minutes, and each keeps its color on the way to the mask. Why, as other studies explain it: sensors in the neck notice the low oxygen, the brainstem answers with serotonin that runs down the spinal cord, and nerve cells there wake up; the command to move gets louder, and the question is whether the stretch reflex gets louder too. Measure: the round tip of the tapper presses into the skin until the reflex fires, before and 90 minutes after; in one person it fired 3.6 millimeters sooner. Result: 90 minutes later 6 of 7 people were more spastic and 4 of 7 were stronger; 3 were both.',
       caption:
         'A pilot study in seven people with chronic stroke. Breathing low-oxygen air made some of them stronger and most of them more spastic, so both have to be measured.',
       refs: [['Mechanism: Vose 2022', 'https://doi.org/10.1016/j.expneurol.2021.113891']],

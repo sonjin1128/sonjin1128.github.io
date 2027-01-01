@@ -6,22 +6,22 @@
  * way the hand pushes, and the teams pull while it pushes, again and again.
  * Arm, muscles and the small person are pictures.
  */
-import { BODY } from '../data/bodies.js?v=20261230b';
-import { RED, INK, SEC, MUTED, BLUE, TYPE, seg, lin, lerp, rad, f1, show, parts, player, pic, t } from './draw.js?v=20261230b';
-import { keys } from './figures-tap.js?v=20261230b';
+import { BODY } from '../data/bodies.js?v=20261231c';
+import { RED, INK, SEC, MUTED, BLUE, TYPE, seg, lin, lerp, rad, f1, show, parts, player, pic, t } from './draw.js?v=20261231c';
+import { keys } from './figures-tap.js?v=20261231c';
 
 const M = BODY.team;
-const TOP = 66; // where the picture of the arm begins
+const TOP = 60; // where the picture of the arm begins
 /* the point of each muscle, its name in plain words, and where the name stands */
 const NODE = {
-  DelM: { at: [180, 150], name: ['Side', 'shoulder'], x: 104, y: 74, a: 'end' },
-  DelP: { at: [138, 180], name: ['Rear', 'shoulder'], x: 88, y: 152, a: 'end' },
-  TrLa: { at: [187, 254], name: ['Triceps,', 'outer'], x: 88, y: 228, a: 'end' },
-  TrLo: { at: [150, 298], name: ['Triceps,', 'long'], x: 88, y: 304, a: 'end' },
-  DelA: { at: [211, 132], name: ['Front', 'shoulder'], x: 290, y: 66, a: 'start' },
-  PecM: { at: [278, 190], name: ['Chest'], x: 344, y: 164, a: 'start' },
-  Bicp: { at: [225, 244], name: ['Biceps'], x: 344, y: 226, a: 'start' },
-  Brad: { at: [288, 306], name: ['Forearm'], x: 306, y: 378, a: 'start' },
+  DelM: { at: [193, 140], name: ['Side', 'shoulder'], x: 102, y: 86, a: 'end' },
+  DelP: { at: [156, 158], name: ['Rear', 'shoulder'], x: 94, y: 146, a: 'end' },
+  TrLo: { at: [134, 222], name: ['Triceps,', 'long'], x: 94, y: 208, a: 'end' },
+  TrLa: { at: [157, 243], name: ['Triceps,', 'outer'], x: 94, y: 270, a: 'end' },
+  DelA: { at: [229, 136], name: ['Front', 'shoulder'], x: 408, y: 180, a: 'start' },
+  PecM: { at: [306, 156], name: ['Chest'], x: 408, y: 230, a: 'start' },
+  Bicp: { at: [222, 228], name: ['Biceps'], x: 408, y: 267, a: 'start' },
+  Brad: { at: [207, 274], name: ['Forearm'], x: 408, y: 304, a: 'start' },
 };
 const pairs = (s) => s.split(' ');
 const STATES = [
@@ -61,8 +61,8 @@ export const teamArt = (n, w = 1) =>
 const TABS = [[4, 122], [126, 148], [300, 128], [428, 128]]; // x and width of the four places
 const TAB_Y = 532;
 /* the small person, seen from the front, and the eight ways the hand can push: 0 inward, 90 up, 180 outward */
-const [WX, WY, WK] = [386, 8, 1.36];
-const [HX, HY, HR] = [WX + 66 * WK, WY + 117 * WK, 50];
+const [WX, WY] = [384, 0];
+const [HX, HY, HR] = [WX + M.who.hand[0], WY + M.who.hand[1], 46];
 const way = (deg, r) => [HX + Math.cos(rad(deg)) * r, HY - Math.sin(rad(deg)) * r];
 /** An arrow from the hand, `long` px long */
 const effort = (deg, long, w = 8) => {
@@ -88,10 +88,10 @@ export const teams = {
         ${Object.keys(NODE).map((n) => `<circle data-k="c-${n}" cx="${NODE[n].at[0]}" cy="${NODE[n].at[1]}" r="6" fill="#fff" stroke="#0b1b3a" stroke-width="2.500"/>`).join('')}
       </g>
       ${t(0, 58, '', { a: 'start', size: 66, w: 700, c: INK, k: 'num' })}${t(53, 32, 'pairs pull together', { a: 'start', size: 18, w: 600, c: INK, k: 'w1' })}${t(53, 55, '', { a: 'start', size: 18, w: 700, c: BLUE, k: 'head' })}${t(2, 82, '', { a: 'start', size: 15, k: 'sub', halo: true })}
-      ${pic('team-who', WX, WY, 132 * WK, 150 * WK)}
+      ${pic('team-who', WX, WY, ...M.who.size)}
       ${Array.from({ length: 8 }, (_, i) => `<circle data-k="d${i}" cx="${f1(way(i * 45, HR)[0])}" cy="${f1(way(i * 45, HR)[1])}" r="4" fill="#fff" stroke="#8fa0ba" stroke-width="1.600"/>`).join('')}
       <g data-k="push" stroke-linejoin="round"><path data-k="pu0" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path data-k="pu1" fill="#fff" stroke="#fff" stroke-width="6"/><path data-k="pu2" stroke="${BLUE}" stroke-width="8" stroke-linecap="round"/><path data-k="pu3" fill="${BLUE}"/></g>
-      ${t(556, 236, 'Arm affected', { a: 'end', size: 14.5 })}${t(556, 236 + 17 * TYPE, 'by the stroke', { a: 'end', size: 14.5 })}
+      ${t(556, 196, 'Arm affected', { a: 'end', size: 14.5 })}${t(556, 196 + 17 * TYPE, 'by the stroke', { a: 'end', size: 14.5 })}
       ${t(4, TAB_Y - 34, 'Which way they push', { a: 'start', size: 14.5 })}${t(300, TAB_Y - 34, 'How strong the stroke is', { a: 'start', size: 14.5 })}
       <rect x="4" y="${TAB_Y - 22}" width="270" height="44" rx="22" fill="#e8eef7"/><rect x="300" y="${TAB_Y - 22}" width="256" height="44" rx="22" fill="#e8eef7"/>
       <g data-k="thumb"><rect data-k="th0" y="${TAB_Y - 17}" height="36" rx="18" fill="#0b1b3a" fill-opacity="0.07"/><rect data-k="th1" y="${TAB_Y - 19}" height="36" rx="18" fill="#fff" stroke="#c9d4e4"/></g>

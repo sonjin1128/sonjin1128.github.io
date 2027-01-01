@@ -9,9 +9,9 @@
  *
  * One lens follows the signal: first the tip on the skin, then the spinal cord.
  */
-import { BODY } from '../data/bodies.js?v=20261230b';
-import { skinView } from './skin.js?v=20261230b';
-import { INK, SEC, MUTED, GRID, BLUE, RED, GREEN, PILL, TYPE, clamp, seg, lin, lerp, f1, set, show, poly, parts, t, along, draw, player, pic } from './draw.js?v=20261230b';
+import { BODY } from '../data/bodies.js?v=20261231c';
+import { skinView } from './skin.js?v=20261231c';
+import { INK, SEC, MUTED, GRID, BLUE, RED, GREEN, PILL, TYPE, clamp, seg, lin, lerp, f1, set, show, poly, parts, t, along, draw, player, pic } from './draw.js?v=20261231c';
 
 const [EMGC, FORCEC] = ['#c26a00', '#7a4fc4']; // each sensor and its recording share a colour
 
@@ -58,9 +58,8 @@ const BAR_Y = 620; // the results stand on it
 const [M0, M1] = [T_.belly[0].slice(0, 2), T_.belly[0].slice(2)];
 const MID = [(M0[0] + M1[0]) / 2, (M0[1] + M1[1]) / 2];
 const ROOT = T_.root; // where the nerve meets the cord
-const [SX, SY] = T_.shoulder;
-const UP = `M${f1(lerp(M0[0], M1[0], 0.34))} ${f1(lerp(M0[1], M1[1], 0.34))}C${f1(SX + 26)} ${f1(SY + 10)} ${f1(SX + 16)} ${f1(SY - 20)} ${ROOT[0]} ${ROOT[1] - 5}`;
-const DOWN = `M${ROOT[0]} ${ROOT[1] + 7}C${f1(SX + 2)} ${f1(SY - 6)} ${f1(SX + 8)} ${f1(SY + 22)} ${f1(MID[0] - 13)} ${f1(MID[1] - 1)}`;
+/* the way in from the muscle, and back out: beside each other on the nerve */
+const [UP, DOWN] = [T_.up, T_.down].map((pts) => poly(pts));
 
 export const tap = {
   body() {
@@ -92,7 +91,7 @@ export const tap = {
       <path data-k="lead" stroke="#5b6a82" stroke-width="2"/><circle data-k="spot" r="15" fill="none" stroke="#1d2b45" stroke-width="2.500"/>
       <circle data-k="sig" r="8" stroke="#fff" stroke-width="3"/>
       <g transform="translate(${lx} ${ly})"><circle r="${lr + 3}" cy="3" fill="#0b1b3a" fill-opacity="0.10"/><clipPath id="tlens"><circle r="${lr}"/></clipPath><circle r="${lr}" fill="#fff"/><g clip-path="url(#tlens)">${skin}${cord}</g><circle r="${lr}" fill="none" stroke="#1d2b45" stroke-width="3.500"/></g>
-      <path d="M${T_.sens[0] + 11} ${T_.sens[1] + 9}L262 262" stroke="${FORCEC}" stroke-width="2" stroke-linecap="round"/>${t(266, 270, 'Force', { a: 'start', size: 15, c: FORCEC, w: 700, halo: true })}${t(ex + 27, ey - 20, 'EMG', { a: 'start', size: 15, c: EMGC, w: 700, halo: true })}${t(236, 128, 'Linear motor', { a: 'middle', size: 15, halo: true })}
+      <path d="M${T_.sens[0] + 14} ${T_.sens[1] + 1}L259 233" stroke="${FORCEC}" stroke-width="2" stroke-linecap="round"/>${t(264, 238, 'Force', { a: 'start', size: 15, c: FORCEC, w: 700, halo: true })}${t(ex - 6, ey - 13, 'EMG', { a: 'start', size: 15, c: EMGC, w: 700, halo: true })}${t(262, 102, 'Linear motor', { a: 'middle', size: 15, halo: true })}
       ${t(556, 262, '', { a: 'end', size: 28, w: 700, c: INK, k: 'mm', halo: true })}${t(556, 288, '', { a: 'end', size: 18, w: 700, k: 'say', halo: true })}
       ${t(172, 392, '', { a: 'start', size: 19, w: 700, k: 'line1', halo: true })}${t(172, 416, '', { a: 'start', size: 16, k: 'line2', halo: true })}
       ${t(x0, 456, 'EMG', { a: 'start', size: 16, c: EMGC, w: 700 })}${t(x0 + 48 * TYPE, 456, 'the muscle’s electrical signal', { a: 'start', size: 15 })}
@@ -307,7 +306,7 @@ const SCORE_Y = 366;
 const X_ = BODY.exam;
 const EXAMS = Array.from({ length: X_.n }, (_, i) => `exam-${String(i).padStart(2, '0')}`);
 const GLOVE = '#2f6fd6';
-const [PX, PY, PS] = [-2, 384, 0.88]; // where the therapist's picture stands
+const [PX, PY, PS] = [2, 392, 0.85]; // where the therapist's picture stands
 /* what happens at each push, in seconds from its start: a visit, or the medication (-1) */
 const PLAN = [
   [[0, 0]],
@@ -345,7 +344,7 @@ export const depth = {
       ${t(0, SCORE_Y - 4, 'Clinical score,', { a: 'start', size: 16, c: INK, w: 700 })}${t(0, SCORE_Y + 17, 'judged by hand', { a: 'start', size: 16 })}${t(COLS[3] + 19, SCORE_Y + 46, 'No change, every time', { a: 'end', size: 16, c: INK, w: 700, k: 'flat' })}
       <g transform="translate(${PX} ${PY}) scale(${PS})">${EXAMS.map((n, i) => pic(n, 0, 0, X_.size[0], X_.size[1], `data-k="x${i}"${i ? ' visibility="hidden"' : ''}`)).join('')}
         <path data-k="arc" fill="none" stroke="${RED}" stroke-width="3.500" stroke-linecap="round" stroke-dasharray="1 8"/>
-        <g data-k="catch"><path data-k="hot" fill="none" stroke="${RED}" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.4"/><path data-k="mark" stroke="${RED}" stroke-width="4.500" stroke-linecap="round"/></g></g>
+        <g data-k="catch"><path data-k="hot" fill="none" stroke="${RED}" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.35"/><path data-k="mark" stroke="${RED}" stroke-width="4.500" stroke-linecap="round"/></g></g>
       <text x="352" y="486" font-size="${f1(15.5 * TYPE)}" font-weight="500" fill="${SEC}"><tspan font-weight="700" fill="${GLOVE}">The therapist</tspan> snaps</text>
       ${say(507, 'the arm straight, feels')}<text x="352" y="528" font-size="${f1(15.5 * TYPE)}" font-weight="500" fill="${SEC}">where it <tspan data-k="say" font-weight="700" fill="${RED}">catches</tspan>, and</text>${say(549, 'gives a score: 0 to 4')}`;
   },
@@ -353,7 +352,7 @@ export const depth = {
     const k = parts(svg);
     const [ex, ey] = X_.E;
     const [from, to] = X_.span;
-    const STOP = 82; // the elbow angle at which it catches
+    const STOP = X_.stop; // the elbow angle at which it catches
     let shown = 0;
     /** el: how far the elbow is bent, in degrees */
     const place = (el, caught) => {

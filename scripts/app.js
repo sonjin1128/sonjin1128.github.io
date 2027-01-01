@@ -1,16 +1,16 @@
-import { PROFILE } from '../data/profile.js?v=20261230b';
-import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261230b';
-import { FIG_INFO } from './figures-info.js?v=20261230b';
-import { initFX } from './fx.js?v=20261230b';
-import { initFilms } from './films.js?v=20261230b';
-import { initPubs } from './pubs.js?v=20261230b';
-import { storyAt } from './steps.js?v=20261230b';
+import { PROFILE } from '../data/profile.js?v=20261231c';
+import { buildAllBibtex, buildLlmsMarkdown } from './formatters.js?v=20261231c';
+import { FIG_INFO } from './figures-info.js?v=20261231c';
+import { initFX } from './fx.js?v=20261231c';
+import { initFilms } from './films.js?v=20261231c';
+import { initPubs } from './pubs.js?v=20261231c';
+import { storyAt } from './steps.js?v=20261231c';
 import {
   reducedMotion,
   initLoop,
   toast,
   initTimelines,
-} from './motion.js?v=20261230b';
+} from './motion.js?v=20261231c';
 
 function escapeHtml(str) {
   return String(str)
@@ -161,7 +161,7 @@ function boot() {
   const { titles, first, chain, breaks, last } = PROFILE.story;
   const words = chain.map((n) => n.name); // all at once where nothing moves
   const storyLabel =
-    'A round blue toy person at a table picks up a cup: it takes a second. Then a long row of dominoes grows out of the table, from the head of the toy to the cup and back. A thought drops onto the first one, and link by link they fall: think, plan, command, spinal cord, nerve, muscle, move, feel, correct. Then links break. After a stroke three dominoes of the brain are missing; after a spinal cord injury three in the cord: the row stops there and the cup stays on the table. In Parkinson’s disease the row starts slowly and the cup is hardly lifted. In multiple sclerosis the dominoes wear down and the row dies out. At the end blue dominoes fill the gaps, the row runs through, and the toy raises the cup.';
+    'A small green person with a large round head and no face sits at a table and picks up a cup: it takes a second. Then a long row of dominoes grows out of the table, from the head of the person to the cup and back. A thought drops onto the first one, and link by link they fall: think, plan, command, spinal cord, nerve, muscle, move, feel, correct. Then links break. After a stroke three dominoes of the brain are missing; after a spinal cord injury three in the cord: the row stops there and the cup stays on the table. In Parkinson’s disease the row starts slowly and the cup is hardly lifted. In multiple sclerosis the dominoes wear down and the row dies out. At the end blue dominoes fill the gaps, the row runs through, and the person raises the cup.';
   const storyNote = (key, n) => `<p class="story-note" data-note="${key}"${n.color ? ` style="--c:${n.color}"` : ''}><strong>${escapeHtml(n.name)}</strong>${n.text ? ` ${escapeHtml(n.text)}` : ''}</p>`;
   const storyStage = (kind, w, h) => `<div class="fig-track is-pinned story-${kind}"><div class="fig-hold">
       <div class="story-titles">${titles.map((x) => `<p class="story-title">${escapeHtml(x)}</p>`).join('')}</div>
@@ -191,7 +191,7 @@ function boot() {
   document.getElementById('body-loop').innerHTML = `
     <p class="body-loop-line">${escapeHtml(PROFILE.loopLine)}</p>
     ${loopStage('wide', 1150, 640)}
-    ${loopStage('phone', 780, 640, '14 0')}
+    ${loopStage('phone', 780, 640, '74 0')}
     <p class="visually-hidden">${escapeHtml(loopLabel)}</p>`;
 
   document.getElementById('research-loop').innerHTML = `

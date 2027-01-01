@@ -8,13 +8,13 @@
 - Large words step through three depths of that blue (`--tone-1`, `--tone-2`, `--tone-3`): the four lines of the Philosophy, the second words in Gaps, and Measure, Build, Test.
 - Other colours appear only inside figures, where they mean something: red = reflex or off target, green = sense or on target, amber = EMG, violet = force.
 - Display type in Instrument Sans, body copy in Inter, and technical metadata / machine view in JetBrains Mono. One word per section title. Short sentences.
-- One person everywhere: a round, glossy blue toy with a ball for a head and no face. Where it helps, the real brain and the real arm muscles show through. The tapping tip has the shape of the real device.
+- One person everywhere: A3, matte green, a ball for a head and no face. Its shape and colour never change; clothes and devices are put on top. Where brain, spinal cord, nerves or muscles are shown, its skin is see-through: denser at the outline, thin where one looks straight at it. Everywhere else it is solid. The therapist wears a white coat. The tapping tip has the shape of the real device.
 - The movement loop sits in a dark room, so that signals can glow. So do the two robot films: dark tiles in the white page.
 - In the robot films the frame is white, the motor black, what switches it gold, what holds the arm or hand brown. A movement keeps its colour from the figures: fingers blue, thumb red, shoulder blue and green.
 
 ## 2. Motion
 
-- Right after the opening a toy picks up a cup, and dominoes show the long chain behind that second. One broken link stops it: stroke, spinal cord injury, Parkinson's disease, multiple sclerosis. At the end the chain is mended. This is the one scene that is told rather than measured.
+- Right after the opening A3 picks up a cup, and dominoes show the long chain behind that second. One broken link stops it: stroke, spinal cord injury, Parkinson's disease, multiple sclerosis. At the end the chain is mended. This is the one scene that is told rather than measured.
 - Every movement explains something: the headline grows out of a muscle signal, one dot carries the four lines of the Philosophy, the missing words in Gaps arrive together, and a research figure that needs the reader's scroll holds the page still while it plays.
 - A figure that can play by itself never holds the page: the hand robot, the shoulder robot, the rhythm game and the wrist speeds go through their story in 18 to 23 seconds and start over without a cut (the game plays on). They begin when half of them is on the screen, and can be paused.
 - Beside the title Research stand the six studies as links, for whoever is in a hurry.
@@ -26,6 +26,7 @@
 - In both films a coupling closes from left to right: apart on the left, the teeth meet, the part takes its colour and moves. A small white arrow beside it shows which way it slides, in and out.
 - Something that lasts a minute has a stopwatch: its hand goes round once. The air that flows has its watch running, the other one waits.
 - The movement loop ends as a map: six points on the body, one for each study, and six links.
+- Scenes with labels, colours and a timetable (the cup, the three robots) are drawn live in 3D. Everything else with A3 is a set of rendered pictures, which phones load quickly. Both use the same light.
 - With "reduce motion" switched on, everything is shown finished and nothing moves. Only the story of the cup keeps its steps, as still pictures.
 - Without scripts the headline and the main text are still there.
 
@@ -37,7 +38,7 @@
 ## 4. Publications
 
 - Every paper and patent has one still picture that a stranger can read, one plain sentence, then the reference. A grid on a computer, a strip to swipe on a phone, or a list. The switch between them carries every picture from its card to its row and back.
-- The robot of 2017 is an ink drawing like the two patents: an arm of real proportions seen from its outer side, palm up as in the paper, and a robot in three coloured parts with an arrow at each joint. No dial, because the speed figure has one.
+- The two patents show A3 in the robots of the figures. The robot of 2017 is an ink drawing: an arm of real proportions seen from its outer side, palm up as in the paper, and a robot in three coloured parts with an arrow at each joint. No dial, because the speed figure has one.
 
 ## 5. Content
 
